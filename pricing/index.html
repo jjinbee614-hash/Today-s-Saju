@@ -576,11 +576,14 @@ async function checkCryptoPayment(){
   }catch(e){return false;}
 }
 
+var _grantCryptoInProgress=false;
 async function grantCryptoCredits(credits,userId,productName,krwAmount,network,token,cashAmount){
+  if(_grantCryptoInProgress){showToast('이미 처리 중입니다.');return;}
+  _grantCryptoInProgress=true;
   var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   if(cryptoPaymentData&&cryptoPaymentData.sessionId){
     var sessRes=await sb.from('crypto_sessions').select('status').eq('id',cryptoPaymentData.sessionId).single();
-    if(sessRes.data&&sessRes.data.status==='completed'){showToast('이미 처리된 결제입니다.');return;}
+    if(sessRes.data&&sessRes.data.status==='completed'){_grantCryptoInProgress=false;showToast('이미 처리된 결제입니다.');return;}
     await sb.from('crypto_sessions').update({status:'completed'}).eq('id',cryptoPaymentData.sessionId);
   }
   var cdRes=await sb.from('user_credits').select('credits,cash_balance').eq('user_id',userId).single();
