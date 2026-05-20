@@ -1552,24 +1552,6 @@ async function renderSajuResult(r, year, month, day, time, age, currentYear) {
     </div>`;
   }).join('');
 
-  const thisYearItems = [
-    {icon:'💼',label:'직업 & 사업운',content:r.thisYearCareer},
-    {icon:'💕',label:'연애 & 인간관계',content:r.thisYearLove},
-    {icon:'💰',label:'금전운',content:r.thisYearMoney},
-    {icon:'⚠️',label:'올해 주의사항',content:r.thisYearCaution},
-  ].filter(x=>x.content);
-
-  const thisYearHTML = thisYearItems.map(item=>`
-    <div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.1);">
-      <span style="font-size:20px;flex-shrink:0;">${item.icon}</span>
-      <div>
-        <div style="font-size:11px;letter-spacing:1px;opacity:0.6;margin-bottom:4px;">${item.label}</div>
-        <div style="font-size:14px;line-height:1.8;opacity:0.92;">${item.content}</div>
-      </div>
-    </div>`).join('');
-
-  const traitTagsHTML = (r.idealPartner?.traits||[]).map(t=>`<span class="ideal-tag">${t}</span>`).join('');
-
   document.getElementById('saju-result').innerHTML = `
     <div class="sr-section">
       <div class="sr-section-title"><div class="title-icon">🌟</div>
@@ -1594,61 +1576,6 @@ async function renderSajuResult(r, year, month, day, time, age, currentYear) {
       <div class="decade-timeline">${decadeHTML}</div>
     </div>
 
-    <div class="sr-section">
-      <div class="sr-section-title"><div class="title-icon">💡</div><span>사업 · 금전 · 건강 핵심 가이드</span></div>
-      ${r.career?`<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px;">
-        <div style="background:rgba(201,145,58,0.1);padding:12px 18px;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:1px;">💼 사업 & 직업</div>
-        <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px;">
-          <div><span style="font-size:11px;color:#27ae60;font-weight:600;">✅ 잘되는 부분</span><p style="margin:4px 0 0;font-size:14px;line-height:1.8;">${r.career.good}</p></div>
-          <div><span style="font-size:11px;color:var(--gold);font-weight:600;">🔑 놓치지 말 것</span><p style="margin:4px 0 0;font-size:14px;line-height:1.8;">${r.career.watchOut}</p></div>
-          <div><span style="font-size:11px;color:#c0392b;font-weight:600;">⚠️ 조심할 점</span><p style="margin:4px 0 0;font-size:14px;line-height:1.8;">${r.career.caution}</p></div>
-        </div></div>`:''}
-      ${r.money?`<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px;">
-        <div style="background:rgba(201,145,58,0.1);padding:12px 18px;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:1px;">💰 금전</div>
-        <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px;">
-          <div><span style="font-size:11px;color:#27ae60;font-weight:600;">📈 흐름</span><p style="margin:4px 0 0;font-size:14px;line-height:1.8;">${r.money.flow}</p></div>
-          <div><span style="font-size:11px;color:#c0392b;font-weight:600;">⚠️ 조심할 점</span><p style="margin:4px 0 0;font-size:14px;line-height:1.8;">${r.money.caution}</p></div>
-        </div></div>`:''}
-      ${r.health?`<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
-        <div style="background:rgba(201,145,58,0.1);padding:12px 18px;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:1px;">🏥 건강</div>
-        <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px;">
-          <div><span style="font-size:11px;color:#c0392b;font-weight:600;">🩺 주의 부위</span><p style="margin:4px 0 0;font-size:14px;line-height:1.8;">${r.health.weakPoints}</p></div>
-          <div><span style="font-size:11px;color:var(--gold);font-weight:600;">⚠️ 조심할 점</span><p style="margin:4px 0 0;font-size:14px;line-height:1.8;">${r.health.caution}</p></div>
-          <div><span style="font-size:11px;color:#27ae60;font-weight:600;">💚 추천 습관</span><p style="margin:4px 0 0;font-size:14px;line-height:1.8;">${r.health.tip}</p></div>
-        </div></div>`:''}
-    </div>
-
-    <div class="sr-section">
-      <div class="sr-section-title"><div class="title-icon">🐉</div><span>${currentYear}년 운세</span></div>
-      <div style="background:linear-gradient(135deg,#1a1008,#2d1f0e);border-radius:12px;padding:24px;color:#f0ead6;">
-        <div style="font-size:18px;font-family:'Noto Serif SC','Noto Serif KR',serif;font-weight:700;margin-bottom:16px;">${r.thisYearTitle||currentYear+'년 운세'}</div>
-        <p style="font-size:14px;line-height:2;opacity:0.88;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.1);">${r.thisYearOverview||''}</p>
-        ${thisYearHTML}
-      </div>
-    </div>
-
-    <div class="sr-section">
-      <div class="sr-section-title"><div class="title-icon">💕</div><span>나와 잘 맞는 인연</span></div>
-      <div class="ideal-partner-card">
-        <h4>잘 맞는 오행 · ${r.idealPartner?.element||''}</h4>
-        <p>${r.idealPartner?.description||''}</p>
-        <div style="margin-bottom:16px;">
-          <div style="font-size:12px;opacity:0.6;margin-bottom:10px;letter-spacing:1px;">이런 사람과 잘 맞아요</div>
-          <div class="ideal-tags">${traitTagsHTML}</div>
-        </div>
-        <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:14px;font-size:13px;opacity:0.7;">🚫 ${r.idealPartner?.avoid||''}</div>
-      </div>
-      <div style="margin-top:16px;">
-        <button class="submit-btn" data-page="compat">💑 궁합 보러 가기 →</button>
-      </div>
-    </div>
-
-    ${r.closingMessage?`<div class="sr-section">
-      <div style="background:linear-gradient(135deg,rgba(201,145,58,0.12),rgba(201,145,58,0.04));border:1px solid rgba(201,145,58,0.3);border-radius:12px;padding:24px;text-align:center;">
-        <div style="font-size:24px;margin-bottom:12px;">💌</div>
-        <p style="font-size:15px;line-height:2;color:var(--text);font-style:italic;">${r.closingMessage}</p>
-      </div>
-    </div>`:''}
   `;
 
   // ── 새 확장 섹션 추가 ──
