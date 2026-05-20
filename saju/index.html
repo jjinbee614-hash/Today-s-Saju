@@ -1326,6 +1326,7 @@ ${sajuStr}
   const prompt = `당신은 사주명리학 전문가입니다.
 아래 사주를 분석하여 반드시 JSON만 출력하세요.
 코드블록·설명 절대 금지.
+추천 직업은 반드시 이 사람의 일간(${pillars.dp.heavenly}), 주요 오행, 십성을 분석하여 실제로 잘 맞는 직업을 추천할 것. 일반적인 직업 나열 금지. 사주 특성과 직접 연관된 직업만 추천.
 
 [사주 정보]
 생년월일시: ${year}년 ${month}월 ${day}일 ${timeStr}
@@ -1365,13 +1366,13 @@ ${sajuStr}
   ],
   "ohang": { "목": 0, "화": 0, "토": 0, "금": 0, "수": 0 },
   "lifeFlow": [
-    { "decade": "10대", "range": "~19세", "theme": "성장기 키워드", "description": "50자 이내" },
-    { "decade": "20대", "range": "20~29세", "theme": "키워드", "description": "50자 이내" },
-    { "decade": "30대", "range": "30~39세", "theme": "키워드", "description": "50자 이내" },
-    { "decade": "40대", "range": "40~49세", "theme": "키워드", "description": "50자 이내" },
-    { "decade": "50대", "range": "50~59세", "theme": "키워드", "description": "50자 이내" },
-    { "decade": "60대", "range": "60~69세", "theme": "키워드", "description": "50자 이내" },
-    { "decade": "70대+", "range": "70세~", "theme": "키워드", "description": "50자 이내" }
+    { "decade": "10대", "range": "~19세", "theme": "성장기 키워드", "description": "이 시기의 운세 흐름과 주요 특징을 상세히 서술. 어떤 경험을 하게 되는지, 어떤 점에 집중해야 하는지, 어떤 기회나 시련이 오는지 이 사주의 일간·오행을 근거로 구체적으로 설명. (150자 이내)" },
+    { "decade": "20대", "range": "20~29세", "theme": "키워드", "description": "이 시기의 운세 흐름과 주요 특징을 상세히 서술. 어떤 경험을 하게 되는지, 어떤 점에 집중해야 하는지, 어떤 기회나 시련이 오는지 이 사주의 일간·오행을 근거로 구체적으로 설명. (150자 이내)" },
+    { "decade": "30대", "range": "30~39세", "theme": "키워드", "description": "이 시기의 운세 흐름과 주요 특징을 상세히 서술. 어떤 경험을 하게 되는지, 어떤 점에 집중해야 하는지, 어떤 기회나 시련이 오는지 이 사주의 일간·오행을 근거로 구체적으로 설명. (150자 이내)" },
+    { "decade": "40대", "range": "40~49세", "theme": "키워드", "description": "이 시기의 운세 흐름과 주요 특징을 상세히 서술. 어떤 경험을 하게 되는지, 어떤 점에 집중해야 하는지, 어떤 기회나 시련이 오는지 이 사주의 일간·오행을 근거로 구체적으로 설명. (150자 이내)" },
+    { "decade": "50대", "range": "50~59세", "theme": "키워드", "description": "이 시기의 운세 흐름과 주요 특징을 상세히 서술. 어떤 경험을 하게 되는지, 어떤 점에 집중해야 하는지, 어떤 기회나 시련이 오는지 이 사주의 일간·오행을 근거로 구체적으로 설명. (150자 이내)" },
+    { "decade": "60대", "range": "60~69세", "theme": "키워드", "description": "이 시기의 운세 흐름과 주요 특징을 상세히 서술. 어떤 경험을 하게 되는지, 어떤 점에 집중해야 하는지, 어떤 기회나 시련이 오는지 이 사주의 일간·오행을 근거로 구체적으로 설명. (150자 이내)" },
+    { "decade": "70대+", "range": "70세~", "theme": "키워드", "description": "이 시기의 운세 흐름과 주요 특징을 상세히 서술. 어떤 경험을 하게 되는지, 어떤 점에 집중해야 하는지, 어떤 기회나 시련이 오는지 이 사주의 일간·오행을 근거로 구체적으로 설명. (150자 이내)" }
   ],
   "overallAdvice": "종합 의견 (150자 이내)",
   "yearFortune2026": {
@@ -1404,11 +1405,11 @@ ${sajuStr}
   },
   "career": {
     "topJobs": [
-      { "rank": 1, "job": "직업명", "reason": "30자" },
-      { "rank": 2, "job": "직업명", "reason": "30자" },
-      { "rank": 3, "job": "직업명", "reason": "30자" },
-      { "rank": 4, "job": "직업명", "reason": "30자" },
-      { "rank": 5, "job": "직업명", "reason": "30자" }
+      { "rank": 1, "job": "직업명", "reason": "이 사주의 일간·오행·십성을 근거로 왜 이 직업이 맞는지 구체적 이유 (40자)" },
+      { "rank": 2, "job": "직업명", "reason": "이 사주의 일간·오행·십성을 근거로 왜 이 직업이 맞는지 구체적 이유 (40자)" },
+      { "rank": 3, "job": "직업명", "reason": "이 사주의 일간·오행·십성을 근거로 왜 이 직업이 맞는지 구체적 이유 (40자)" },
+      { "rank": 4, "job": "직업명", "reason": "이 사주의 일간·오행·십성을 근거로 왜 이 직업이 맞는지 구체적 이유 (40자)" },
+      { "rank": 5, "job": "직업명", "reason": "이 사주의 일간·오행·십성을 근거로 왜 이 직업이 맞는지 구체적 이유 (40자)" }
     ]
   },
   "wealth": {
@@ -1427,12 +1428,6 @@ ${sajuStr}
     "yongshin": { "element": "오행명", "description": "용신 설명 (50자)" },
     "gishin": { "element": "오행명", "description": "기신 설명 (50자)" },
     "advice": "용신 활용 조언 (80자)"
-  },
-  "strength": {
-    "type": "신강 또는 신약",
-    "score": 65,
-    "description": "강약 설명 (80자)",
-    "complement": "보완 방법 (50자)"
   },
   "caution": {
     "periods": [
@@ -1610,27 +1605,6 @@ async function renderSajuResult(r, year, month, day, time, age, currentYear) {
     extHtml += '</div>';
   }
 
-  // C. 오행 분포
-  if (result.ohang) {
-    var ohangColors = {'목':'#4ADE80','화':'#F87171','토':'#FBBF24','금':'#CBD5E1','수':'#60A5FA'};
-    var ohangTotal = Object.values(result.ohang).reduce(function(a,b){return a+b;},0)||1;
-    extHtml += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:16px;">'
-      + '<div style="font-size:12px;font-weight:700;color:rgba(201,168,76,0.7);margin-bottom:14px;letter-spacing:0.5px;">오행 분포</div>';
-    ['목','화','토','금','수'].forEach(function(o) {
-      var val = result.ohang[o]||0;
-      var pct = Math.round(val/ohangTotal*100);
-      var color = ohangColors[o];
-      extHtml += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'
-        + '<span style="color:' + color + ';font-size:13px;width:20px;">' + o + '</span>'
-        + '<div style="flex:1;height:6px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;">'
-        + '<div style="width:' + pct + '%;height:100%;background:' + color + ';border-radius:3px;"></div>'
-        + '</div>'
-        + '<span style="color:' + color + ';font-size:12px;font-weight:700;width:32px;text-align:right;">' + pct + '%</span>'
-        + '</div>';
-    });
-    extHtml += '</div>';
-  }
-
   // D. 100세 인생 흐름
   if (result.lifeFlow && result.lifeFlow.length) {
     var decadeEmojis = {'10대':'🌱','20대':'🌿','30대':'🌳','40대':'🔥','50대':'⭐','60대':'🌙','70대+':'✨'};
@@ -1804,26 +1778,6 @@ async function renderSajuResult(r, year, month, day, time, age, currentYear) {
         + '<div style="font-size:12px;color:rgba(255,255,255,0.6);">' + (y.gishin&&y.gishin.description||'') + '</div>'
         + '</div></div>'
         + '<div style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6;">' + (y.advice||'') + '</div>'
-        + '</div>';
-    }
-
-    // M. 사주 강약
-    if (result.strength) {
-      var s = result.strength;
-      extHtml += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:16px;">'
-        + '<div style="font-size:12px;font-weight:700;color:rgba(201,168,76,0.7);margin-bottom:14px;letter-spacing:0.5px;">⚖️ 사주 강약 분석</div>'
-        + '<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">'
-        + '<div style="text-align:center;">'
-        + '<div style="font-size:40px;font-weight:700;color:#C9A84C;line-height:1;">' + s.score + '</div>'
-        + '<div style="font-size:11px;color:rgba(255,255,255,0.3);">/ 100</div>'
-        + '</div>'
-        + '<div>'
-        + '<div style="background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);border-radius:16px;padding:4px 14px;display:inline-block;margin-bottom:6px;">'
-        + '<span style="color:#C9A84C;font-size:14px;font-weight:700;">' + s.type + '</span>'
-        + '</div>'
-        + '<div style="font-size:13px;color:rgba(255,255,255,0.65);">' + s.description + '</div>'
-        + '</div></div>'
-        + '<div style="font-size:13px;color:rgba(255,255,255,0.55);"><span style="color:#C9A84C;font-weight:600;">보완법: </span>' + s.complement + '</div>'
         + '</div>';
     }
 
