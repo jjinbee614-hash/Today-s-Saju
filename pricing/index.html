@@ -265,7 +265,7 @@
     </div>
     <div class="faq-item">
       <div class="faq-q" onclick="toggleFaq(this)">충전 결제 수단은? <em class="faq-arrow">▾</em></div>
-      <div class="faq-a">카카오페이(심사 중)와 크립토(USDT/USDC)로 충전할 수 있어요. 크립토 결제 시 5% 할인이 적용됩니다.</div>
+      <div class="faq-a">카카오페이와 크립토(USDT/USDC)로 충전할 수 있어요. 크립토 결제 시 5% 할인이 적용됩니다.</div>
     </div>
     <div class="faq-item">
       <div class="faq-q" onclick="toggleFaq(this)">장기 플랜은 자동 갱신되나요? <em class="faq-arrow">▾</em></div>
@@ -400,11 +400,10 @@ function showPaymentModal(productName,amount,credits,isSubscription,merchantUid,
   var sub=document.createElement('p');sub.style.cssText='font-size:13px;color:#a89c80;text-align:center;margin-bottom:20px;';sub.textContent='결제 수단을 선택해주세요';
   // 카카오페이
   var kakaoWrap=document.createElement('div');kakaoWrap.style.cssText='position:relative;margin-bottom:12px;';
-  var kakaoBtn=document.createElement('button');kakaoBtn.disabled=true;
-  kakaoBtn.style.cssText='width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:#FEE500;border:none;border-radius:12px;font-size:15px;font-weight:700;color:#191919;cursor:not-allowed;opacity:0.7;';
+  var kakaoBtn=document.createElement('button');kakaoBtn.disabled=false;
+  kakaoBtn.style.cssText='width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:#FEE500;border:none;border-radius:12px;font-size:15px;font-weight:700;color:#191919;cursor:pointer;opacity:1;';
   kakaoBtn.innerHTML='<span style="font-size:22px;">💬</span> 카카오페이';
-  var badge=document.createElement('span');badge.style.cssText='position:absolute;top:-8px;right:-8px;background:#e74c3c;color:white;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;';badge.textContent='심사 중';
-  kakaoWrap.appendChild(kakaoBtn);kakaoWrap.appendChild(badge);
+  kakaoWrap.appendChild(kakaoBtn);
   // PayPal
   var paypalLabel=document.createElement('div');
   paypalLabel.style.cssText='font-size:11px;color:#a89c80;margin-bottom:6px;text-align:center;';
@@ -432,6 +431,7 @@ function showPaymentModal(productName,amount,credits,isSubscription,merchantUid,
       if (wrap) wrap.innerHTML = '<p style="text-align:center;color:#a89c80;font-size:12px;padding:8px;">PayPal 로드 실패. 새로고침 후 시도해주세요.</p>';
     }
   }, 200);
+  kakaoBtn.addEventListener('click',function(){modal.remove();requestKakaoPay(productName,amount,credits,cashAmount);});
   cryptoBtn.addEventListener('click',function(){modal.remove();showCryptoModal(productName,amount,credits,cashAmount);});
   cancelBtn.addEventListener('click',function(){modal.remove();});
   modal.addEventListener('click',function(e){if(e.target===modal)modal.remove();});
@@ -606,6 +606,81 @@ async function grantCryptoCredits(credits,userId,productName,krwAmount,network,t
 }
 
 function closeCryptoModal(){if(cryptoCheckInterval)clearInterval(cryptoCheckInterval);var m=document.getElementById('crypto-modal');if(m)m.remove();}
+
+function requestKakaoPay(productName,amount,credits,cashAmount){
+  var user=getSajuUser();
+  if(!user){
+    showToast('로그인 후 결제할 수 있어요');
+    setTimeout(function(){window.location.href='https://saju-today.com/login?redirect=/pricing';},1500);
+    return;
+  }
+  IMP.init(IMP_CODE);
+  var merchantUid='saju_'+Date.now()+'_'+Math.floor(Math.random()*10000);
+  IMP.request_pay({
+    channel_key:'channel-key-e3be776d-bbf2-4e7d-a0eb-cefe4c15fd37',
+    pay_method:'kakaopay',
+    merchant_uid:merchantUid,
+    name:productName,
+    amount:amount,
+    buyer_email:user.email||'',
+    buyer_name:user.email||'사용자',
+    m_redirect_url:'https://saju-today.com/pricing?payment=complete',
+  },async function(rsp){
+    if(rsp.success){
+      await processKakaoPayment(rsp,productName,amount,credits,cashAmount,user);
+    }else{
+      showToast('결제가 취소됐어요: '+rsp.error_msg);
+    }
+  });
+}
+
+async function processKakaoPayment(rsp,productName,amount,credits,cashAmount,user){
+  try{
+    var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    var res=await sb.from('user_credits').select('cash_balance,credits').eq('user_id',user.id).single();
+    var currentCash=(res.data&&res.data.cash_balance)||0;
+    var currentCredits=(res.data&&res.data.credits)||0;
+    var addCash=cashAmount||amount;
+    await sb.from('user_credits').update({
+      cash_balance:currentCash+addCash,
+      credits:currentCredits+(credits||0),
+      updated_at:new Date().toISOString(),
+    }).eq('user_id',user.id);
+    await sb.from('payments').insert({
+      user_id:user.id,
+      imp_uid:rsp.imp_uid,
+      merchant_uid:rsp.merchant_uid,
+      amount:amount,
+      product_name:productName,
+      credits_added:credits||0,
+      status:'paid',
+    });
+    await sb.from('cash_transactions').insert({
+      user_id:user.id,
+      type:'charge',
+      amount:addCash,
+      krw_amount:amount,
+      payment_method:'kakaopay',
+      description:'카카오페이 - '+productName,
+    });
+    if(credits>=30){
+      var months=credits>=365?12:credits>=180?6:credits>=90?3:1;
+      var expiry=new Date();expiry.setMonth(expiry.getMonth()+months);
+      await sb.from('users').upsert({
+        id:user.id,
+        membership:productName,
+        membership_expires_at:expiry.toISOString(),
+        updated_at:new Date().toISOString(),
+      },{onConflict:'id'});
+    }
+    showToast('✅ 결제 완료! '+addCash.toLocaleString()+' 캐시가 충전됐어요 🎉');
+    loadCashBalance();
+    setTimeout(function(){window.location.href='https://saju-today.com/my';},2000);
+  }catch(e){
+    console.error('결제 처리 오류:',e);
+    showToast('결제 처리 중 오류가 발생했어요. 고객센터에 문의해주세요.');
+  }
+}
 
 document.addEventListener('DOMContentLoaded',loadCashBalance);
 (function(){var btn=document.getElementById('more-btn');if(btn){btn.addEventListener('click',function(e){e.stopPropagation();var m=document.getElementById('nav-menu');if(m){m.style.display=m.style.display==='block'?'none':'block';m.style.zIndex='99999';}});}})();
