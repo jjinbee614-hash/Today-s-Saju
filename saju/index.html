@@ -975,7 +975,28 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2600);
 }
 
+function safeParseJSON(str) {
+  try { return JSON.parse(str); }
+  catch(e1) {
+    try {
+      let fixed = str.replace(/,\s*$/, '');
+      const opens = (fixed.match(/{/g)||[]).length;
+      const closes = (fixed.match(/}/g)||[]).length;
+      if (opens > closes) fixed += '}'.repeat(opens - closes);
+      return JSON.parse(fixed);
+    } catch(e2) {
+      try {
+        const last = str.lastIndexOf('}');
+        if (last > 0) return JSON.parse(str.substring(0, last+1));
+      } catch(e3) {}
+      throw new Error('JSON 파싱 실패');
+    }
+  }
+}
+
 const WORKER_URL = 'https://saju-proxy.jjinbee614.workers.dev';
+var SUPABASE_URL = 'https://kuupemfzqkzinrauhpnd.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_4KkeyDEpIaQywyNfD1Eksw_FHJ6zIIx';
 
 function callAPI(prompt) {
   return fetch(WORKER_URL, {
@@ -983,7 +1004,7 @@ function callAPI(prompt) {
     headers:{"Content-Type":"application/json"},
     body: JSON.stringify({
       model:"claude-sonnet-4-20250514",
-      max_tokens:2000,
+      max_tokens:4000,
       messages:[{ role:"user", content:prompt }]
     })
   }).then(res => {
@@ -995,7 +1016,7 @@ function callAPI(prompt) {
     const s = raw.indexOf('{');
     if (s < 0) throw new Error('JSON을 찾을 수 없습니다: ' + raw.slice(0,80));
     const e = raw.lastIndexOf('}');
-    return JSON.parse(raw.slice(s, e+1));
+    return safeParseJSON(raw.slice(s, e+1));
   });
 }
 
@@ -1298,28 +1319,141 @@ ${sajuStr}
 오행 분포: ${elemStr}
 현재 나이: 만 ${age-1}세 (${currentYear}년 기준)`;
 
-  // ── 1차: 캐릭터 + 인생유형 ──
-  const p1 = `사주명리학 전문가입니다. 순수 JSON만 출력하세요. 코드블록·설명 절대 금지.
-${baseInfo}
-일간 ${calcPillars.dp.heavenly}(${dayMasterDesc.split('—')[0].trim()}) 기준으로 분석하세요.
-반드시 아래 키를 모두 포함하고 누락 없이 완성하세요:
-{"characterTitle":"이 사주를 표현하는 생생한 별명(일간명 포함, 예:辛金 보석형 전략가)","characterSummary":"천간·지지 용어를 직접 언급하며 기질·성격·강점·약점 3~4문장","lifeType":"인생흐름유형(예:대기만성형)","career":{"good":"구체적 직종 2~3가지","watchOut":"핵심 성격 조언 한 문장","caution":"동업·경쟁 관련 주의사항"},"money":{"flow":"초년/중년/말년 금전흐름","caution":"구체적 금전 관리 조언"},"health":{"weakPoints":"오행 과부족으로 인한 취약 신체 부위와 이유","caution":"생활 주의사항","tip":"실천 건강 습관 2가지"}}`;
+  const timeStr = time === '모름' ? '시간 미상' : time;
+  const gender = sajuGender;
+  const pillars = calcPillars;
 
-  // ── 2차: 인생 그래프 7개 ──
-  const p2 = `사주명리학 전문가입니다. 순수 JSON만 출력하세요. 코드블록·설명 절대 금지.
-${baseInfo}
-나이대별 운세 흐름을 분석해 아래 형식으로 출력하세요. trend는 반드시 상승/저점/고점/평탄/유지/관리 중 하나. description은 사주 기운을 구체적으로 언급해 2문장. emoji는 trend에 맞게 선택.
-{"decades":[{"range":"10대","ageRange":"~19세","trend":"저점","score":45,"emoji":"📉","title":"한단어제목","description":"이 사람 사주 기운 언급 2문장"},{"range":"20대","ageRange":"20~29세","trend":"평탄","score":65,"emoji":"➡️","title":"한단어제목","description":"2문장"},{"range":"30대","ageRange":"30~39세","trend":"상승","score":78,"emoji":"📈","title":"한단어제목","description":"2문장"},{"range":"40대","ageRange":"40~49세","trend":"고점","score":88,"emoji":"🚀","title":"한단어제목","description":"2문장"},{"range":"50대","ageRange":"50~59세","trend":"고점","score":82,"emoji":"🔥","title":"한단어제목","description":"2문장"},{"range":"60대","ageRange":"60~69세","trend":"유지","score":70,"emoji":"➡️","title":"한단어제목","description":"2문장"},{"range":"70대+","ageRange":"70세~","trend":"관리","emoji":"📉","title":"한단어제목","description":"2문장"}]}`;
+  const prompt = `당신은 사주명리학 전문가입니다.
+아래 사주를 분석하여 반드시 JSON만 출력하세요.
+코드블록·설명 절대 금지.
 
-  // ── 3차: 올해운세 + 이상형 + 마무리 ──
-  const p3 = `사주명리학 전문가입니다. 순수 JSON만 출력하세요. 코드블록·설명 절대 금지.
-${baseInfo}
-{"thisYearTitle":"${currentYear}년 운세 제목","thisYearOverview":"세운과 사주 상호작용 2~3문장","thisYearCareer":"직업·승진·이직 운세(장단점 포함)","thisYearLove":"연애·결혼·인간관계운(미혼기혼 모두)","thisYearMoney":"상반기/하반기 금전흐름","thisYearCaution":"올해 가장 조심할 것과 시기","closingMessage":"별명 활용 힘이 되는 2~3문장","idealPartner":{"element":"잘맞는오행","description":"궁합설명 100자","traits":["특징1","특징2","특징3","특징4"],"avoid":"피할궁합 50자"}}`;
+[사주 정보]
+생년월일시: ${year}년 ${month}월 ${day}일 ${timeStr}
+성별: ${gender}
+사주팔자: 년주 ${pillars.yp.heavenly}${pillars.yp.earthly} / 월주 ${pillars.mp.heavenly}${pillars.mp.earthly} / 일주 ${pillars.dp.heavenly}${pillars.dp.earthly} / 시주 ${pillars.tp.heavenly}${pillars.tp.earthly}
+
+[유명인 사주 데이터베이스 - 일간별]
+甲木: 세종대왕(목수기운), 빌게이츠(목금기운), 오프라윈프리(목화기운), BTS RM(목금기운), 박지성(목금기운), 제프베이조스(목금기운), 차범근(목토기운)
+乙木: 스티브잡스(금기운), 마크저커버그(목수기운), 아이유(목화기운), 손예진(금수기운), 윤동주(목수기운), 봉준호(목수기운), 임영웅(목화기운)
+丙火: 이순신(화금기운), 나폴레옹(화토기운), 마틴루터킹(화목기운), 유재석(화토기운), 손흥민(화수기운), 박찬욱(화금기운), 강호동(화토기운)
+丁火: 아인슈타인(수목기운), 레오나르도다빈치(화목기운), 전지현(화금기운), 조용필(화목기운), 신사임당(화토기운), 김광석(화목기운)
+戊土: 링컨(토목기운), 처칠(토금기운), 김연아(토금기운), 박찬호(토화기운), 류현진(토목기운), 에디슨(토화기운)
+己土: 간디(토금기운), 테레사수녀(토화기운), 송혜교(토금기운), 이효리(토화기운), 공효진(토목기운), 슈가BTS(토금기운)
+庚金: 일론머스크(금화기운), 알렉산더대왕(금화기운), 이영애(금수기운), 마윈(금화기운), 장동건(금수기운), 김혜수(금화기운)
+辛金: 모차르트(금수기운), 베토벤(금화기운), 공유(금수기운), 김태희(금수기운), 쇼팽(금수기운), 박효신(금수기운), 김수현(금수기운)
+壬水: 케네디(수화기운), 마이클조던(수화기운), 박보검(수목기운), 노무현(수화기운), 성룡(수화기운), BTS제이홉(수화기운)
+癸水: 퀴리부인(수금기운), 워렌버핏(수토기운), 차은우(수금기운), 스티브호킹(수금기운), 지드래곤(수화기운), 달라이라마(수목기운)
+
+{
+  "character": {
+    "title": "타고난 캐릭터 제목 (10자 이내)",
+    "description": "성격과 특성 설명 (100자 이내)"
+  },
+  "celebrities": [
+    {
+      "name": "위 DB에서 일간 동일한 인물 1명",
+      "emoji": "대표 이모지",
+      "category": "혁신가/영웅/예술가/철학자/과학자/리더 중 하나",
+      "reason": "닮은 이유 (50자 이내)"
+    },
+    {
+      "name": "위 DB에서 오행 유사한 인물 1명",
+      "emoji": "대표 이모지",
+      "category": "카테고리",
+      "reason": "닮은 이유 (50자 이내)"
+    }
+  ],
+  "ohang": { "목": 0, "화": 0, "토": 0, "금": 0, "수": 0 },
+  "lifeFlow": [
+    { "decade": "10대", "range": "~19세", "theme": "성장기 키워드", "description": "50자 이내" },
+    { "decade": "20대", "range": "20~29세", "theme": "키워드", "description": "50자 이내" },
+    { "decade": "30대", "range": "30~39세", "theme": "키워드", "description": "50자 이내" },
+    { "decade": "40대", "range": "40~49세", "theme": "키워드", "description": "50자 이내" },
+    { "decade": "50대", "range": "50~59세", "theme": "키워드", "description": "50자 이내" },
+    { "decade": "60대", "range": "60~69세", "theme": "키워드", "description": "50자 이내" },
+    { "decade": "70대+", "range": "70세~", "theme": "키워드", "description": "50자 이내" }
+  ],
+  "overallAdvice": "종합 의견 (150자 이내)",
+  "yearFortune2026": {
+    "summary": "2026년 전체 흐름 (100자 이내)",
+    "score": 85,
+    "grade": "대길/길/평/흉 중 하나",
+    "career": { "score": 85, "description": "직업운 (50자)" },
+    "wealth": { "score": 80, "description": "재물운 (50자)" },
+    "love": { "score": 75, "description": "연애운 (50자)" },
+    "health": { "score": 78, "description": "건강운 (50자)" }
+  },
+  "monthlyFortune2026": [
+    { "month": 1, "score": 80, "theme": "키워드", "description": "30자" },
+    { "month": 2, "score": 75, "theme": "키워드", "description": "30자" },
+    { "month": 3, "score": 85, "theme": "키워드", "description": "30자" },
+    { "month": 4, "score": 70, "theme": "키워드", "description": "30자" },
+    { "month": 5, "score": 88, "theme": "키워드", "description": "30자" },
+    { "month": 6, "score": 82, "theme": "키워드", "description": "30자" },
+    { "month": 7, "score": 78, "theme": "키워드", "description": "30자" },
+    { "month": 8, "score": 90, "theme": "키워드", "description": "30자" },
+    { "month": 9, "score": 72, "theme": "키워드", "description": "30자" },
+    { "month": 10, "score": 85, "theme": "키워드", "description": "30자" },
+    { "month": 11, "score": 80, "theme": "키워드", "description": "30자" },
+    { "month": 12, "score": 76, "theme": "키워드", "description": "30자" }
+  ],
+  "compatibility": {
+    "bestMatch": { "element": "수(水)", "reason": "50자" },
+    "goodMatch": { "element": "토(土)", "reason": "50자" },
+    "badMatch": { "element": "화(火)", "reason": "50자" }
+  },
+  "career": {
+    "topJobs": [
+      { "rank": 1, "job": "직업명", "reason": "30자" },
+      { "rank": 2, "job": "직업명", "reason": "30자" },
+      { "rank": 3, "job": "직업명", "reason": "30자" },
+      { "rank": 4, "job": "직업명", "reason": "30자" },
+      { "rank": 5, "job": "직업명", "reason": "30자" }
+    ]
+  },
+  "wealth": {
+    "overall": "재물운 전체 흐름 (80자)",
+    "peakPeriod": "전성기 시기",
+    "advice": "재물 조언 (50자)",
+    "investment": "투자 스타일 (50자)"
+  },
+  "loveMarriage": {
+    "loveStyle": "연애 스타일 (50자)",
+    "bestPeriod": "연애 최적 시기",
+    "marriageTiming": "결혼 시기",
+    "advice": "연애 조언 (50자)"
+  },
+  "yongshin": {
+    "yongshin": { "element": "오행명", "description": "용신 설명 (50자)" },
+    "gishin": { "element": "오행명", "description": "기신 설명 (50자)" },
+    "advice": "용신 활용 조언 (80자)"
+  },
+  "strength": {
+    "type": "신강 또는 신약",
+    "score": 65,
+    "description": "강약 설명 (80자)",
+    "complement": "보완 방법 (50자)"
+  },
+  "caution": {
+    "periods": [
+      { "year": 2027, "reason": "30자" },
+      { "year": 2029, "reason": "30자" }
+    ],
+    "generalAdvice": "일반 주의사항 (80자)"
+  },
+  "luckyTips": {
+    "direction": "행운의 방향",
+    "color": "행운의 색",
+    "number": 7,
+    "food": "행운의 음식",
+    "advice": "행운 높이는 방법 (80자)"
+  }
+}`;
 
   try {
-    const [r1, r2, r3] = await Promise.all([callAPI(p1), callAPI(p2), callAPI(p3)]);
-    const r = { ...r1, ...r2, ...r3, pillars: calcPillars, elements, daymaster: dayMasterDesc };
-    renderSajuResult(r, year, month, day, time, age, currentYear);
+    const result = await callAPI(prompt);
+    const r = { ...result, pillars: calcPillars, elements, daymaster: dayMasterDesc };
+    await renderSajuResult(r, year, month, day, time, age, currentYear);
 
     // ── 결과 캐시 저장 ──
     try { localStorage.setItem(sajuCacheKey, JSON.stringify(r)); } catch(e) {}
@@ -1331,40 +1465,28 @@ ${baseInfo}
     const dayH = calcPillars.dp.heavenly;
     const dayE = calcPillars.dp.earthly;
     const dayElem = calcPillars.dp.element;
-    renderSajuResult({
+    await renderSajuResult({
       pillars: calcPillars, elements, daymaster: dayMasterDesc,
-      characterTitle: `${dayH}${dayE} ${dayElem} 기운의 사주`,
-      characterSummary: `일간 ${dayH}(${dayElem}) 기운을 타고난 사주입니다. ${strongEl} 기운이 ${elements[strongEl]}%로 가장 강하며, ${weakEl} 기운이 상대적으로 부족합니다. ${dayMasterDesc}`,
-      lifeType:'대기만성형',
-      decades:[
-        {range:'10대',ageRange:'~19세',trend:'저점',score:({목:55,화:60,토:50,금:65,수:58}[dayElem]||55),emoji:'📉',title:'성장기',description:`${dayMasterDesc.split('—')[0].trim()} 기운이 형성되는 시기. ${strongEl} 기운이 내면 발달을 이끈다.`},
-        {range:'20대',ageRange:'20~29세',trend:'평탄',score:({목:70,화:75,토:65,금:72,수:68}[dayElem]||68),emoji:'➡️',title:'준비기',description:`${dayH} 일간의 특성이 드러나기 시작. 방향을 찾아가는 준비기.`},
-        {range:'30대',ageRange:'30~39세',trend:'상승',score:({목:80,화:88,토:75,금:82,수:78}[dayElem]||78),emoji:'📈',title:'도약기',description:`${strongEl} 기운이 활성화되며 능력을 인정받는 시기.`},
-        {range:'40대',ageRange:'40~49세',trend:'고점',score:({목:85,화:82,토:88,금:90,수:85}[dayElem]||85),emoji:'🚀',title:'결실기',description:`사주 핵심 기운이 완숙해지는 때. ${dayElem} 오행이 꽃을 피운다.`},
-        {range:'50대',ageRange:'50~59세',trend:'고점',score:({목:75,화:70,토:85,금:80,수:88}[dayElem]||78),emoji:'🔥',title:'황금기',description:`인생의 정점. ${weakEl} 기운 보완으로 더욱 빛나는 시기.`},
-        {range:'60대',ageRange:'60~69세',trend:'유지',score:({목:65,화:60,토:72,금:68,수:72}[dayElem]||65),emoji:'➡️',title:'안정기',description:`축적된 ${dayElem} 기운으로 안정적 영향력 유지.`},
-        {range:'70대+',ageRange:'70세~',trend:'관리',emoji:'📉',title:'관리기',description:`${weakEl} 기운 보충이 건강의 핵심. 내실을 지키는 시기.`},
+      character: { title: `${dayH}${dayE} ${dayElem} 기운의 사주`, description: `일간 ${dayH}(${dayElem}) 기운을 타고난 사주입니다. ${strongEl} 기운이 ${elements[strongEl]}%로 가장 강하며, ${weakEl} 기운이 상대적으로 부족합니다.` },
+      celebrities: [],
+      ohang: elements,
+      lifeFlow: [
+        {decade:'10대',range:'~19세',theme:'성장기',description:`${dayMasterDesc.split('—')[0].trim()} 기운이 형성되는 시기`},
+        {decade:'20대',range:'20~29세',theme:'준비기',description:`${dayH} 일간의 특성이 드러나기 시작`},
+        {decade:'30대',range:'30~39세',theme:'도약기',description:`${strongEl} 기운이 활성화되며 능력을 인정받는 시기`},
+        {decade:'40대',range:'40~49세',theme:'결실기',description:`사주 핵심 기운이 완숙해지는 때`},
+        {decade:'50대',range:'50~59세',theme:'황금기',description:`인생의 정점`},
+        {decade:'60대',range:'60~69세',theme:'안정기',description:`축적된 기운으로 안정적 영향력 유지`},
+        {decade:'70대+',range:'70세~',theme:'관리기',description:`내실을 지키는 시기`},
       ],
-      career:{good:'전문성과 기술력을 살리는 분야',watchOut:'유연함이 곧 성공의 열쇠',caution:'동업은 신중하게'},
-      money:{flow:'중년 이후로 갈수록 강해지는 금전운',caution:'투기보다 안정적 자산 관리'},
-      health:{weakPoints:'오행 불균형으로 인한 신체 주의',caution:'스트레스 관리 필수',tip:'규칙적 운동과 명상 추천'},
-      thisYearTitle:`${currentYear}년 ${dayH}일간의 운세`,
-      thisYearOverview:`${currentYear}년은 ${dayElem} 기운과 세운의 상호작용이 활발한 해. ${strongEl} 기운을 살려 나아가세요.`,
-      thisYearCareer:`${dayElem} 기운이 직업운에 긍정적으로 작용. 전문성을 높이는 시기.`,
-      thisYearLove:`${weakEl} 기운을 보완해주는 인연을 만날 가능성. 진솔한 소통이 핵심.`,
-      thisYearMoney:`상반기 기반 다지기, 하반기 ${strongEl} 기운으로 실속 챙기기.`,
-      thisYearCaution:`${weakEl} 기운 부족으로 건강·대인관계 주의.`,
-      closingMessage:`${dayH}${dayE} 일주를 타고난 당신은 특별한 기질을 지녔습니다. ${currentYear}년 ${strongEl} 기운이 당신을 빛나게 해줄 것입니다.`,
-      idealPartner:{element:`${weakEl} 기운`,description:`${weakEl} 기운이 강한 파트너가 부족한 면을 채워줍니다. ${dayElem}과 ${weakEl}의 조화로 균형잡힌 관계를 이룰 수 있어요.`,
-        traits:['안정감 있는 사람','신뢰할 수 있는 사람',`${weakEl} 기운이 강한 사람`,'현실적인 사람'],
-        avoid:`같은 ${strongEl} 기운이 과하게 겹치면 마찰이 생깁니다.`}
+      overallAdvice: `${dayH}${dayE} 일주를 타고난 당신은 특별한 기질을 지녔습니다. ${currentYear}년 ${strongEl} 기운이 당신을 빛나게 해줄 것입니다.`,
     }, year, month, day, time, age, currentYear);
   }
 
   btn.disabled = false; btn.textContent = '✦ 다시 분석하기';
 }
 
-function renderSajuResult(r, year, month, day, time, age, currentYear) {
+async function renderSajuResult(r, year, month, day, time, age, currentYear) {
   currentSajuData = { r: r, year: year, month: month, day: day, time: time, age: age, currentYear: currentYear };
   // pillars 안전 보장
   if (!r.pillars || !r.pillars.day) {
@@ -1528,6 +1650,292 @@ function renderSajuResult(r, year, month, day, time, age, currentYear) {
       </div>
     </div>`:''}
   `;
+
+  // ── 새 확장 섹션 추가 ──
+  const isPremium = await checkUserPremium();
+  var result = r;
+  var extHtml = '';
+
+  // A. 타고난 캐릭터
+  if (result.character) {
+    extHtml += '<div style="background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.2);border-radius:14px;padding:20px;margin-bottom:16px;">'
+      + '<div style="font-size:12px;font-weight:700;color:#4ADE80;margin-bottom:8px;">⭐ 타고난 캐릭터</div>'
+      + '<div style="font-size:18px;font-weight:700;color:#E8E0D0;margin-bottom:10px;">' + (result.character.title||'') + '</div>'
+      + '<div style="font-size:14px;color:rgba(255,255,255,0.7);line-height:1.7;">' + (result.character.description||'') + '</div>'
+      + '</div>';
+  }
+
+  // B. 닮은 인물
+  if (result.celebrities && result.celebrities.length) {
+    extHtml += '<div style="background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.25);border-radius:14px;padding:20px;margin-bottom:16px;">'
+      + '<div style="font-size:12px;font-weight:700;color:#C9A84C;margin-bottom:12px;">🌟 나와 닮은 인물</div>';
+    result.celebrities.forEach(function(celeb) {
+      extHtml += '<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05);">'
+        + '<div style="width:44px;height:44px;border-radius:50%;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">' + celeb.emoji + '</div>'
+        + '<div style="flex:1;">'
+        + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">'
+        + '<span style="font-size:15px;font-weight:700;color:#E8E0D0;">' + celeb.name + '</span>'
+        + '<span style="background:rgba(201,168,76,0.15);color:#C9A84C;font-size:10px;padding:2px 8px;border-radius:4px;">' + celeb.category + '</span>'
+        + '</div>'
+        + '<div style="font-size:13px;color:rgba(255,255,255,0.55);">' + celeb.reason + '</div>'
+        + '</div></div>';
+    });
+    extHtml += '</div>';
+  }
+
+  // C. 오행 분포
+  if (result.ohang) {
+    var ohangColors = {'목':'#4ADE80','화':'#F87171','토':'#FBBF24','금':'#CBD5E1','수':'#60A5FA'};
+    var ohangTotal = Object.values(result.ohang).reduce(function(a,b){return a+b;},0)||1;
+    extHtml += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:16px;">'
+      + '<div style="font-size:12px;font-weight:700;color:rgba(201,168,76,0.7);margin-bottom:14px;letter-spacing:0.5px;">오행 분포</div>';
+    ['목','화','토','금','수'].forEach(function(o) {
+      var val = result.ohang[o]||0;
+      var pct = Math.round(val/ohangTotal*100);
+      var color = ohangColors[o];
+      extHtml += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'
+        + '<span style="color:' + color + ';font-size:13px;width:20px;">' + o + '</span>'
+        + '<div style="flex:1;height:6px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;">'
+        + '<div style="width:' + pct + '%;height:100%;background:' + color + ';border-radius:3px;"></div>'
+        + '</div>'
+        + '<span style="color:' + color + ';font-size:12px;font-weight:700;width:32px;text-align:right;">' + pct + '%</span>'
+        + '</div>';
+    });
+    extHtml += '</div>';
+  }
+
+  // D. 100세 인생 흐름
+  if (result.lifeFlow && result.lifeFlow.length) {
+    var decadeEmojis = {'10대':'🌱','20대':'🌿','30대':'🌳','40대':'🔥','50대':'⭐','60대':'🌙','70대+':'✨'};
+    extHtml += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:16px;">'
+      + '<div style="font-size:12px;font-weight:700;color:rgba(201,168,76,0.7);margin-bottom:14px;letter-spacing:0.5px;">100세 인생 흐름</div>';
+    result.lifeFlow.forEach(function(stage) {
+      extHtml += '<div style="display:flex;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04);">'
+        + '<div style="flex-shrink:0;text-align:center;width:48px;">'
+        + '<div style="font-size:18px;">' + (decadeEmojis[stage.decade]||'⭐') + '</div>'
+        + '<div style="font-size:11px;color:#C9A84C;font-weight:700;margin-top:2px;">' + stage.decade + '</div>'
+        + '<div style="font-size:9px;color:rgba(255,255,255,0.3);">' + stage.range + '</div>'
+        + '</div>'
+        + '<div style="flex:1;">'
+        + '<div style="font-size:13px;font-weight:700;color:#E8E0D0;margin-bottom:4px;">' + stage.theme + '</div>'
+        + '<div style="font-size:12px;color:rgba(255,255,255,0.6);line-height:1.6;">' + stage.description + '</div>'
+        + '</div></div>';
+    });
+    extHtml += '</div>';
+  }
+
+  // E. 종합 의견
+  if (result.overallAdvice) {
+    extHtml += '<div style="background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:14px;padding:20px;margin-bottom:24px;">'
+      + '<div style="font-size:12px;font-weight:700;color:#C9A84C;margin-bottom:10px;">💫 종합 의견</div>'
+      + '<div style="font-size:14px;color:rgba(255,255,255,0.75);line-height:1.8;">' + result.overallAdvice + '</div>'
+      + '</div>';
+  }
+
+  if (!isPremium) {
+    // 유료 잠금 배너
+    var tags = ['2026년 운세','월별 운세','나와 맞는 인연','추천 직업 TOP5','재물운','연애·결혼 시기','용신·기신','사주 강약','조심할 시기','행운 팁'];
+    extHtml += '<div id="premium-lock-banner" style="border:1px solid rgba(201,168,76,0.3);border-radius:16px;overflow:hidden;margin-bottom:32px;">'
+      + '<div style="background:rgba(201,168,76,0.06);padding:28px 20px;text-align:center;">'
+      + '<div style="font-size:36px;margin-bottom:12px;">🔒</div>'
+      + '<div style="font-size:20px;font-weight:700;color:#C9A84C;margin-bottom:10px;">구독하고 이어서 보기</div>'
+      + '<div style="font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:16px;line-height:1.8;">2026년 운세, 월별 운세, 직업·재물·연애 분석<br>용신·기신, 사주 강약, 행운 팁까지 모두 확인하세요</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:20px;">'
+      + tags.map(function(tag){return '<span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);border-radius:20px;padding:4px 12px;font-size:11px;color:rgba(201,168,76,0.8);">'+tag+'</span>';}).join('')
+      + '</div>'
+      + '<a href="/pricing" style="display:inline-block;background:#C9A84C;color:#0D0D14;font-weight:700;font-size:15px;padding:14px 32px;border-radius:24px;text-decoration:none;">이용권 보기 →</a>'
+      + '</div></div>';
+  } else {
+    // F. 2026년 운세
+    if (result.yearFortune2026) {
+      var yf = result.yearFortune2026;
+      extHtml += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:16px;">'
+        + '<div style="font-size:12px;font-weight:700;color:rgba(201,168,76,0.7);margin-bottom:14px;letter-spacing:0.5px;">🔮 2026년 운세</div>'
+        + '<div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;">'
+        + '<div style="text-align:center;">'
+        + '<div style="font-size:52px;font-weight:700;color:#C9A84C;line-height:1;">' + yf.score + '</div>'
+        + '<div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:2px;">/ 100점</div>'
+        + '</div>'
+        + '<div style="flex:1;">'
+        + '<div style="display:inline-block;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);border-radius:20px;padding:4px 14px;margin-bottom:8px;">'
+        + '<span style="color:#C9A84C;font-size:14px;font-weight:700;">' + yf.grade + ' ✨</span>'
+        + '</div>'
+        + '<div style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6;">' + yf.summary + '</div>'
+        + '</div></div>';
+      [['💼 직업',yf.career,'#C9A84C'],['💰 재물',yf.wealth,'#C9A84C'],['💕 연애',yf.love,'#F87171'],['🌿 건강',yf.health,'#4ADE80']].forEach(function(item){
+        var label=item[0],sub=item[1],color=item[2];
+        if(!sub)return;
+        extHtml += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'
+          + '<span style="font-size:12px;color:rgba(255,255,255,0.45);width:52px;">' + label + '</span>'
+          + '<div style="flex:1;height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;">'
+          + '<div style="width:'+(sub.score||0)+'%;height:100%;background:'+color+';border-radius:3px;"></div>'
+          + '</div>'
+          + '<span style="font-size:12px;font-weight:700;color:'+color+';width:28px;text-align:right;">'+(sub.score||0)+'</span>'
+          + '</div>'
+          + '<div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:10px;padding-left:62px;">'+(sub.description||'')+'</div>';
+      });
+      extHtml += '</div>';
+    }
+
+    // G. 월별 운세
+    if (result.monthlyFortune2026 && result.monthlyFortune2026.length) {
+      var months = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+      extHtml += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:16px;">'
+        + '<div style="font-size:12px;font-weight:700;color:rgba(201,168,76,0.7);margin-bottom:14px;letter-spacing:0.5px;">📅 2026년 월별 운세</div>'
+        + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">';
+      result.monthlyFortune2026.forEach(function(m) {
+        var score = m.score||0;
+        var color = score>=85?'#C9A84C':score>=75?'#4ADE80':score>=65?'#60A5FA':'#F87171';
+        extHtml += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:10px;text-align:center;">'
+          + '<div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:4px;">' + months[m.month-1] + '</div>'
+          + '<div style="font-size:18px;font-weight:700;color:' + color + ';">' + score + '</div>'
+          + '<div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px;">' + (m.theme||'') + '</div>'
+          + '</div>';
+      });
+      extHtml += '</div></div>';
+    }
+
+    // H. 나와 잘 맞는 인연
+    if (result.compatibility) {
+      var c = result.compatibility;
+      extHtml += '<div style="background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.2);border-radius:14px;padding:20px;margin-bottom:16px;">'
+        + '<div style="font-size:12px;font-weight:700;color:#F87171;margin-bottom:14px;letter-spacing:0.5px;">💕 나와 잘 맞는 인연</div>';
+      [['최고 궁합','#C9A84C',c.bestMatch],['좋은 궁합','#4ADE80',c.goodMatch],['주의 궁합','#F87171',c.badMatch]].forEach(function(item){
+        var label=item[0],color=item[1],match=item[2];
+        if(!match)return;
+        extHtml += '<div style="display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);">'
+          + '<div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;color:'+color+';white-space:nowrap;">' + match.element + '</div>'
+          + '<div>'
+          + '<div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:3px;">' + label + '</div>'
+          + '<div style="font-size:13px;color:rgba(255,255,255,0.65);">' + match.reason + '</div>'
+          + '</div></div>';
+      });
+      extHtml += '</div>';
+    }
+
+    // I. 추천 직업 TOP 5
+    if (result.career && result.career.topJobs && result.career.topJobs.length) {
+      extHtml += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:16px;">'
+        + '<div style="font-size:12px;font-weight:700;color:rgba(201,168,76,0.7);margin-bottom:14px;letter-spacing:0.5px;">💼 추천 직업 TOP 5</div>';
+      result.career.topJobs.forEach(function(j,i){
+        var bgColor = i===0?'#C9A84C':i===1?'rgba(203,213,225,0.3)':'rgba(180,120,60,0.3)';
+        var textColor = i===0?'#0D0D14':'#C9A84C';
+        extHtml += '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);">'
+          + '<div style="width:28px;height:28px;border-radius:50%;background:'+bgColor+';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:'+textColor+';flex-shrink:0;">' + j.rank + '</div>'
+          + '<div style="flex:1;">'
+          + '<div style="font-size:14px;font-weight:700;color:#E8E0D0;margin-bottom:2px;">' + j.job + '</div>'
+          + '<div style="font-size:12px;color:rgba(255,255,255,0.5);">' + j.reason + '</div>'
+          + '</div></div>';
+      });
+      extHtml += '</div>';
+    }
+
+    // J. 재물운
+    if (result.wealth) {
+      var w = result.wealth;
+      extHtml += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:16px;">'
+        + '<div style="font-size:12px;font-weight:700;color:rgba(201,168,76,0.7);margin-bottom:14px;letter-spacing:0.5px;">💰 재물운 상세</div>';
+      [['전체 흐름',w.overall],['전성기',w.peakPeriod],['투자 스타일',w.investment],['조언',w.advice]].forEach(function(item){
+        if(!item[1])return;
+        extHtml += '<div style="margin-bottom:12px;">'
+          + '<div style="font-size:11px;color:#C9A84C;font-weight:600;margin-bottom:4px;">'+item[0]+'</div>'
+          + '<div style="font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6;">'+item[1]+'</div>'
+          + '</div>';
+      });
+      extHtml += '</div>';
+    }
+
+    // K. 연애·결혼
+    if (result.loveMarriage) {
+      var lm = result.loveMarriage;
+      extHtml += '<div style="background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.15);border-radius:14px;padding:20px;margin-bottom:16px;">'
+        + '<div style="font-size:12px;font-weight:700;color:#F87171;margin-bottom:14px;letter-spacing:0.5px;">💑 연애·결혼 시기</div>';
+      [['연애 스타일',lm.loveStyle],['최적 시기',lm.bestPeriod],['결혼 타이밍',lm.marriageTiming],['조언',lm.advice]].forEach(function(item){
+        if(!item[1])return;
+        extHtml += '<div style="margin-bottom:12px;">'
+          + '<div style="font-size:11px;color:#F87171;font-weight:600;margin-bottom:4px;">'+item[0]+'</div>'
+          + '<div style="font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6;">'+item[1]+'</div>'
+          + '</div>';
+      });
+      extHtml += '</div>';
+    }
+
+    // L. 용신·기신
+    if (result.yongshin) {
+      var y = result.yongshin;
+      extHtml += '<div style="background:rgba(96,165,250,0.06);border:1px solid rgba(96,165,250,0.15);border-radius:14px;padding:20px;margin-bottom:16px;">'
+        + '<div style="font-size:12px;font-weight:700;color:#60A5FA;margin-bottom:14px;letter-spacing:0.5px;">⚡ 용신·기신 분석</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">'
+        + '<div style="background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);border-radius:10px;padding:12px;">'
+        + '<div style="font-size:11px;color:#4ADE80;margin-bottom:4px;">✅ 용신 (도움)</div>'
+        + '<div style="font-size:15px;font-weight:700;color:#4ADE80;margin-bottom:4px;">' + (y.yongshin&&y.yongshin.element||'') + '</div>'
+        + '<div style="font-size:12px;color:rgba(255,255,255,0.6);">' + (y.yongshin&&y.yongshin.description||'') + '</div>'
+        + '</div>'
+        + '<div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:10px;padding:12px;">'
+        + '<div style="font-size:11px;color:#F87171;margin-bottom:4px;">❌ 기신 (방해)</div>'
+        + '<div style="font-size:15px;font-weight:700;color:#F87171;margin-bottom:4px;">' + (y.gishin&&y.gishin.element||'') + '</div>'
+        + '<div style="font-size:12px;color:rgba(255,255,255,0.6);">' + (y.gishin&&y.gishin.description||'') + '</div>'
+        + '</div></div>'
+        + '<div style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6;">' + (y.advice||'') + '</div>'
+        + '</div>';
+    }
+
+    // M. 사주 강약
+    if (result.strength) {
+      var s = result.strength;
+      extHtml += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:16px;">'
+        + '<div style="font-size:12px;font-weight:700;color:rgba(201,168,76,0.7);margin-bottom:14px;letter-spacing:0.5px;">⚖️ 사주 강약 분석</div>'
+        + '<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">'
+        + '<div style="text-align:center;">'
+        + '<div style="font-size:40px;font-weight:700;color:#C9A84C;line-height:1;">' + s.score + '</div>'
+        + '<div style="font-size:11px;color:rgba(255,255,255,0.3);">/ 100</div>'
+        + '</div>'
+        + '<div>'
+        + '<div style="background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);border-radius:16px;padding:4px 14px;display:inline-block;margin-bottom:6px;">'
+        + '<span style="color:#C9A84C;font-size:14px;font-weight:700;">' + s.type + '</span>'
+        + '</div>'
+        + '<div style="font-size:13px;color:rgba(255,255,255,0.65);">' + s.description + '</div>'
+        + '</div></div>'
+        + '<div style="font-size:13px;color:rgba(255,255,255,0.55);"><span style="color:#C9A84C;font-weight:600;">보완법: </span>' + s.complement + '</div>'
+        + '</div>';
+    }
+
+    // N. 조심해야 할 시기
+    if (result.caution) {
+      var ca = result.caution;
+      extHtml += '<div style="background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.15);border-radius:14px;padding:20px;margin-bottom:16px;">'
+        + '<div style="font-size:12px;font-weight:700;color:#F87171;margin-bottom:14px;letter-spacing:0.5px;">⚠️ 조심해야 할 시기</div>';
+      (ca.periods||[]).forEach(function(p){
+        extHtml += '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);">'
+          + '<span style="background:rgba(248,113,113,0.15);color:#F87171;font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;">' + p.year + '년</span>'
+          + '<span style="font-size:13px;color:rgba(255,255,255,0.65);">' + p.reason + '</span>'
+          + '</div>';
+      });
+      extHtml += '<div style="font-size:13px;color:rgba(255,255,255,0.55);margin-top:12px;">' + (ca.generalAdvice||'') + '</div>'
+        + '</div>';
+    }
+
+    // O. 행운 높이는 방법
+    if (result.luckyTips) {
+      var lt = result.luckyTips;
+      extHtml += '<div style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.15);border-radius:14px;padding:20px;margin-bottom:16px;">'
+        + '<div style="font-size:12px;font-weight:700;color:#FBBF24;margin-bottom:14px;letter-spacing:0.5px;">🍀 행운 높이는 방법</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">';
+      [['🧭 방향',lt.direction],['🎨 색상',lt.color],['🔢 숫자',lt.number],['🍽️ 음식',lt.food]].forEach(function(item){
+        extHtml += '<div style="background:rgba(255,255,255,0.03);border-radius:10px;padding:10px;text-align:center;">'
+          + '<div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:4px;">'+item[0]+'</div>'
+          + '<div style="font-size:15px;font-weight:700;color:#FBBF24;">'+(item[1]||'-')+'</div>'
+          + '</div>';
+      });
+      extHtml += '</div>'
+        + '<div style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6;">' + (lt.advice||'') + '</div>'
+        + '</div>';
+    }
+  }
+
+  var resultEl2 = document.getElementById('saju-result');
+  if (resultEl2 && extHtml) resultEl2.innerHTML += extHtml;
+
   const shareDivSaju = document.getElementById('saju-share'); if(shareDivSaju) shareDivSaju.style.display='flex';
   initSajuAskSection();
 }
@@ -2016,6 +2424,21 @@ async function askSajuQuestion() {
 
 function getSajuUser() {
   try { const u = localStorage.getItem('saju_user'); return u ? JSON.parse(u) : null; } catch(e) { return null; }
+}
+async function checkUserPremium() {
+  var user = getSajuUser();
+  if (!user) return false;
+  try {
+    var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    var res = await sb.from('user_credits').select('credits,cash_balance').eq('user_id', user.id).single();
+    var creds = (res.data && res.data.credits) || 0;
+    var memberRes = await sb.from('users').select('membership,membership_expires_at').eq('id', user.id).single();
+    var expires = memberRes.data && memberRes.data.membership_expires_at;
+    if (expires && new Date(expires) > new Date()) return true;
+    return creds > 0;
+  } catch(e) {
+    return false;
+  }
 }
 async function signOut() {
   await sbClient.auth.signOut();
