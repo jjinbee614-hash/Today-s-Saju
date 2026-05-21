@@ -34,7 +34,15 @@ window.addEventListener('load', function() {
     }));
   }
 
+  function ensureUserCredits(userId) {
+    sb.from('user_credits').upsert(
+      { user_id: userId, credits: 0, cash_balance: 0, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id', ignoreDuplicates: true }
+    );
+  }
+
   function goNext(user) {
+    ensureUserCredits(user.id);
     sb.from('users').select('terms_agreed').eq('id', user.id).single().then(function(res) {
       if (res.data && res.data.terms_agreed) {
         var redirect = sessionStorage.getItem('login_redirect') || 'https://saju-today.com';

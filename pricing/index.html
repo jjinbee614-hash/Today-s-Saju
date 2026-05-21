@@ -644,11 +644,12 @@ async function processKakaoPayment(rsp,productName,amount,credits,cashAmount,use
     var currentCash=(res.data&&res.data.cash_balance)||0;
     var currentCredits=(res.data&&res.data.credits)||0;
     var addCash=cashAmount||amount;
-    await sb.from('user_credits').update({
+    await sb.from('user_credits').upsert({
+      user_id:user.id,
       cash_balance:currentCash+addCash,
       credits:currentCredits+(credits||0),
       updated_at:new Date().toISOString(),
-    }).eq('user_id',user.id);
+    },{onConflict:'user_id'});
     await sb.from('payments').insert({
       user_id:user.id,
       imp_uid:rsp.imp_uid,
@@ -761,11 +762,12 @@ async function processPaypalPayment(details) {
     var newCash = currentCash + _paypalCashAmount;
     var newCredits = _paypalIsSubscription ? currentCredits + _paypalCredits : currentCredits;
 
-    await sb.from('user_credits').update({
+    await sb.from('user_credits').upsert({
+      user_id: user.id,
       cash_balance: newCash,
       credits: newCredits,
       updated_at: new Date().toISOString()
-    }).eq('user_id', user.id);
+    }, {onConflict: 'user_id'});
 
     // 결제 내역 저장
     await sb.from('payments').insert({
