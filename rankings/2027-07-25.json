@@ -1,0 +1,741 @@
+{
+  "targetDate": "2027-07-25",
+  "timezone": "Asia/Seoul",
+  "ruleVersion": "daily-birthday-v2",
+  "resultId": "kst-calendar-2026-12-03-v2|daily-birthday-v2|2027-07-25",
+  "dayPillar": "을사",
+  "criteria": {
+    "calendar": "solar",
+    "birthDateFrom": "1940-01-01",
+    "birthDateThrough": "2009-07-25",
+    "minimumFullAge": 18,
+    "birthTimeUsed": false,
+    "dayBoundary": "midnight",
+    "scoreBasis": "출생 일·월·년의 천간과 지지를 오늘 일진과 비교해 여섯 항목을 채점해요. 일주는 3배, 월주는 2배, 연주는 1배로 합산해요.",
+    "scoreRules": [
+      {
+        "id": "dayStem",
+        "label": "일간 십성",
+        "kind": "stem",
+        "weight": 3
+      },
+      {
+        "id": "dayBranch",
+        "label": "일지 관계",
+        "kind": "branch",
+        "weight": 3
+      },
+      {
+        "id": "monthStem",
+        "label": "월간 십성",
+        "kind": "stem",
+        "weight": 2
+      },
+      {
+        "id": "monthBranch",
+        "label": "월지 관계",
+        "kind": "branch",
+        "weight": 2
+      },
+      {
+        "id": "yearStem",
+        "label": "연간 십성",
+        "kind": "stem",
+        "weight": 1
+      },
+      {
+        "id": "yearBranch",
+        "label": "연지 관계",
+        "kind": "branch",
+        "weight": 1
+      }
+    ],
+    "stemPoints": {
+      "정인": 9,
+      "식신": 8,
+      "정관": 7,
+      "정재": 6,
+      "비견": 5,
+      "편인": 4,
+      "편재": 3,
+      "상관": 2,
+      "겁재": 1,
+      "편관": 0
+    },
+    "branchPoints": {
+      "육합": 5,
+      "같은 삼합 그룹": 4,
+      "같은 지지": 3,
+      "별도 관계 없음": 2,
+      "육충": 0
+    },
+    "elementPoints": {
+      "같은 오행": 3,
+      "내 지지가 오늘 지지를 생함": 2,
+      "내 지지가 오늘 지지를 극함": 1,
+      "오늘 지지가 내 지지를 극함": 0,
+      "오늘 지지가 내 지지를 생함": 4
+    },
+    "uncertainPolicy": "출생시간을 가정하지 않아요. 채점에 쓰는 연주·월주·일주 중 하나라도 미확정인 날짜는 제외해요. 시주는 채점에 쓰지 않아요.",
+    "leapDayPolicy": "2월 29일생은 평년에는 3월 1일에 만 나이가 올라갑니다.",
+    "tiePolicy": "총점이 같으면 일간 → 일지 → 월간 → 월지 → 연간 → 연지 순서로 항목 점수를 비교해요. 여기까지 같으면 일지·월지·연지의 오행 관계를 그 순서대로 비교해요. 모든 기준이 같으면 공동 순위예요. 일부만 표시할 때는 양력 날짜순으로 고르게 대표를 골라요.",
+    "interpretation": "전통 명리 규칙을 적용한 재미용 해석이며, 점수와 가중치는 서비스 자체 기준입니다."
+  },
+  "counts": {
+    "eligible": 25409,
+    "ranked": 21131,
+    "unavailable": 4278
+  },
+  "entries": [
+    {
+      "sequence": 1,
+      "rank": 1,
+      "tied": true,
+      "tieSize": 2,
+      "birthDate": "1976-08-12",
+      "score": 81,
+      "components": [
+        {
+          "id": "dayStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 27
+        },
+        {
+          "id": "dayBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 15
+        },
+        {
+          "id": "monthStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 18
+        },
+        {
+          "id": "monthBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 10
+        },
+        {
+          "id": "yearStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 9
+        },
+        {
+          "id": "yearBranch",
+          "relation": "별도 관계 없음",
+          "basePoints": 2,
+          "points": 2
+        }
+      ],
+      "tieBreakers": [
+        {
+          "label": "일지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "월지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "연지 오행",
+          "relation": "오늘 지지가 내 지지를 생함",
+          "points": 4
+        }
+      ],
+      "sign": "정인",
+      "reason": "일간 정인 · 일지 육합"
+    },
+    {
+      "sequence": 2,
+      "rank": 1,
+      "tied": true,
+      "tieSize": 2,
+      "birthDate": "2006-09-04",
+      "score": 81,
+      "components": [
+        {
+          "id": "dayStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 27
+        },
+        {
+          "id": "dayBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 15
+        },
+        {
+          "id": "monthStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 18
+        },
+        {
+          "id": "monthBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 10
+        },
+        {
+          "id": "yearStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 9
+        },
+        {
+          "id": "yearBranch",
+          "relation": "별도 관계 없음",
+          "basePoints": 2,
+          "points": 2
+        }
+      ],
+      "tieBreakers": [
+        {
+          "label": "일지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "월지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "연지 오행",
+          "relation": "오늘 지지가 내 지지를 생함",
+          "points": 4
+        }
+      ],
+      "sign": "정인",
+      "reason": "일간 정인 · 일지 육합"
+    },
+    {
+      "sequence": 3,
+      "rank": 3,
+      "tied": false,
+      "tieSize": 1,
+      "birthDate": "1986-08-20",
+      "score": 81,
+      "components": [
+        {
+          "id": "dayStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 27
+        },
+        {
+          "id": "dayBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 15
+        },
+        {
+          "id": "monthStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 18
+        },
+        {
+          "id": "monthBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 10
+        },
+        {
+          "id": "yearStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 9
+        },
+        {
+          "id": "yearBranch",
+          "relation": "별도 관계 없음",
+          "basePoints": 2,
+          "points": 2
+        }
+      ],
+      "tieBreakers": [
+        {
+          "label": "일지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "월지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "연지 오행",
+          "relation": "내 지지가 오늘 지지를 생함",
+          "points": 2
+        }
+      ],
+      "sign": "정인",
+      "reason": "일간 정인 · 일지 육합"
+    },
+    {
+      "sequence": 4,
+      "rank": 4,
+      "tied": false,
+      "tieSize": 1,
+      "birthDate": "1996-08-27",
+      "score": 81,
+      "components": [
+        {
+          "id": "dayStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 27
+        },
+        {
+          "id": "dayBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 15
+        },
+        {
+          "id": "monthStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 18
+        },
+        {
+          "id": "monthBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 10
+        },
+        {
+          "id": "yearStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 9
+        },
+        {
+          "id": "yearBranch",
+          "relation": "별도 관계 없음",
+          "basePoints": 2,
+          "points": 2
+        }
+      ],
+      "tieBreakers": [
+        {
+          "label": "일지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "월지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "연지 오행",
+          "relation": "내 지지가 오늘 지지를 극함",
+          "points": 1
+        }
+      ],
+      "sign": "정인",
+      "reason": "일간 정인 · 일지 육합"
+    },
+    {
+      "sequence": 5,
+      "rank": 5,
+      "tied": false,
+      "tieSize": 1,
+      "birthDate": "1961-08-31",
+      "score": 77,
+      "components": [
+        {
+          "id": "dayStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 27
+        },
+        {
+          "id": "dayBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 15
+        },
+        {
+          "id": "monthStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 18
+        },
+        {
+          "id": "monthBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 10
+        },
+        {
+          "id": "yearStem",
+          "relation": "편재",
+          "basePoints": 3,
+          "points": 3
+        },
+        {
+          "id": "yearBranch",
+          "relation": "같은 삼합 그룹",
+          "basePoints": 4,
+          "points": 4
+        }
+      ],
+      "tieBreakers": [
+        {
+          "label": "일지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "월지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "연지 오행",
+          "relation": "오늘 지지가 내 지지를 생함",
+          "points": 4
+        }
+      ],
+      "sign": "정인",
+      "reason": "일간 정인 · 일지 육합"
+    },
+    {
+      "sequence": 6,
+      "rank": 6,
+      "tied": false,
+      "tieSize": 1,
+      "birthDate": "1941-08-16",
+      "score": 76,
+      "components": [
+        {
+          "id": "dayStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 27
+        },
+        {
+          "id": "dayBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 15
+        },
+        {
+          "id": "monthStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 18
+        },
+        {
+          "id": "monthBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 10
+        },
+        {
+          "id": "yearStem",
+          "relation": "편재",
+          "basePoints": 3,
+          "points": 3
+        },
+        {
+          "id": "yearBranch",
+          "relation": "같은 지지",
+          "basePoints": 3,
+          "points": 3
+        }
+      ],
+      "tieBreakers": [
+        {
+          "label": "일지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "월지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "연지 오행",
+          "relation": "같은 오행",
+          "points": 3
+        }
+      ],
+      "sign": "정인",
+      "reason": "일간 정인 · 일지 육합"
+    },
+    {
+      "sequence": 7,
+      "rank": 7,
+      "tied": false,
+      "tieSize": 1,
+      "birthDate": "1973-04-30",
+      "score": 76,
+      "components": [
+        {
+          "id": "dayStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 27
+        },
+        {
+          "id": "dayBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 15
+        },
+        {
+          "id": "monthStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 18
+        },
+        {
+          "id": "monthBranch",
+          "relation": "별도 관계 없음",
+          "basePoints": 2,
+          "points": 4
+        },
+        {
+          "id": "yearStem",
+          "relation": "식신",
+          "basePoints": 8,
+          "points": 8
+        },
+        {
+          "id": "yearBranch",
+          "relation": "같은 삼합 그룹",
+          "basePoints": 4,
+          "points": 4
+        }
+      ],
+      "tieBreakers": [
+        {
+          "label": "일지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "월지 오행",
+          "relation": "오늘 지지가 내 지지를 생함",
+          "points": 4
+        },
+        {
+          "label": "연지 오행",
+          "relation": "오늘 지지가 내 지지를 생함",
+          "points": 4
+        }
+      ],
+      "sign": "정인",
+      "reason": "일간 정인 · 일지 육합"
+    },
+    {
+      "sequence": 8,
+      "rank": 8,
+      "tied": false,
+      "tieSize": 1,
+      "birthDate": "1973-08-28",
+      "score": 76,
+      "components": [
+        {
+          "id": "dayStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 27
+        },
+        {
+          "id": "dayBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 15
+        },
+        {
+          "id": "monthStem",
+          "relation": "정재",
+          "basePoints": 6,
+          "points": 12
+        },
+        {
+          "id": "monthBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 10
+        },
+        {
+          "id": "yearStem",
+          "relation": "식신",
+          "basePoints": 8,
+          "points": 8
+        },
+        {
+          "id": "yearBranch",
+          "relation": "같은 삼합 그룹",
+          "basePoints": 4,
+          "points": 4
+        }
+      ],
+      "tieBreakers": [
+        {
+          "label": "일지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "월지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "연지 오행",
+          "relation": "오늘 지지가 내 지지를 생함",
+          "points": 4
+        }
+      ],
+      "sign": "정인",
+      "reason": "일간 정인 · 일지 육합"
+    },
+    {
+      "sequence": 9,
+      "rank": 9,
+      "tied": false,
+      "tieSize": 1,
+      "birthDate": "1953-04-15",
+      "score": 75,
+      "components": [
+        {
+          "id": "dayStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 27
+        },
+        {
+          "id": "dayBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 15
+        },
+        {
+          "id": "monthStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 18
+        },
+        {
+          "id": "monthBranch",
+          "relation": "별도 관계 없음",
+          "basePoints": 2,
+          "points": 4
+        },
+        {
+          "id": "yearStem",
+          "relation": "식신",
+          "basePoints": 8,
+          "points": 8
+        },
+        {
+          "id": "yearBranch",
+          "relation": "같은 지지",
+          "basePoints": 3,
+          "points": 3
+        }
+      ],
+      "tieBreakers": [
+        {
+          "label": "일지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "월지 오행",
+          "relation": "오늘 지지가 내 지지를 생함",
+          "points": 4
+        },
+        {
+          "label": "연지 오행",
+          "relation": "같은 오행",
+          "points": 3
+        }
+      ],
+      "sign": "정인",
+      "reason": "일간 정인 · 일지 육합"
+    },
+    {
+      "sequence": 10,
+      "rank": 10,
+      "tied": true,
+      "tieSize": 2,
+      "birthDate": "2006-05-07",
+      "score": 75,
+      "components": [
+        {
+          "id": "dayStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 27
+        },
+        {
+          "id": "dayBranch",
+          "relation": "육합",
+          "basePoints": 5,
+          "points": 15
+        },
+        {
+          "id": "monthStem",
+          "relation": "식신",
+          "basePoints": 8,
+          "points": 16
+        },
+        {
+          "id": "monthBranch",
+          "relation": "같은 지지",
+          "basePoints": 3,
+          "points": 6
+        },
+        {
+          "id": "yearStem",
+          "relation": "정인",
+          "basePoints": 9,
+          "points": 9
+        },
+        {
+          "id": "yearBranch",
+          "relation": "별도 관계 없음",
+          "basePoints": 2,
+          "points": 2
+        }
+      ],
+      "tieBreakers": [
+        {
+          "label": "일지 오행",
+          "relation": "오늘 지지가 내 지지를 극함",
+          "points": 0
+        },
+        {
+          "label": "월지 오행",
+          "relation": "같은 오행",
+          "points": 3
+        },
+        {
+          "label": "연지 오행",
+          "relation": "오늘 지지가 내 지지를 생함",
+          "points": 4
+        }
+      ],
+      "sign": "정인",
+      "reason": "일간 정인 · 일지 육합"
+    }
+  ]
+}
