@@ -833,6 +833,15 @@ html[data-preview="D"] {
 .action-icon.profile::after { position: absolute; width: .91rem; height: .52rem; bottom: .29rem; border: 1.5px solid currentColor; border-radius: .5rem .5rem .13rem .13rem; content: ''; }
 .home-line-note { margin: .4rem .1rem 0; color: var(--home-muted); font-size: .8rem; }
 .guest-note { margin: .48rem .1rem 0; color: var(--home-muted); font-size: .8rem; }
+.birth-storage { padding-block-start: .3rem; }
+.birth-storage-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem .65rem; }
+.birth-storage-controls p { color: var(--home-muted); font-size: .81rem; }
+.birth-storage-controls p:empty { display: none; }
+.birth-storage-controls button {
+  min-block-size: 2.75rem; padding: .24rem 0; border: 0; background: transparent;
+  color: var(--home-primary); font-size: .82rem; font-weight: 700; text-decoration: underline;
+}
+#annual-view, #age-view { scroll-margin-block-start: 1rem; }
 .release-ad {
   margin: 1.4rem auto 0; max-inline-size: 41rem;
   padding: .72rem; border: 1px solid var(--home-hairline); border-radius: .8rem;
@@ -942,6 +951,10 @@ html[data-preview="D"] {
           <p class="field-help">태어난 날의 기둥이 바뀌는 시각이에요. 잘 모르겠다면 자정을 선택하세요.</p>
         </div>
       </details>
+      <div class="birth-storage">
+        <label class="check-option"><input id="remember-birth" type="checkbox" checked> 이 기기에 출생 정보 기억하기</label>
+        <div class="birth-storage-controls"><p id="birth-storage-status" role="status"></p><button id="clear-birth" type="button" hidden>저장 정보 지우기</button></div>
+      </div>
       <div class="form-actions">
         <button id="read-submit" class="primary" type="submit">오늘 운세 보기</button>
         <button class="secondary" id="demo" type="button">예시 먼저 보기</button>
@@ -1053,7 +1066,7 @@ html[data-preview="D"] {
     <p>사주 풀이는 나와 하루를 돌아보는 재미용 콘텐츠예요.</p>
     <details>
       <summary>출생 정보 처리 안내</summary>
-      <p>입력한 생년월일과 출생 시각은 이 페이지에서 사주와 운세를 계산할 때 사용해요. 서비스 서버로 전송하거나 브라우저 저장소에 기록하지 않아요. 공개 생일 순위는 지원 범위에서 만든 날짜를 대상으로 계산해요.</p>
+      <p>입력한 생년월일과 출생 시각은 이 페이지에서 사주와 운세를 계산할 때 사용하고 서버로 보내지 않아요. ‘이 기기에 출생 정보 기억하기’를 켜면 현재 브라우저에만 저장해요. 공개 생일 순위는 지원 범위에서 만든 날짜를 대상으로 계산해요.</p>
       <p>브라우저별 하루 한 번 방문과 풀이 시작·완료, 순위 펼치기 여부만 집계해요. 집계에는 출생 정보를 보내지 않아요.</p>
     </details>
     <details id="calculation-guide">
@@ -1880,6 +1893,7 @@ function submit() {
   if (lunar) input.leap=get('leap').checked;
   try {
     showReading(input);
+    rememberBirthInput(input);
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
     const field=error.message.includes('서머타임·표준시 전환') ? 'clock' : 'birth';
@@ -2033,7 +2047,15 @@ let previousService = 'daily';
 
 function showRoute(focus = false) {
   const route = document.location.hash;
-  const service = intakeRoutes.get(route);
+  const outlookAnchor = route === '#annual-view' || route === '#age-view';
+  if (outlookAnchor && reading && !get('profile-view').hidden) {
+    const heading = get(route === '#annual-view' ? 'annual-heading' : 'age-heading');
+    heading.setAttribute('tabindex','-1');
+    if (focus) heading.focus({preventScroll:true});
+    get(route.slice(1)).scrollIntoView({block:'start'});
+    return;
+  }
+  const service = outlookAnchor ? 'profile' : intakeRoutes.get(route);
   if (reading) {
     reading = null;
     pair = [];
@@ -2079,6 +2101,90 @@ get('rank-toggle').addEventListener('click',()=>{
   if(expanded) trackUsage('ranking_expanded');
   if(!expanded) get('home-ranking').scrollIntoView({block:'nearest'});
 });
+const birthStorageKey = 'saju-free-birth-input-v1';
+
+function birthStore() {
+  return document.defaultView?.localStorage;
+}
+
+function savedBirthInput() {
+  try {
+    const storage = birthStore();
+    const raw = storage?.getItem(birthStorageKey);
+    if (raw !== null && raw !== undefined) {
+      const record = JSON.parse(raw);
+      return { input: record?.input, disabled: record?.input === null };
+    }
+    const legacy = JSON.parse(storage?.getItem('myProfile') ?? 'null');
+    if (!legacy || !['양력','음력'].includes(legacy.calType)) return {};
+    const { year, month, day } = legacy;
+    if (![year,month,day].every(Number.isInteger)) return {};
+    const date = [year,month,day].map((part,i)=>String(part).padStart(i ? 2 : 4,'0')).join('-');
+    const calendar = legacy.calType==='음력' ? 'lunar' : 'solar';
+    return { input: { date, calendar, time: null, dayBoundary:'midnight', ...(calendar==='lunar' ? {leap:false} : {}) }, legacy: true };
+  } catch { return {}; }
+}
+
+function writeBirthInput(input) {
+  try {
+    const storage = birthStore();
+    if (!storage) return false;
+    storage.setItem(birthStorageKey, JSON.stringify({ input }));
+    return true;
+  } catch { return false; }
+}
+
+function fillBirthInput(input) {
+  const { date = '', calendar = 'solar', time = null, dayBoundary = 'midnight', leap = false } = input;
+  const lunar = calendar==='lunar';
+  get('birth').value=date.replaceAll('-','');
+  get('cal-solar').checked=!lunar;
+  get('cal-lunar').checked=lunar;
+  get('leap').checked=lunar && leap;
+  get('time-unknown').checked=!time;
+  get('time-known').checked=Boolean(time);
+  get('clock').value=time ?? '';
+  get('edge').value=dayBoundary;
+  updateForm();
+}
+
+function initializeBirthStorage() {
+  const { input, legacy, disabled } = savedBirthInput();
+  get('remember-birth').checked=!disabled;
+  if (input) {
+    try {
+      resolveBirth(publicCalendar,input);
+      fillBirthInput(input);
+      get('birth-storage-status').textContent=legacy
+        ? '이 기기에 등록한 생일을 불러왔어요. 출생 시각과 윤달 여부를 확인해 주세요.'
+        : '이 기기에 저장한 출생 정보를 불러왔어요.';
+      get('clear-birth').hidden=false;
+    } catch {}
+  }
+  get('remember-birth').addEventListener('change', ()=>{
+    if (!get('remember-birth').checked && writeBirthInput(null)) {
+      get('clear-birth').hidden=true;
+      get('birth-storage-status').textContent='이 기기에 저장한 정보를 지웠어요.';
+    }
+  });
+  get('clear-birth').addEventListener('click', ()=>{
+    if (writeBirthInput(null)) {
+      fillBirthInput({});
+      clearErrors();
+      get('remember-birth').checked=false;
+      get('clear-birth').hidden=true;
+      get('birth-storage-status').textContent='이 기기에 저장한 정보를 지웠어요.';
+      get('birth').focus();
+    }
+  });
+}
+
+function rememberBirthInput(input) {
+  if (!get('remember-birth').checked || !writeBirthInput(input)) return;
+  get('clear-birth').hidden=false;
+  get('birth-storage-status').textContent='이 기기에 출생 정보를 기억했어요.';
+}
+
 function refreshHomePreview(date,ranking) {
   const time=new Date(date+'T00:00:00Z');
   get('home-date').setAttribute('datetime',date);
@@ -2090,6 +2196,7 @@ function refreshHomePreview(date,ranking) {
   get('home-ranking').classList.remove('rank-expanded');
 }
 
+initializeBirthStorage();
 updateForm();
 trackUsage('visit');
 selectMode('daily');
