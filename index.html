@@ -1248,7 +1248,12 @@ function createCalendar(reference) {
         const b = uncertainTermBuffer(row.time);
         return interval[0]<b.end && interval[1]>b.start;
       });
-      if (termAt) notices.push(termAt.name+' 경계: 시각을 확정할 수 없거나 자료의 분 단위 차이가 있어 월주 미확정');
+      if (termAt) {
+        const affected=termAt.name==='입춘' ? '연주·월주 미확정' : '월주 미확정';
+        const why=minutes===null ? '출생시간을 몰라 절기가 바뀌기 전인지 후인지 구분하기 어려워요.'
+          : '입력 시각이 절기표 기준 시각의 앞뒤 2분 안에 있어요. 비교 자료에서 최대 1분 차이가 확인돼 이 구간은 보수적으로 처리해요.';
+        notices.push(termAt.name+' 경계 · '+affected+'. '+why);
+      }
       const pillarYear = monthsElapsed>=1 ? y : y-1;
       const yearStem = mod(pillarYear-4,10);
       if (termAt?.name!=='입춘') year=pillar(yearStem,mod(pillarYear-4,12));
@@ -2464,7 +2469,7 @@ function renderNewYearReport(report, months) {
     }
     appendNewYearPhase(body,yearPeriodStart(month),after);
     body.append(node('p','이 시기에 조심할 점 · '+dayReadings[after.sign][2],'direct-caution'),
-      node('p',term+' · '+datetime.replace('T',' ')+' 한국시간 기준. 절입 전후 수 분은 자료 차이가 날 수 있어요.','topic-basis'));
+      node('p',term+' · '+datetime.replace('T',' ')+' 한국시간 기준. 절입 시각은 비교 자료와 최대 1분 차이가 있을 수 있어요.','topic-basis'));
     panel.append(node('summary',number+'월 '+score+'점 · '+monthPriority(month).headline),body);
     return panel;
   }));
@@ -2700,9 +2705,7 @@ function renderProfile(result) {
     return card;
   }));
   showPillar(profile,2,get('pillars').children[2]);
-  get('notices').replaceChildren(...birth.notices.map(notice=>node('li',
-    !birth.year && notice.startsWith('입춘 경계:') ? notice.replace('월주 미확정','연주·월주 미확정') : notice
-  )));
+  get('notices').replaceChildren(...birth.notices.map(notice=>node('li',notice)));
   get('notices').hidden=!birth.notices.length;
   get('elements-known').textContent=profile.known+'자 기준';
   get('elements').replaceChildren(...profile.elements.map(({name,count})=>{
