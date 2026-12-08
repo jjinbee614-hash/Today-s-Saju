@@ -1,7 +1,7 @@
 // Public publisher identifiers only. An empty placement stays hidden.
 (() => {
   const publisher = 'ca-pub-1613270675503511';
-  const homeSlot = '';
+  const homeSlot = '9544284576';
   const partnerWidget = 'https://ads-partners.coupang.com/widgets.html?id=1064025&template=carousel&trackingCode=AF8716228&subId=&width=320&height=140&tsource=';
 
   if (location.protocol !== 'https:' || !['saju-today.com','www.saju-today.com'].includes(location.hostname)) return;
