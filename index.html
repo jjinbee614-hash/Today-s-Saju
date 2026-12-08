@@ -1096,6 +1096,7 @@ html[data-preview="D"] {
         <div class="reading-meta"><span>2027 신년운세</span><span>무료 미리보기</span></div>
         <h1 id="new-year-heading" tabindex="-1">2027년의 흐름</h1>
         <p id="new-year-summary" class="daily-tip"></p>
+        <p id="new-year-personal" class="year-arc"></p>
         <p id="new-year-arc" class="year-arc"></p>
         <dl id="new-year-priorities" class="fortune-cues" hidden></dl>
         <p id="new-year-direct" class="direct-caution"></p>
@@ -2260,7 +2261,27 @@ function newYearMonthPhase(natal, chart) {
   };
 }
 
-function buildNewYearReport(birth, stem) {
+function yearWindows(months) {
+  const windows=[
+    {label:'새 수입을 기대할 때',signs:['정재','편재','식신']},
+    {label:'과로를 조심할 때',signs:['편관','겁재'],caution:true},
+    {label:'승진·발탁 기회를 볼 때',signs:['정관','편관']},
+    {label:'소개나 새 만남을 기대할 때',signs:['편재','정인']},
+  ];
+  return windows.map(({label,signs,caution},index)=>{
+    const candidates=months.filter(month=>signs.includes(month.after.sign));
+    const scores=candidates.map(month=>month.after.score);
+    const best=caution ? Math.min(...scores) : Math.max(...scores);
+    const rows=candidates.filter(month=>month.after.score===best);
+    return {label,rows,index};
+  });
+}
+
+function yearPeriodStart(month) {
+  return month.number+'월 '+Number(month.datetime.slice(8,10))+'일 '+month.term+' 이후';
+}
+
+function buildNewYearReport(birth, stem, profile) {
   if (!birth.day || !stem) return null;
   const natal=birth.day;
   const terms=REFERENCE.terms[newYearYear];
@@ -2277,6 +2298,31 @@ function buildNewYearReport(birth, stem) {
     const score=scoreNewYearMonth(datetime,before,after);
     return {number:index+1,term,datetime,before,after,score,tier:yearTier(score)};
   });
+  const windows=yearWindows(months);
+  // Pick the annual theme first. Within that theme retain every tied period.
+  const focusIndex={정재:0,편재:0,식신:0,겁재:1,비견:2,상관:2,정관:2,편관:2,정인:3,편인:3}[yearSign];
+  const focus=windows[focusIndex];
+  const natalProfile=profile ?? getProfile(birth);
+  const monthSign=natalProfile.pillars[1].relation;
+  const workPeriods=windows[2].rows.map(m=>m.number+'월').join('·');
+  const wealth=natalWealth(natalProfile,birth);
+  const yearContacts={
+    비견:'비슷한 일을 하는 벗이 나를 동등한 파트너로 부르는 자리',
+    겁재:'같은 자리를 노리던 동료와 실력을 겨루면서 내 이름이 알려지는 자리',
+    식신:'내가 만든 것을 써 본 사람이 다른 사람에게도 소개하는 자리',
+    상관:'내가 제안한 변화에 공감한 사람이 먼저 말을 걸어오는 자리',
+    정재:'오래 거래한 사람이 꾸준히 맡길 일을 제안하는 자리',
+    편재:'뜻밖의 소개가 새로운 일감이나 거래로 이어지는 자리',
+    편관:'갑자기 빈자리가 생겨 어려운 일을 대신 맡아 달라는 자리',
+    정관:'믿고 맡길 책임자를 공식적으로 고르는 자리',
+    편인:'특정 분야의 안목을 알아본 사람이 조언을 구하는 자리',
+    정인:'나를 지켜본 선배나 스승이 먼저 내 이름을 추천하는 자리',
+  };
+  const outerSign=natalProfile.pillars[0].relation;
+  const contact=yearContacts[outerSign];
+  const personal=socialFortune[monthSign]
+    ? workPeriods+'에 직업운이 들어올 때 어떤 기회를 만날까요? 태어난 달의 천간을 내 일간과 비교하면 '+monthSign+'입니다. '+socialFortune[monthSign][1]+(contact ? ' 바깥 인연을 보는 연간에서는 ‘'+outerSign+'’의 성향이 드러나요. 특히 '+contact+'에서 기회를 잡기 쉬워요.' : '')
+    : '확정된 글자로 본 재물운은 '+windows[0].rows.map(yearPeriodStart).join(', ')+'에 주목해요. '+wealth[1];
   const [keep,avoid]=choicesBySign[yearSign];
   return {
     title, overview, tone:stem.strength, yearSign,
@@ -2285,7 +2331,7 @@ function buildNewYearReport(birth, stem) {
       (relation ? ` · 내 일지 ${natal.earthly}와 연지 ${year.earthly}는 ${branchReading[relation].label}` : ''),
     relationNote:branchReading[relation]?.note,
     topics:everydayTopics(yearSign),
-    keep, avoid, months,
+    keep, avoid, months, windows, focus, personal, wealth,
   };
 }
 
@@ -2311,21 +2357,11 @@ function yearTopicList(topics) {
 }
 
 function renderYearThemes(prefix,report) {
-  const windows=[
-    {label:'새 수입을 기대할 때',signs:['정재','편재','식신']},
-    {label:'과로를 조심할 때',signs:['편관','겁재'],caution:true},
-    {label:'승진·발탁 기회를 볼 때',signs:['정관','편관']},
-    {label:'소개나 새 만남을 기대할 때',signs:['편재','정인']},
-  ];
-  const answers=windows.map(({label,signs,caution},index)=>{
-    const candidates=report.months.filter(month=>signs.includes(month.after.sign));
-    const scores=candidates.map(month=>month.after.score);
-    const best=caution ? Math.min(...scores) : Math.max(...scores);
-    const rows=candidates.filter(month=>month.after.score===best);
-    const periods=rows.map(month=>month.number+'월 '+Number(month.datetime.slice(8,10))+'일 '+month.term+' 이후');
+  const answers=report.windows.map(({label,rows,index})=>{
+    const periods=rows.map(yearPeriodStart);
     const details=rows.map((month,i)=>periods[i]+' · '+month.after.topics[index].text);
     return disclosure(label+' · '+rows.map(month=>month.number+'월').join('·'),
-      details.join(' '),'관련 십성이 드는 절입 이후 구간끼리 기존 점수를 비교했어요. 같은 점수의 구간은 함께 표시해요.',null,false);
+      details.join(' ')+(index===0 ? ' '+report.wealth[1]+' '+report.wealth[2] : ''),'관련 십성이 드는 절입 이후 구간끼리 기존 점수를 비교했어요. 같은 점수의 구간은 함께 표시해요.',null,false);
   });
   get(prefix+'-topics').replaceChildren(...answers);
   get(prefix+'-cues').replaceChildren(...[['가까이 둘 것',report.keep],['피할 것',report.avoid]].map(([label,text])=>{
@@ -2420,13 +2456,15 @@ function renderNewYearReport(report, months) {
     const {number,term,datetime,before,after,score}=month;
     const panel=node('details',null,'topic-disclosure');
     const body=node('div',null,'topic-body');
-    body.append(node('h4',number+'월 총평 · '+yearTiers[month.tier].label),
-      node('p',number+'월 '+Number(datetime.slice(8,10))+'일 '+term+'을 지나면 '+after.sign+'의 흐름이 들어옵니다. '+fortuneOutlooks[after.sign].verdict),
-      node('p','기회 · '+after.action),
-      node('p','주의 · '+dayReadings[after.sign][2],'direct-caution'));
-    body.append(node('p',term+' · '+datetime.replace('T',' ')+' 한국시간 기준. 절입 전후 수 분은 자료 차이가 날 수 있어요.','topic-basis'));
-    appendNewYearPhase(body,term+' 전',before);
-    appendNewYearPhase(body,term+' 이후',after);
+    const previous=report.months[number-2];
+    if (previous && months.includes(previous.number) && previous.after.basis===before.basis) {
+      body.append(node('p',term+' 전까지는 '+previous.number+'월에 시작한 흐름이 이어져요.'));
+    } else {
+      appendNewYearPhase(body,term+' 전',before);
+    }
+    appendNewYearPhase(body,yearPeriodStart(month),after);
+    body.append(node('p','이 시기에 조심할 점 · '+dayReadings[after.sign][2],'direct-caution'),
+      node('p',term+' · '+datetime.replace('T',' ')+' 한국시간 기준. 절입 전후 수 분은 자료 차이가 날 수 있어요.','topic-basis'));
     panel.append(node('summary',number+'월 '+score+'점 · '+monthPriority(month).headline),body);
     return panel;
   }));
@@ -2434,7 +2472,7 @@ function renderNewYearReport(report, months) {
 
 function renderNewYear() {
   const {birth,profile}=pair[0];
-  const report=buildNewYearReport(birth,profile.stem);
+  const report=buildNewYearReport(birth,profile.stem,profile);
   renderYearIntro('new-year',report);
   get('new-year-graph').hidden=!report;
   if (report) renderYearFlow('new-year',report);
@@ -2444,8 +2482,9 @@ function renderNewYear() {
 
 function renderYearIntro(prefix,report) {
   get(prefix+'-summary').textContent=report
-    ? fortuneOutlooks[report.yearSign].verdict
+    ? '올해 눈여겨볼 분야는 '+['재물운','건강운','직업운','인연운'][report.focus.index]+'이에요. '+report.focus.rows.map(yearPeriodStart).join(', ')+'에 주목하세요. '+report.focus.rows[0].after.topics[report.focus.index].text
     : '일주가 미확정이라 개인 풀이를 표시하기 어려워요. 출생시각이나 일주 전환 기준을 확인해 주세요.';
+  get(prefix+'-personal').textContent=report?.personal ?? '';
   const arc=get(prefix+'-arc');
   arc.textContent=report ? report.shift+' '+report.months.filter(month=>month.tier==='opportunity').length+'개월은 기회를 넓히는 쪽, '+report.months.filter(month=>month.tier==='caution').length+'개월은 무리한 선택을 줄이는 쪽으로 읽혀요.' : '';
   const timing=get(prefix+'-direct');
