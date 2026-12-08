@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="오늘과 내일의 자세한 운세, 내 사주 원국과 생활 속 풀이를 무료로 확인해 보세요.">
+<meta name="description" content="오늘의 자세한 운세, 내 사주 원국과 생활 속 풀이를 무료로 확인해 보세요.">
 <link rel="canonical" href="https://saju-today.com/">
 <meta name="referrer" content="no-referrer">
 <title>오늘의 사주 | 무료 오늘 운세와 내 사주</title>
@@ -244,7 +244,9 @@ details[open] > summary::after { transform: rotate(225deg); margin-block-start: 
 .mode-switch button:hover:not([aria-pressed="true"]) { background: var(--plum-panel); }
 .section-title { margin: 0 0 .55rem .1rem; font-size: 1.02rem; font-weight: 700; }
 .topics { margin-top: 1.18rem; }
-.disclosures { display: grid; gap: .42rem; }
+#result { --result-card-gap: .5rem; }
+.disclosures { display: grid; gap: var(--result-card-gap); }
+.disclosures + .disclosures, .evidence-panel + .disclosures { margin-block-start: var(--result-card-gap); }
 .topic-disclosure, .evidence-panel, .elements-panel {
   border: 1px solid var(--plum-line); border-radius: .48rem; background: var(--plum-panel);
 }
@@ -263,8 +265,8 @@ details[open] > summary::after { transform: rotate(225deg); margin-block-start: 
 .reading-details { padding-inline: .1rem; color: var(--light-muted); font-size: .84rem; }
 .reading-details > summary::after { margin-inline: .2rem 0; }
 .reading-details p { margin-bottom: .5rem; }
-.comparison { margin-top: .83rem; }
-.compare-grid { display: grid; gap: .5rem; padding: 0 .75rem .75rem; }
+.comparison { margin-top: var(--result-card-gap); }
+.compare-grid { display: grid; gap: var(--result-card-gap); padding: 0 .75rem .75rem; }
 .compare-grid article { padding: .55rem .7rem; background: var(--plum); border-radius: .35rem; }
 .compare-grid h3 { color: var(--gold); font-size: .9rem; }
 .compare-grid p { color: var(--light-muted); font-size: .84rem; }
@@ -821,7 +823,8 @@ html[data-preview="D"] {
 .home-actions button:first-child { border-color: #152a79; background: #152a79; color: #fff; }
 .home-actions button::after { position: absolute; top: 1.47rem; right: .77rem; border-color: currentColor; }
 .home-actions button:first-child:hover { background: #102261; }
-.home-actions button:last-child:hover { background: var(--home-card); }
+.home-actions button:not(:first-child):hover { background: var(--home-card); }
+.home-actions .year-cta { grid-column: 1 / -1; }
 .action-icon {
   display: grid; place-items: center; position: relative;
   width: 1.73rem; aspect-ratio: 1; border-radius: .46rem; background: #edf0ff;
@@ -831,6 +834,7 @@ html[data-preview="D"] {
 .action-icon.daily::after { position: absolute; width: .72rem; border-top: 1.5px solid currentColor; top: .69rem; content: ''; }
 .action-icon.profile::before { width: .43rem; height: .43rem; border-radius: 50%; align-self: start; margin-top: .27rem; }
 .action-icon.profile::after { position: absolute; width: .91rem; height: .52rem; bottom: .29rem; border: 1.5px solid currentColor; border-radius: .5rem .5rem .13rem .13rem; content: ''; }
+.action-icon.new-year::before { width: .58rem; height: .58rem; border-radius: .12rem; transform: rotate(45deg); }
 .home-line-note { margin: .4rem .1rem 0; color: var(--home-muted); font-size: .8rem; }
 .guest-note { margin: .48rem .1rem 0; color: var(--home-muted); font-size: .8rem; }
 .birth-storage { padding-block-start: .3rem; }
@@ -841,7 +845,7 @@ html[data-preview="D"] {
   min-block-size: 2.75rem; padding: .24rem 0; border: 0; background: transparent;
   color: var(--home-primary); font-size: .82rem; font-weight: 700; text-decoration: underline;
 }
-#annual-view, #age-view { scroll-margin-block-start: 1rem; }
+#age-view { scroll-margin-block-start: 1rem; }
 .release-ad {
   margin: 1.4rem auto 0; max-inline-size: 41rem;
   padding: .72rem; border: 1px solid var(--home-hairline); border-radius: .8rem;
@@ -855,6 +859,8 @@ html[data-preview="D"] {
 }
 
 </style>
+<link rel="stylesheet" href="assets/relaunch.css">
+<script defer src="assets/site-ads.js"></script>
 </head>
 <body>
 <header class="mast">
@@ -864,6 +870,7 @@ html[data-preview="D"] {
     <div class="mode-switch" role="group" aria-label="서비스">
       <button id="mode-daily" type="button" aria-pressed="true">오늘의 운세</button>
       <button id="mode-profile" type="button" aria-pressed="false">내 사주 보기</button>
+      <button id="mode-new-year" type="button" aria-pressed="false">2027 신년운세</button>
     </div>
   </div>
 </header>
@@ -880,8 +887,9 @@ html[data-preview="D"] {
     <div class="home-actions">
       <button id="preview-open-daily" type="button" aria-controls="home-form"><span class="action-icon daily" aria-hidden="true"></span><span>내 오늘 운세 보기</span></button>
       <button id="preview-open-profile" type="button" aria-controls="home-form"><span class="action-icon profile" aria-hidden="true"></span><span>내 사주 보기</span></button>
+      <button id="preview-open-new-year" class="year-cta" type="button" aria-controls="home-form"><span class="action-icon new-year" aria-hidden="true"></span><span>2027 신년운세 무료 미리보기</span></button>
     </div>
-    <p class="guest-note">로그인 없이 무료로 볼 수 있어요.</p>
+    <p class="guest-note">오늘의 운세와 내 사주는 로그인 없이 무료로 볼 수 있어요.</p>
     <section id="home-ranking" class="home-ranking" aria-labelledby="ranking-title">
       <header class="ranking-header">
         <h2 id="ranking-title">오늘 운이 좋은 생년월일 <span>TOP 10</span></h2>
@@ -890,6 +898,7 @@ html[data-preview="D"] {
       <p class="home-ranking-note">양력 기준 · 재미로 보는 전통 명리</p>
       <p id="ranking-status" class="ranking-status" role="status">오늘 순위를 확인하고 있어요.</p>
       <ol id="ranking-list" class="ranking-list" hidden></ol>
+      <p id="ranking-cutoff" class="ranking-cutoff" aria-live="polite" hidden></p>
       <button type="button" id="rank-toggle" class="rank-toggle" aria-expanded="false" aria-controls="ranking-list" hidden>10위까지 보기</button>
       <div id="ranking-criteria" class="ranking-criteria" hidden>
         <p id="ranking-range"></p>
@@ -906,9 +915,16 @@ html[data-preview="D"] {
         </details>
       </div>
     </section>
+    <section class="home-ranking zodiac-ranking" aria-labelledby="zodiac-heading">
+      <header class="ranking-header"><h2 id="zodiac-heading">오늘의 12띠 순위</h2><time id="zodiac-date"></time></header>
+      <p class="home-ranking-note">일진과 12띠의 관계로 보는 재미용 풀이</p>
+      <details><summary>12띠 전체 순위 보기</summary>
+        <ol id="zodiac-list" class="zodiac-list"></ol>
+        <p id="zodiac-basis" class="home-ranking-note"></p>
+      </details>
+    </section>
     <aside class="release-ad" id="ad-home-after-ranking" aria-label="광고" data-ad-placement="home-after-ranking" hidden>
-      <p>광고 배치 예시</p>
-      <div class="ad-creative-preview">홈 목록 아래 · 반응형 배너</div>
+      <p>광고</p>
     </aside>
     </div>
     <div id="home-form" class="preview-home-form" hidden>
@@ -957,7 +973,6 @@ html[data-preview="D"] {
       </div>
       <div class="form-actions">
         <button id="read-submit" class="primary" type="submit">오늘 운세 보기</button>
-        <button class="secondary" id="demo" type="button">예시 먼저 보기</button>
       </div>
       <p class="privacy">입력한 정보는 이 기기에서만 계산해요.</p>
     </form>
@@ -970,14 +985,21 @@ html[data-preview="D"] {
     </div>
     <section id="daily-view" aria-labelledby="result-heading">
       <h1 id="result-heading" class="sr-only" tabindex="-1">오늘의 운세 결과</h1>
-      <div class="day-switch" role="group" aria-label="운세 날짜">
+      <div class="day-switch" role="group" aria-label="운세 날짜" hidden>
         <button id="today" type="button" aria-pressed="true">오늘 <span id="today-date"></span></button>
         <button id="tomorrow" type="button" aria-pressed="false">내일 <span id="tomorrow-date"></span></button>
       </div>
-      <article class="paper reading" aria-labelledby="tip-title" aria-live="polite">
+      <article class="paper reading reading-surface" aria-labelledby="tip-title" aria-live="polite">
         <div class="reading-meta"><span id="reading-label"></span><time id="episode"></time></div>
-        <h2 id="tip-title"></h2>
+        <h2 id="tip-title"></h2><p id="daily-total-score" class="fortune-total"></p>
         <p class="daily-tip" id="tip"></p>
+        <div id="daily-advice" class="reading-takeaway" hidden><strong id="daily-advice-title"></strong><p id="daily-advice-text"></p></div>
+        <dl id="daily-priorities" class="fortune-cues" hidden></dl>
+        <p id="daily-direct-caution" class="direct-caution"></p>
+        <dl class="fortune-cues" id="fortune-cues">
+          <div><dt>가까이 둘 것</dt><dd id="daily-keep"></dd></div>
+          <div><dt>피할 것</dt><dd id="daily-avoid"></dd></div>
+        </dl>
         <div class="color-line" id="color-line"><span>추천 색</span><span class="color-chip"><span class="swatch" id="day-swatch" aria-hidden="true"></span><b id="color"></b></span></div>
       </article>
       <section id="daily-evidence" class="evidence-panel" aria-labelledby="evidence-heading">
@@ -994,7 +1016,7 @@ html[data-preview="D"] {
         <h2 id="topics-title" class="section-title">분야별 상세 풀이</h2>
         <div id="daily-topics" class="disclosures"></div>
       </section>
-      <details class="topic-disclosure comparison" id="comparison">
+      <details class="topic-disclosure comparison" id="comparison" hidden>
         <summary>오늘과 내일의 차이</summary>
         <div class="compare-grid">
           <article><h3>오늘 <span id="compare-today-date"></span></h3><p id="compare-today-sign"></p><p id="compare-today-action"></p></article>
@@ -1008,7 +1030,11 @@ html[data-preview="D"] {
         <div class="reading-meta"><span>내 사주의 일주</span><span id="profile-stem"></span></div>
         <h1 id="profile-heading" tabindex="-1"></h1>
         <p id="profile-summary" class="daily-tip"></p>
-        <div class="outlook-links"><a href="#annual-view">올해의 운세 ↓</a><a href="#age-view">연령대별 운세 ↓</a></div>
+        <dl id="profile-direct" class="fortune-cues" hidden>
+          <div><dt>기회가 오는 자리</dt><dd id="profile-direct-career"></dd></div>
+          <div><dt>내 사주의 재물운</dt><dd id="profile-direct-caution"></dd></div>
+        </dl>
+        <div class="outlook-links"><a href="#age-view">연령대별 운세 ↓</a></div>
       </article>
       <section id="chart" class="chart-panel" aria-labelledby="chart-heading">
         <h2 id="chart-heading" class="section-title">사주 원국</h2>
@@ -1023,11 +1049,14 @@ html[data-preview="D"] {
         <details class="reading-details"><summary>입력 환산과 계산 기준</summary><p class="basis" id="basis"></p></details>
       </section>
       <button id="profile-to-daily" class="cross-link" type="button">이 사주로 오늘 운세 보기 <span aria-hidden="true">→</span></button>
+      <button id="profile-to-year" class="cross-link" type="button">이 사주로 2027년 신년운세 보기 <span aria-hidden="true">→</span></button>
       <section id="profile-topics" class="topics" aria-labelledby="profile-topics-title">
         <h2 id="profile-topics-title" class="section-title">생활 속의 내 사주</h2>
+        <article class="evidence-panel natal-story"><h3 id="natal-story-title"></h3><div id="natal-story"></div></article>
+        <div id="profile-overview" class="disclosures"></div>
         <div id="profile-sections" class="disclosures"></div>
       </section>
-      <section id="annual-view" class="topics outlook" aria-labelledby="annual-heading">
+      <section id="annual-view" class="topics outlook" aria-labelledby="annual-heading" hidden>
         <h2 id="annual-heading" class="section-title">올해의 운세</h2>
         <article class="paper reading outlook-paper">
           <div class="reading-meta"><span id="annual-phase"></span><span id="annual-term"></span></div>
@@ -1038,6 +1067,7 @@ html[data-preview="D"] {
           </details>
         </article>
         <div id="annual-topics" class="disclosures"></div>
+        <div id="annual-periods" class="disclosures"></div>
       </section>
       <section id="age-view" class="topics outlook" aria-labelledby="age-heading">
         <h2 id="age-heading" class="section-title">연령대별 운세</h2>
@@ -1048,22 +1078,59 @@ html[data-preview="D"] {
           <p id="age-focus"></p>
           <p id="age-personal"></p>
           <p class="age-item"><strong>살펴볼 점</strong> <span id="age-caution"></span></p>
-          <p class="age-item"><strong>해볼 일</strong> <span id="age-action"></span></p>
+          <p class="age-item"><strong>기회가 오는 때</strong> <span id="age-action"></span></p>
         </article>
+        <div id="age-topics" class="disclosures"></div>
         <details id="age-reason" class="reading-details">
           <summary>만 나이와 풀이 기준</summary>
           <p>양력으로 환산한 생일이 지났는지에 따라 만 나이를 표시해요. 2월 29일생은 평년에 3월 1일을 기준으로 해요. 이 풀이는 일간의 기질과 생애 단계의 주제를 연결한 참고용 해석이에요. 명리학 대운의 시작 나이와 순행·역행 계산은 별개예요.</p>
         </details>
       </section>
     </section>
+    <section id="new-year-view" aria-labelledby="new-year-heading" hidden>
+      <article class="paper reading reading-surface">
+        <div class="reading-meta"><span>2027 신년운세</span><span>무료 미리보기</span></div>
+        <h1 id="new-year-heading" tabindex="-1">2027년의 흐름</h1>
+        <p id="new-year-summary" class="daily-tip"></p>
+        <p id="new-year-arc" class="year-arc"></p>
+        <dl id="new-year-priorities" class="fortune-cues" hidden></dl>
+        <p id="new-year-direct" class="direct-caution"></p>
+        <details id="new-year-basis-panel" class="reading-details" hidden>
+          <summary>이렇게 풀이한 이유</summary><p id="new-year-basis" class="topic-basis"></p>
+        </details>
+      </article>
+      <section id="new-year-graph" class="topics outlook" aria-labelledby="new-year-graph-heading" hidden>
+        <h2 id="new-year-graph-heading" class="section-title">월별 운의 흐름</h2>
+        <div id="new-year-chart"></div>
+        <h3 class="section-title">움직여볼 때와 점검할 때</h3>
+        <div id="new-year-timing"></div>
+      </section>
+      <section class="paper year-offer" aria-labelledby="year-offer-title">
+        <h2 id="year-offer-title">2027 연간 리포트</h2>
+        <p>1회 결제 2,027원 · 월별 금전, 건강, 직장, 연애 풀이</p>
+        <p>현재 무료 미리보기를 이용할 수 있어요. 유료 리포트는 준비 중입니다.</p>
+        <button id="test-report-order" class="secondary" type="button" hidden>테스트 리포트 열기</button>
+        <a id="private-payment-qa" href="/payment-qa/" hidden>비공개 결제 검증</a>
+        <p id="local-order-state" aria-live="polite"></p>
+        <div id="new-year-report" class="year-report" hidden>
+          <h3>돈·건강·일·인연, 언제 주목할까요?</h3>
+          <div id="new-year-topics" class="disclosures"></div>
+          <h3>가까이 둘 것과 피할 것</h3>
+          <dl id="new-year-cues" class="fortune-cues"></dl>
+          <h3>1~12월 흐름</h3>
+          <p class="topic-basis">이 풀이에서는 매달 초에 기준이 바뀌어요. 월별 항목을 열면 그 날짜 전후에 무엇을 살펴볼지 볼 수 있어요.</p>
+          <div id="new-year-periods" class="disclosures"></div>
+        </div>
+      </section>
+    </section>
+
     <aside class="release-ad" id="ad-result-after-reading" aria-label="광고" data-ad-placement="result-after-reading" hidden>
-      <p>광고 배치 예시</p>
-      <div class="ad-creative-preview">운세 또는 사주 결과 아래 · 반응형 배너</div>
+      <p>쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </aside>
   </div>
   <footer class="footer">
-    <p><a href="/legacy.html">기존 서비스</a></p>
-    <p>사주 풀이는 나와 하루를 돌아보는 재미용 콘텐츠예요.</p>
+    <p id="legacy-service"><a href="/legacy.html">기존 서비스</a></p>
+    <p>사주 풀이는 재미로 읽는 전통 명리 해석이에요.</p>
     <details>
       <summary>출생 정보 처리 안내</summary>
       <p>입력한 생년월일과 출생 시각은 이 페이지에서 사주와 운세를 계산할 때 사용하고 서버로 보내지 않아요. ‘이 기기에 출생 정보 기억하기’를 켜면 현재 브라우저에만 저장해요. 공개 생일 순위는 지원 범위에서 만든 날짜를 대상으로 계산해요.</p>
@@ -1077,6 +1144,7 @@ html[data-preview="D"] {
   </footer>
   <noscript><p class="no-script">이 기기에서 운세를 계산하려면 브라우저의 JavaScript가 필요해요.</p></noscript>
 </main>
+<script src="assets/zodiac-ranking.js"></script>
 <script>const DAY = 86_400_000;
 const MIN = 60_000;
 const STEMS = [...'甲乙丙丁戊己庚辛壬癸'];
@@ -1374,6 +1442,39 @@ function getTenGod(own, other) {
   return {name:match[own%2===other%2 ? 0 : 1], relation:match[2]};
 }
 
+function calcDayScore(dayMasterHs, targetEb) {
+  // 오행 인덱스: 목(0)화(1)토(2)금(3)수(4)
+  const hsElem = [0,0,1,1,2,2,3,3,4,4]; // 甲乙=목, 丙丁=화, 戊己=토, 庚辛=금, 壬癸=수
+  const ebElem = [4,2,0,0,2,1,1,2,3,3,2,4]; // 子=수,丑=토,寅=목...
+  const myElem = hsElem[dayMasterHs];
+  const dayElem = ebElem[targetEb];
+  // 상생: 목→화→토→금→수→목
+  const generates = [1,2,3,4,0]; // 목생화, 화생토, 토생금, 금생수, 수생목
+  // 상극: 목→토→수→화→금→목
+  const controls  = [2,3,4,0,1]; // 목극토, 화극금, 토극수, 금극목, 수극화
+
+  let base = 70;
+  if (generates[myElem] === dayElem) base = 82; // 내가 생해주는 오행 → 설기 (보통)
+  else if (generates[dayElem] === myElem) base = 85; // 일진이 나를 생해줌 → 길
+  else if (controls[myElem] === dayElem) base = 75; // 내가 극하는 오행 → 보통
+  else if (controls[dayElem] === myElem) base = 52; // 일진이 나를 극함 → 흉
+  else if (myElem === dayElem) base = 72; // 비화 → 보통
+  return base;
+}
+
+function calcFortuneScores(dayMasterHs, targetEb) {
+  const base = calcDayScore(dayMasterHs, targetEb);
+  // 항목별로 ±5 범위에서 다르게
+  return {
+    overall: base,
+    love:    Math.min(99, Math.max(40, base + [-5,-3,0,3,5][targetEb % 5])),
+    money:   Math.min(99, Math.max(40, base + [-3,0,5,-5,3][targetEb % 5])),
+    work:    Math.min(99, Math.max(40, base + [3,-5,-3,5,0][targetEb % 5])),
+    health:  Math.min(99, Math.max(40, base + [0,5,-5,0,-3][targetEb % 5])),
+  };
+}
+
+
 function getDailyReading(natal, day, episodeDate) {
   if (!natal) return null;
   const sign=getTenGod(natal.hs,day.hs);
@@ -1384,7 +1485,7 @@ function getDailyReading(natal, day, episodeDate) {
   const polarity=natal.hs%2===day.hs%2 ? '음양이 같아요' : '음양이 달라요';
   const shortDate=episodeDate.slice(5).replace('-','.');
   return {
-    title:theme.titles[variant], tip:theme.action, focus:theme.focus,
+    scores:calcFortuneScores(natal.hs,day.eb), title:theme.titles[variant], tip:theme.action, focus:theme.focus,
     color:['초록','산호색','베이지','아이보리','남색'][element],
     sign:sign.name, natalStem:heavenlyNames[natal.hs]+'('+natal.heavenly+')',
     episodeStem:heavenlyNames[day.hs]+'('+day.heavenly+')',
@@ -1481,7 +1582,7 @@ function getProfileOutlook(birth,profile,solarBirthDate,asOf,yearPillar,termTime
     const {name,relation}=getTenGod(birth.day.hs,yearPillar.hs);
     const [title,summary,...topics]=annualThemes[name];
     year.reading={
-      pillar:yearPillar.hangul, phase:asOf<termTime?'입춘 전':'입춘 이후',
+      pillar:yearPillar.hangul, stemIndex:yearPillar.hs, phase:asOf<termTime?'입춘 전':'입춘 이후',
       title,summary,topics:annualTopicTitles.map((title,index)=>({title,text:topics[index]})),
       basis:`내 일간 ${birth.day.heavenly}와 연간 ${yearPillar.heavenly}의 비교에서 ${relation}로 보며, 십성으로는 ‘${name}’에 해당해요. 이 관계를 올해의 생활 주제에 연결했어요.`,
     };
@@ -1576,7 +1677,6 @@ const REFERENCE={"terms":{"1940":[["소한","1940-01-06T20:24"],["입춘","1940-
 const HOME_RANKINGS=[{"targetDate":"2026-12-05","timezone":"Asia/Seoul","ruleVersion":"daily-birthday-v2","resultId":"kst-calendar-2026-12-03-v2|daily-birthday-v2|2026-12-05","dayPillar":"계축","criteria":{"calendar":"solar","birthDateFrom":"1940-01-01","birthDateThrough":"2008-12-05","minimumFullAge":18,"birthTimeUsed":false,"dayBoundary":"midnight","scoreBasis":"출생 일·월·년의 천간과 지지를 오늘 일진과 비교해 여섯 항목을 채점해요. 일주는 3배, 월주는 2배, 연주는 1배로 합산해요.","scoreRules":[{"id":"dayStem","label":"일간 십성","kind":"stem","weight":3},{"id":"dayBranch","label":"일지 관계","kind":"branch","weight":3},{"id":"monthStem","label":"월간 십성","kind":"stem","weight":2},{"id":"monthBranch","label":"월지 관계","kind":"branch","weight":2},{"id":"yearStem","label":"연간 십성","kind":"stem","weight":1},{"id":"yearBranch","label":"연지 관계","kind":"branch","weight":1}],"stemPoints":{"정인":9,"식신":8,"정관":7,"정재":6,"비견":5,"편인":4,"편재":3,"상관":2,"겁재":1,"편관":0},"branchPoints":{"육합":5,"같은 삼합 그룹":4,"같은 지지":3,"별도 관계 없음":2,"육충":0},"elementPoints":{"같은 오행":3,"내 지지가 오늘 지지를 생함":2,"내 지지가 오늘 지지를 극함":1,"오늘 지지가 내 지지를 극함":0,"오늘 지지가 내 지지를 생함":4},"uncertainPolicy":"출생시간을 가정하지 않아요. 채점에 쓰는 연주·월주·일주 중 하나라도 미확정인 날짜는 제외해요. 시주는 채점에 쓰지 않아요.","leapDayPolicy":"2월 29일생은 평년에는 3월 1일에 만 나이가 올라갑니다.","tiePolicy":"총점이 같으면 일간 → 일지 → 월간 → 월지 → 연간 → 연지 순서로 항목 점수를 비교해요. 여기까지 같으면 일지·월지·연지의 오행 관계를 그 순서대로 비교해요. 모든 기준이 같으면 공동 순위예요. 일부만 표시할 때는 양력 날짜순으로 고르게 대표를 골라요.","interpretation":"전통 명리 규칙을 적용한 재미용 해석이며, 점수와 가중치는 서비스 자체 기준입니다."},"counts":{"eligible":25177,"ranked":20907,"unavailable":4270},"entries":[{"sequence":1,"rank":1,"tied":false,"tieSize":1,"birthDate":"1993-12-09","score":79,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"비견","basePoints":5,"points":5},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":2,"rank":2,"tied":false,"tieSize":1,"birthDate":"1968-12-20","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":3,"rank":3,"tied":false,"tieSize":1,"birthDate":"1989-01-04","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"같은 오행","points":3}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":4,"rank":4,"tied":false,"tieSize":1,"birthDate":"1978-12-28","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":5,"rank":5,"tied":true,"tieSize":2,"birthDate":"1948-10-06","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":6,"rank":5,"tied":true,"tieSize":2,"birthDate":"2008-09-21","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":7,"rank":7,"tied":true,"tieSize":2,"birthDate":"1944-12-26","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정관","basePoints":7,"points":14},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":8,"rank":7,"tied":true,"tieSize":2,"birthDate":"2004-12-11","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정관","basePoints":7,"points":14},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":9,"rank":9,"tied":false,"tieSize":1,"birthDate":"1981-06-15","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":10,"rank":10,"tied":false,"tieSize":1,"birthDate":"2001-06-30","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"}]},{"targetDate":"2026-12-06","timezone":"Asia/Seoul","ruleVersion":"daily-birthday-v2","resultId":"kst-calendar-2026-12-03-v2|daily-birthday-v2|2026-12-06","dayPillar":"갑인","criteria":{"calendar":"solar","birthDateFrom":"1940-01-01","birthDateThrough":"2008-12-06","minimumFullAge":18,"birthTimeUsed":false,"dayBoundary":"midnight","scoreBasis":"출생 일·월·년의 천간과 지지를 오늘 일진과 비교해 여섯 항목을 채점해요. 일주는 3배, 월주는 2배, 연주는 1배로 합산해요.","scoreRules":[{"id":"dayStem","label":"일간 십성","kind":"stem","weight":3},{"id":"dayBranch","label":"일지 관계","kind":"branch","weight":3},{"id":"monthStem","label":"월간 십성","kind":"stem","weight":2},{"id":"monthBranch","label":"월지 관계","kind":"branch","weight":2},{"id":"yearStem","label":"연간 십성","kind":"stem","weight":1},{"id":"yearBranch","label":"연지 관계","kind":"branch","weight":1}],"stemPoints":{"정인":9,"식신":8,"정관":7,"정재":6,"비견":5,"편인":4,"편재":3,"상관":2,"겁재":1,"편관":0},"branchPoints":{"육합":5,"같은 삼합 그룹":4,"같은 지지":3,"별도 관계 없음":2,"육충":0},"elementPoints":{"같은 오행":3,"내 지지가 오늘 지지를 생함":2,"내 지지가 오늘 지지를 극함":1,"오늘 지지가 내 지지를 극함":0,"오늘 지지가 내 지지를 생함":4},"uncertainPolicy":"출생시간을 가정하지 않아요. 채점에 쓰는 연주·월주·일주 중 하나라도 미확정인 날짜는 제외해요. 시주는 채점에 쓰지 않아요.","leapDayPolicy":"2월 29일생은 평년에는 3월 1일에 만 나이가 올라갑니다.","tiePolicy":"총점이 같으면 일간 → 일지 → 월간 → 월지 → 연간 → 연지 순서로 항목 점수를 비교해요. 여기까지 같으면 일지·월지·연지의 오행 관계를 그 순서대로 비교해요. 모든 기준이 같으면 공동 순위예요. 일부만 표시할 때는 양력 날짜순으로 고르게 대표를 골라요.","interpretation":"전통 명리 규칙을 적용한 재미용 해석이며, 점수와 가중치는 서비스 자체 기준입니다."},"counts":{"eligible":25178,"ranked":20908,"unavailable":4270},"entries":[{"sequence":1,"rank":1,"tied":false,"tieSize":1,"birthDate":"2007-02-22","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 지지","basePoints":3,"points":6},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"같은 오행","points":3},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":2,"rank":2,"tied":false,"tieSize":1,"birthDate":"1990-11-18","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"편재","basePoints":3,"points":3},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":3,"rank":3,"tied":true,"tieSize":2,"birthDate":"1942-08-02","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":4,"rank":3,"tied":true,"tieSize":2,"birthDate":"2002-07-18","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":5,"rank":5,"tied":false,"tieSize":1,"birthDate":"1982-03-05","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 지지","basePoints":3,"points":6},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"같은 오행","points":3},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":6,"rank":6,"tied":true,"tieSize":2,"birthDate":"1948-01-03","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":7,"rank":6,"tied":true,"tieSize":2,"birthDate":"2007-12-19","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":8,"rank":8,"tied":true,"tieSize":2,"birthDate":"1942-11-30","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정재","basePoints":6,"points":12},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":9,"rank":8,"tied":true,"tieSize":2,"birthDate":"2002-11-15","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정재","basePoints":6,"points":12},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":10,"rank":10,"tied":false,"tieSize":1,"birthDate":"2000-11-25","score":75,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"편재","basePoints":3,"points":3},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"}]},{"targetDate":"2026-12-07","timezone":"Asia/Seoul","ruleVersion":"daily-birthday-v2","resultId":"kst-calendar-2026-12-03-v2|daily-birthday-v2|2026-12-07","dayPillar":"을묘","criteria":{"calendar":"solar","birthDateFrom":"1940-01-01","birthDateThrough":"2008-12-07","minimumFullAge":18,"birthTimeUsed":false,"dayBoundary":"midnight","scoreBasis":"출생 일·월·년의 천간과 지지를 오늘 일진과 비교해 여섯 항목을 채점해요. 일주는 3배, 월주는 2배, 연주는 1배로 합산해요.","scoreRules":[{"id":"dayStem","label":"일간 십성","kind":"stem","weight":3},{"id":"dayBranch","label":"일지 관계","kind":"branch","weight":3},{"id":"monthStem","label":"월간 십성","kind":"stem","weight":2},{"id":"monthBranch","label":"월지 관계","kind":"branch","weight":2},{"id":"yearStem","label":"연간 십성","kind":"stem","weight":1},{"id":"yearBranch","label":"연지 관계","kind":"branch","weight":1}],"stemPoints":{"정인":9,"식신":8,"정관":7,"정재":6,"비견":5,"편인":4,"편재":3,"상관":2,"겁재":1,"편관":0},"branchPoints":{"육합":5,"같은 삼합 그룹":4,"같은 지지":3,"별도 관계 없음":2,"육충":0},"elementPoints":{"같은 오행":3,"내 지지가 오늘 지지를 생함":2,"내 지지가 오늘 지지를 극함":1,"오늘 지지가 내 지지를 극함":0,"오늘 지지가 내 지지를 생함":4},"uncertainPolicy":"출생시간을 가정하지 않아요. 채점에 쓰는 연주·월주·일주 중 하나라도 미확정인 날짜는 제외해요. 시주는 채점에 쓰지 않아요.","leapDayPolicy":"2월 29일생은 평년에는 3월 1일에 만 나이가 올라갑니다.","tiePolicy":"총점이 같으면 일간 → 일지 → 월간 → 월지 → 연간 → 연지 순서로 항목 점수를 비교해요. 여기까지 같으면 일지·월지·연지의 오행 관계를 그 순서대로 비교해요. 모든 기준이 같으면 공동 순위예요. 일부만 표시할 때는 양력 날짜순으로 고르게 대표를 골라요.","interpretation":"전통 명리 규칙을 적용한 재미용 해석이며, 점수와 가중치는 서비스 자체 기준입니다."},"counts":{"eligible":25179,"ranked":20908,"unavailable":4271},"entries":[{"sequence":1,"rank":1,"tied":false,"tieSize":1,"birthDate":"1970-11-02","score":81,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":2,"rank":2,"tied":false,"tieSize":1,"birthDate":"2006-10-24","score":80,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정관","basePoints":7,"points":14},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":3,"rank":3,"tied":false,"tieSize":1,"birthDate":"1995-10-22","score":79,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"비견","basePoints":5,"points":5},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":4,"rank":4,"tied":false,"tieSize":1,"birthDate":"1950-10-18","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"같은 오행","points":3}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":5,"rank":5,"tied":false,"tieSize":1,"birthDate":"1940-10-10","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":6,"rank":6,"tied":false,"tieSize":1,"birthDate":"2006-08-25","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 극함","points":1},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":7,"rank":7,"tied":true,"tieSize":2,"birthDate":"1943-11-24","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":8,"rank":7,"tied":true,"tieSize":2,"birthDate":"2003-11-09","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":9,"rank":9,"tied":false,"tieSize":1,"birthDate":"1985-10-14","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"비견","basePoints":5,"points":5},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":10,"rank":10,"tied":false,"tieSize":1,"birthDate":"1986-10-09","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정관","basePoints":7,"points":14},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"같은 오행","points":3}],"sign":"정인","reason":"일간 정인 · 일지 육합"}]},{"targetDate":"2026-12-08","timezone":"Asia/Seoul","ruleVersion":"daily-birthday-v2","resultId":"kst-calendar-2026-12-03-v2|daily-birthday-v2|2026-12-08","dayPillar":"병진","criteria":{"calendar":"solar","birthDateFrom":"1940-01-01","birthDateThrough":"2008-12-08","minimumFullAge":18,"birthTimeUsed":false,"dayBoundary":"midnight","scoreBasis":"출생 일·월·년의 천간과 지지를 오늘 일진과 비교해 여섯 항목을 채점해요. 일주는 3배, 월주는 2배, 연주는 1배로 합산해요.","scoreRules":[{"id":"dayStem","label":"일간 십성","kind":"stem","weight":3},{"id":"dayBranch","label":"일지 관계","kind":"branch","weight":3},{"id":"monthStem","label":"월간 십성","kind":"stem","weight":2},{"id":"monthBranch","label":"월지 관계","kind":"branch","weight":2},{"id":"yearStem","label":"연간 십성","kind":"stem","weight":1},{"id":"yearBranch","label":"연지 관계","kind":"branch","weight":1}],"stemPoints":{"정인":9,"식신":8,"정관":7,"정재":6,"비견":5,"편인":4,"편재":3,"상관":2,"겁재":1,"편관":0},"branchPoints":{"육합":5,"같은 삼합 그룹":4,"같은 지지":3,"별도 관계 없음":2,"육충":0},"elementPoints":{"같은 오행":3,"내 지지가 오늘 지지를 생함":2,"내 지지가 오늘 지지를 극함":1,"오늘 지지가 내 지지를 극함":0,"오늘 지지가 내 지지를 생함":4},"uncertainPolicy":"출생시간을 가정하지 않아요. 채점에 쓰는 연주·월주·일주 중 하나라도 미확정인 날짜는 제외해요. 시주는 채점에 쓰지 않아요.","leapDayPolicy":"2월 29일생은 평년에는 3월 1일에 만 나이가 올라갑니다.","tiePolicy":"총점이 같으면 일간 → 일지 → 월간 → 월지 → 연간 → 연지 순서로 항목 점수를 비교해요. 여기까지 같으면 일지·월지·연지의 오행 관계를 그 순서대로 비교해요. 모든 기준이 같으면 공동 순위예요. 일부만 표시할 때는 양력 날짜순으로 고르게 대표를 골라요.","interpretation":"전통 명리 규칙을 적용한 재미용 해석이며, 점수와 가중치는 서비스 자체 기준입니다."},"counts":{"eligible":25180,"ranked":20909,"unavailable":4271},"entries":[{"sequence":1,"rank":1,"tied":false,"tieSize":1,"birthDate":"1969-06-03","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":2,"rank":2,"tied":false,"tieSize":1,"birthDate":"1969-10-01","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정재","basePoints":6,"points":12},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":3,"rank":3,"tied":false,"tieSize":1,"birthDate":"1992-09-30","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"편재","basePoints":3,"points":3},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":4,"rank":4,"tied":false,"tieSize":1,"birthDate":"1972-09-15","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"편재","basePoints":3,"points":3},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":5,"rank":5,"tied":false,"tieSize":1,"birthDate":"1993-09-25","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정관","basePoints":7,"points":14},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":6,"rank":6,"tied":false,"tieSize":1,"birthDate":"2004-05-30","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":7,"rank":7,"tied":false,"tieSize":1,"birthDate":"1984-05-15","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":8,"rank":8,"tied":false,"tieSize":1,"birthDate":"1981-11-27","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정관","basePoints":7,"points":7},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":9,"rank":9,"tied":false,"tieSize":1,"birthDate":"2004-09-27","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정재","basePoints":6,"points":12},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":10,"rank":10,"tied":false,"tieSize":1,"birthDate":"1984-09-12","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정재","basePoints":6,"points":12},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"}]},{"targetDate":"2026-12-09","timezone":"Asia/Seoul","ruleVersion":"daily-birthday-v2","resultId":"kst-calendar-2026-12-03-v2|daily-birthday-v2|2026-12-09","dayPillar":"정사","criteria":{"calendar":"solar","birthDateFrom":"1940-01-01","birthDateThrough":"2008-12-09","minimumFullAge":18,"birthTimeUsed":false,"dayBoundary":"midnight","scoreBasis":"출생 일·월·년의 천간과 지지를 오늘 일진과 비교해 여섯 항목을 채점해요. 일주는 3배, 월주는 2배, 연주는 1배로 합산해요.","scoreRules":[{"id":"dayStem","label":"일간 십성","kind":"stem","weight":3},{"id":"dayBranch","label":"일지 관계","kind":"branch","weight":3},{"id":"monthStem","label":"월간 십성","kind":"stem","weight":2},{"id":"monthBranch","label":"월지 관계","kind":"branch","weight":2},{"id":"yearStem","label":"연간 십성","kind":"stem","weight":1},{"id":"yearBranch","label":"연지 관계","kind":"branch","weight":1}],"stemPoints":{"정인":9,"식신":8,"정관":7,"정재":6,"비견":5,"편인":4,"편재":3,"상관":2,"겁재":1,"편관":0},"branchPoints":{"육합":5,"같은 삼합 그룹":4,"같은 지지":3,"별도 관계 없음":2,"육충":0},"elementPoints":{"같은 오행":3,"내 지지가 오늘 지지를 생함":2,"내 지지가 오늘 지지를 극함":1,"오늘 지지가 내 지지를 극함":0,"오늘 지지가 내 지지를 생함":4},"uncertainPolicy":"출생시간을 가정하지 않아요. 채점에 쓰는 연주·월주·일주 중 하나라도 미확정인 날짜는 제외해요. 시주는 채점에 쓰지 않아요.","leapDayPolicy":"2월 29일생은 평년에는 3월 1일에 만 나이가 올라갑니다.","tiePolicy":"총점이 같으면 일간 → 일지 → 월간 → 월지 → 연간 → 연지 순서로 항목 점수를 비교해요. 여기까지 같으면 일지·월지·연지의 오행 관계를 그 순서대로 비교해요. 모든 기준이 같으면 공동 순위예요. 일부만 표시할 때는 양력 날짜순으로 고르게 대표를 골라요.","interpretation":"전통 명리 규칙을 적용한 재미용 해석이며, 점수와 가중치는 서비스 자체 기준입니다."},"counts":{"eligible":25181,"ranked":20910,"unavailable":4271},"entries":[{"sequence":1,"rank":1,"tied":false,"tieSize":1,"birthDate":"1969-02-02","score":80,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":2,"rank":2,"tied":false,"tieSize":1,"birthDate":"1997-09-03","score":79,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"비견","basePoints":5,"points":5},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":3,"rank":3,"tied":false,"tieSize":1,"birthDate":"1952-08-30","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":4,"rank":4,"tied":false,"tieSize":1,"birthDate":"1942-08-23","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"같은 오행","points":3}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":5,"rank":5,"tied":false,"tieSize":1,"birthDate":"1962-09-07","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":6,"rank":6,"tied":false,"tieSize":1,"birthDate":"1977-08-19","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"비견","basePoints":5,"points":5},{"id":"yearBranch","relation":"같은 지지","basePoints":3,"points":3}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"같은 오행","points":3}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":7,"rank":7,"tied":false,"tieSize":1,"birthDate":"1968-06-07","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"같은 오행","points":3},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":8,"rank":8,"tied":true,"tieSize":2,"birthDate":"1945-10-06","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":9,"rank":8,"tied":true,"tieSize":2,"birthDate":"2005-09-21","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":10,"rank":10,"tied":false,"tieSize":1,"birthDate":"1980-10-02","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"정관","basePoints":7,"points":7},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 극함","points":0}],"sign":"정인","reason":"일간 정인 · 일지 육합"}]},{"targetDate":"2026-12-10","timezone":"Asia/Seoul","ruleVersion":"daily-birthday-v2","resultId":"kst-calendar-2026-12-03-v2|daily-birthday-v2|2026-12-10","dayPillar":"무오","criteria":{"calendar":"solar","birthDateFrom":"1940-01-01","birthDateThrough":"2008-12-10","minimumFullAge":18,"birthTimeUsed":false,"dayBoundary":"midnight","scoreBasis":"출생 일·월·년의 천간과 지지를 오늘 일진과 비교해 여섯 항목을 채점해요. 일주는 3배, 월주는 2배, 연주는 1배로 합산해요.","scoreRules":[{"id":"dayStem","label":"일간 십성","kind":"stem","weight":3},{"id":"dayBranch","label":"일지 관계","kind":"branch","weight":3},{"id":"monthStem","label":"월간 십성","kind":"stem","weight":2},{"id":"monthBranch","label":"월지 관계","kind":"branch","weight":2},{"id":"yearStem","label":"연간 십성","kind":"stem","weight":1},{"id":"yearBranch","label":"연지 관계","kind":"branch","weight":1}],"stemPoints":{"정인":9,"식신":8,"정관":7,"정재":6,"비견":5,"편인":4,"편재":3,"상관":2,"겁재":1,"편관":0},"branchPoints":{"육합":5,"같은 삼합 그룹":4,"같은 지지":3,"별도 관계 없음":2,"육충":0},"elementPoints":{"같은 오행":3,"내 지지가 오늘 지지를 생함":2,"내 지지가 오늘 지지를 극함":1,"오늘 지지가 내 지지를 극함":0,"오늘 지지가 내 지지를 생함":4},"uncertainPolicy":"출생시간을 가정하지 않아요. 채점에 쓰는 연주·월주·일주 중 하나라도 미확정인 날짜는 제외해요. 시주는 채점에 쓰지 않아요.","leapDayPolicy":"2월 29일생은 평년에는 3월 1일에 만 나이가 올라갑니다.","tiePolicy":"총점이 같으면 일간 → 일지 → 월간 → 월지 → 연간 → 연지 순서로 항목 점수를 비교해요. 여기까지 같으면 일지·월지·연지의 오행 관계를 그 순서대로 비교해요. 모든 기준이 같으면 공동 순위예요. 일부만 표시할 때는 양력 날짜순으로 고르게 대표를 골라요.","interpretation":"전통 명리 규칙을 적용한 재미용 해석이며, 점수와 가중치는 서비스 자체 기준입니다."},"counts":{"eligible":25182,"ranked":20911,"unavailable":4271},"entries":[{"sequence":1,"rank":1,"tied":false,"tieSize":1,"birthDate":"1974-07-29","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"편재","basePoints":3,"points":3},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":2,"rank":2,"tied":false,"tieSize":1,"birthDate":"1987-01-22","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":3,"rank":3,"tied":false,"tieSize":1,"birthDate":"1986-03-28","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":4,"rank":4,"tied":false,"tieSize":1,"birthDate":"1943-09-10","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정관","basePoints":7,"points":7},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":5,"rank":5,"tied":false,"tieSize":1,"birthDate":"1991-08-29","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":6,"rank":6,"tied":false,"tieSize":1,"birthDate":"1986-07-26","score":76,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정재","basePoints":6,"points":12},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"식신","basePoints":8,"points":8},{"id":"yearBranch","relation":"같은 삼합 그룹","basePoints":4,"points":4}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":7,"rank":7,"tied":false,"tieSize":1,"birthDate":"1964-07-21","score":75,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"편재","basePoints":3,"points":3},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":8,"rank":8,"tied":false,"tieSize":1,"birthDate":"1962-02-02","score":75,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":9,"rank":9,"tied":false,"tieSize":1,"birthDate":"1942-01-18","score":75,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"같은 오행","points":3}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":10,"rank":10,"tied":false,"tieSize":1,"birthDate":"1952-01-26","score":75,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 생함","points":4},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"}]},{"targetDate":"2026-12-11","timezone":"Asia/Seoul","ruleVersion":"daily-birthday-v2","resultId":"kst-calendar-2026-12-03-v2|daily-birthday-v2|2026-12-11","dayPillar":"기미","criteria":{"calendar":"solar","birthDateFrom":"1940-01-01","birthDateThrough":"2008-12-11","minimumFullAge":18,"birthTimeUsed":false,"dayBoundary":"midnight","scoreBasis":"출생 일·월·년의 천간과 지지를 오늘 일진과 비교해 여섯 항목을 채점해요. 일주는 3배, 월주는 2배, 연주는 1배로 합산해요.","scoreRules":[{"id":"dayStem","label":"일간 십성","kind":"stem","weight":3},{"id":"dayBranch","label":"일지 관계","kind":"branch","weight":3},{"id":"monthStem","label":"월간 십성","kind":"stem","weight":2},{"id":"monthBranch","label":"월지 관계","kind":"branch","weight":2},{"id":"yearStem","label":"연간 십성","kind":"stem","weight":1},{"id":"yearBranch","label":"연지 관계","kind":"branch","weight":1}],"stemPoints":{"정인":9,"식신":8,"정관":7,"정재":6,"비견":5,"편인":4,"편재":3,"상관":2,"겁재":1,"편관":0},"branchPoints":{"육합":5,"같은 삼합 그룹":4,"같은 지지":3,"별도 관계 없음":2,"육충":0},"elementPoints":{"같은 오행":3,"내 지지가 오늘 지지를 생함":2,"내 지지가 오늘 지지를 극함":1,"오늘 지지가 내 지지를 극함":0,"오늘 지지가 내 지지를 생함":4},"uncertainPolicy":"출생시간을 가정하지 않아요. 채점에 쓰는 연주·월주·일주 중 하나라도 미확정인 날짜는 제외해요. 시주는 채점에 쓰지 않아요.","leapDayPolicy":"2월 29일생은 평년에는 3월 1일에 만 나이가 올라갑니다.","tiePolicy":"총점이 같으면 일간 → 일지 → 월간 → 월지 → 연간 → 연지 순서로 항목 점수를 비교해요. 여기까지 같으면 일지·월지·연지의 오행 관계를 그 순서대로 비교해요. 모든 기준이 같으면 공동 순위예요. 일부만 표시할 때는 양력 날짜순으로 고르게 대표를 골라요.","interpretation":"전통 명리 규칙을 적용한 재미용 해석이며, 점수와 가중치는 서비스 자체 기준입니다."},"counts":{"eligible":25183,"ranked":20912,"unavailable":4271},"entries":[{"sequence":1,"rank":1,"tied":false,"tieSize":1,"birthDate":"1990-07-04","score":80,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정관","basePoints":7,"points":14},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":2,"rank":2,"tied":true,"tieSize":2,"birthDate":"1944-07-05","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":3,"rank":2,"tied":true,"tieSize":2,"birthDate":"2004-06-20","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":4,"rank":4,"tied":false,"tieSize":1,"birthDate":"1994-06-13","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"정재","basePoints":6,"points":6},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"같은 오행","points":3}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":5,"rank":5,"tied":false,"tieSize":1,"birthDate":"1979-07-02","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"비견","basePoints":5,"points":5},{"id":"yearBranch","relation":"같은 지지","basePoints":3,"points":3}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"같은 오행","points":3}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":6,"rank":6,"tied":false,"tieSize":1,"birthDate":"1990-05-05","score":78,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"별도 관계 없음","basePoints":2,"points":4},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"육합","basePoints":5,"points":5}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"같은 오행","points":3},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 생함","points":2}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":7,"rank":7,"tied":false,"tieSize":1,"birthDate":"1969-06-24","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"정인","basePoints":9,"points":18},{"id":"monthBranch","relation":"육합","basePoints":5,"points":10},{"id":"yearStem","relation":"비견","basePoints":5,"points":5},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"연지 오행","relation":"오늘 지지가 내 지지를 생함","points":4}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":8,"rank":8,"tied":true,"tieSize":2,"birthDate":"1940-11-23","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"같은 오행","points":3}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":9,"rank":8,"tied":true,"tieSize":2,"birthDate":"2000-11-08","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"같은 오행","points":3}],"sign":"정인","reason":"일간 정인 · 일지 육합"},{"sequence":10,"rank":10,"tied":false,"tieSize":1,"birthDate":"1950-12-01","score":77,"components":[{"id":"dayStem","relation":"정인","basePoints":9,"points":27},{"id":"dayBranch","relation":"육합","basePoints":5,"points":15},{"id":"monthStem","relation":"식신","basePoints":8,"points":16},{"id":"monthBranch","relation":"같은 삼합 그룹","basePoints":4,"points":8},{"id":"yearStem","relation":"정인","basePoints":9,"points":9},{"id":"yearBranch","relation":"별도 관계 없음","basePoints":2,"points":2}],"tieBreakers":[{"label":"일지 오행","relation":"내 지지가 오늘 지지를 생함","points":2},{"label":"월지 오행","relation":"오늘 지지가 내 지지를 극함","points":0},{"label":"연지 오행","relation":"내 지지가 오늘 지지를 극함","points":1}],"sign":"정인","reason":"일간 정인 · 일지 육합"}]}];
 const get = id => document.getElementById(id);
 const read = createRelease(REFERENCE);
-const example = {date:'1990-04-18', time:null, calendar:'solar', dayBoundary:'midnight'};
 const colorValues = {'초록':'#518268','산호색':'#cb6e5d','베이지':'#b0936d','아이보리':'#f2e5cd','남색':'#324768'};
 const shortDate = date => date.slice(5).replace('-', '.');
 let reading;
@@ -1638,6 +1738,7 @@ function renderHomeRanking() {
   displayedRankingDate=date;
   nextRankingRetry=0;
   loadRanking(date,now.getTime());
+  renderZodiac(date);
 }
 
 function renderRankingData(date,data) {
@@ -1646,6 +1747,7 @@ function renderRankingData(date,data) {
   get('ranking-date').setAttribute('datetime',date);
   const list=get('ranking-list');
   list.replaceChildren();
+  get('ranking-cutoff').hidden=true;
   list.hidden=!data?.entries.length;
   get('ranking-criteria').hidden=!data?.entries.length;
   if (!data?.entries.length) {
@@ -1655,6 +1757,13 @@ function renderRankingData(date,data) {
 
   if (!intakeRoutes.has(document.location.hash) && !get('entry').hidden && !get('home-content').hidden) trackUsage('ranking_available');
   const first=data.entries[0];
+  const last=data.entries.at(-1);
+  const shown=data.entries.filter(entry=>entry.rank===last.rank).length;
+  const cutoff=get('ranking-cutoff');
+  cutoff.textContent=last.tied && last.tieSize>shown
+    ? `공동 ${last.rank}위는 총 ${last.tieSize}개예요. 이 목록에는 대표 ${shown}개만 표시해요.` : '';
+  cutoff.hidden=!cutoff.textContent || !get('home-ranking').classList.contains('rank-expanded');
+  get('rank-toggle').hidden=!data.entries.some(entry=>entry.rank>3);
   get('ranking-status').textContent=first.tied
     ? `공동 1위 ${first.tieSize.toLocaleString('ko-KR')}개 생일에서 날짜순으로 고르게 대표를 골랐어요.`
     : '';
@@ -1662,6 +1771,8 @@ function renderRankingData(date,data) {
   const labels=new Map(criteria.scoreRules.map(rule=>[rule.id,rule.label]));
   list.replaceChildren(...data.entries.map(({rank,tied,birthDate,reason,score,components,tieBreakers})=>{
     const item=node('li',null,'ranking-item');
+    item.hidden=rank>3;
+    item.setAttribute('data-rank',String(rank));
     const line=node('div',null,'ranking-line');
     const birthday=node('time',birthDate);
     birthday.setAttribute('datetime',birthDate);
@@ -1715,23 +1826,766 @@ function disclosure(title, text, action, basis, expanded) {
   return panel;
 }
 
+const modes = {
+  daily: ['오늘의 운세 보기','생년월일로 오늘의 운세를 살펴보세요.','result-heading'],
+  profile: ['내 사주 보기','태어난 날의 글자에서 기질과 생활 습관을 살펴보세요.','profile-heading'],
+  'new-year': ['2027 신년운세 미리보기','생년월일을 입력하면 2027년 개인 연운의 한 줄을 볼 수 있어요.','new-year-heading'],
+};
+
 function selectMode(next, focus = false) {
   mode=next;
-  const daily=mode==='daily';
-  get('mode-daily').setAttribute('aria-pressed',String(daily));
-  get('mode-profile').setAttribute('aria-pressed',String(!daily));
-  get('entry-title').textContent=daily ? '오늘의 운세 보기' : '내 사주 보기';
-  get('entry-description').textContent=daily
-    ? '생년월일로 오늘과 내일의 흐름을 살펴보세요.'
-    : '내가 태어난 날의 글자에서 기질과 생활 습관을 살펴보세요.';
-  get('read-submit').textContent=daily ? '오늘의 운세 보기' : '내 사주 보기';
-  get('daily-view').hidden=!daily;
-  get('profile-view').hidden=daily;
+  const [title,description,heading]=modes[mode];
+  for (const option of Object.keys(modes)) {
+    get('mode-'+option).setAttribute('aria-pressed',String(mode===option));
+    get(option+'-view').hidden=option!==mode;
+  }
+  get('entry-title').textContent=title;
+  get('entry-description').textContent=description;
+  get('read-submit').textContent=title;
+  if (mode==='new-year' && reading) renderNewYear();
   if (reading && focus) {
     if (updateDate()) renderDaily();
-    get(daily ? 'result-heading' : 'profile-heading').focus({preventScroll:true});
+    get(heading).focus({preventScroll:true});
     document.defaultView?.scrollTo(0,0);
   }
+}
+
+function openMode(next) {
+  if (reading) selectMode(next,true);
+  else for (const [route,name] of intakeRoutes) {
+    if (next===name) document.location.hash=route;
+  }
+}
+
+const lifeTitles=['재물운 · 내 자산과 수입','건강운','직장운','연애운'];
+
+const choicesBySign={
+  비견:['혼자 생각을 정리할 짧은 시간','서로의 성과를 한 가지 기준으로 재는 일'],
+  겁재:['비용과 역할을 미리 합의하는 대화','눈치 때문에 동참하는 공동 구매'],
+  식신:['끝낼 수 있는 작은 결과물','쉬는 시간을 작업으로 모두 채우는 일'],
+  상관:['수정할 수 있는 제안 한 가지','상대가 방어적으로 느낄 수 있는 즉흥 평가'],
+  편재:['얼마를 받고 언제 끝내야 하는지 적은 메모','새 제안을 한꺼번에 확정하는 일'],
+  정재:['작은 약속과 정기 지출 목록','습관이라는 이유로 남겨둔 구독'],
+  편관:['도움을 청할 사람과 시점','급한 부탁에 즉시 책임을 떠맡는 일'],
+  정관:['완료 기준과 다음 약속','서로 이해했다고 가정한 채 넘어가는 일'],
+  편인:['짧은 기록과 확인할 질문','애매한 신호를 오래 추측하는 일'],
+  정인:['믿을 만한 안내와 도와줄 사람','막힌 부분을 설명하지 않고 혼자 버티는 일'],
+};
+
+const stageLife=[
+  ['필요한 것과 원하는 것을 함께 말해 보는 작은 장보기','놀고 쉬는 순서를 편안하게 반복하기','잘한 결과보다 다시 손이 가는 놀이 살피기','좋다는 표현과 싫다는 표현을 모두 존중하기'],
+  ['용돈이 들어오는 날과 쓰는 곳을 나눠 적고 모으는 목표 하나 정하기','수면과 공부 사이의 전환 시간을 따로 두기','관심 있는 일을 작은 과제로 경험해 보기','친해지는 속도와 연락 빈도를 자기 말로 표현하기'],
+  ['정기 수입과 변동 수입을 구분하고 고정비, 가용 현금, 부채를 각각 확인하기','수면이 밀리는 상황을 찾아 약속과 과제 사이에 회복 시간 두기','한 분기에 결과로 보여줄 기술이나 프로젝트 하나 정하기','기대하는 연락 빈도와 약속 범위를 초기에 이야기하기'],
+  ['공동 지출과 개인 지출을 나누고 비정기 수입을 포함해 한 달 현금 흐름 점검하기','업무·돌봄 중 도움을 받을 일을 골라 일정 사이에 쉬는 시간 확보하기','직접 맡을 일과 위임할 일의 완료 기준을 함께 정하기','가까운 사람과 돈·시간을 쓰는 우선순위를 구체적으로 나누기'],
+  ['수입원이 바뀔 때 고정비를 얼마나 유지할 수 있는지 보고 자산·부채 목록 갱신하기','익숙한 일정에서 휴식이 빠진 날을 기록하고 다음 주에 보완하기','지금 강점을 쓰는 일과 새로 익힐 역할을 한 가지씩 정하기','오래된 역할 기대를 돌아보고 올해 달라진 필요를 말하기'],
+  ['앞으로 이어질 수입과 정기 지출을 시기별로 적고 오래 묶이는 자산의 조건 확인하기','실행하기 편한 활동 강도와 휴식을 일정에 고르게 두기','다음 역할에 전달할 경험과 내려놓을 일을 나눠 적기','오래 가져갈 관계에 서로 편한 만남 방식 제안하기'],
+  ['정기 수입, 생활비와 예비비를 나누고 자주 쓰는 계좌·결제일을 정리하기','되풀이하기 편한 생활 루틴을 정하고 도움을 청할 연락처 확인하기','일과 배움, 경험을 나누는 활동에서 원하는 비중 고르기','부담 없이 연락을 이어갈 시간과 장소를 함께 고르기'],
+  ['들어오는 돈과 자동이체를 정기 확인하고 중요한 자산 문서의 위치 정리하기','하루 중 편한 시간에 활동하고 쉬기 쉬운 환경을 준비하기','해온 활동을 무리 없이 지속하거나 함께할 방법 찾기','자주 만나기 어렵다면 편한 통화 방법과 시간을 정하기'],
+];
+
+function lifeTopics(money, health, work, love) {
+  return [money,health,work,love].map((text,index)=>({title:lifeTitles[index],text}));
+}
+
+function annualLife(sign) {
+  const [,,work,love,spending,health]=annualThemes[sign];
+  return lifeTopics(
+    spending+' 수입은 정기·비정기로 나눠 기록하고, 자산과 부채는 계약 조건과 필요할 때 쓸 수 있는 금액을 함께 적어보세요.',
+    health,work,love
+  );
+}
+
+function periodReadings(natal, year, months) {
+  if (!natal) return [];
+  const dates=months ? months.map(month=>[month+'월',month]) : [
+    ['1월~입춘 직전',1], ['입춘~4월',2], ['5~7월',5], ['8~10월',8], ['11~12월',11],
+  ];
+  return dates.map(([label,month])=>{
+    const sample=publicCalendar.chart({date:year+'-'+String(month).padStart(2,'0')+'-15'});
+    const sign=getTenGod(natal.hs,sample.month.hs).name;
+    return {label, sign, topics:annualLife(sign), pillar:sample.month.hangul};
+  });
+}
+
+function renderPeriods(container, periods) {
+  container.replaceChildren(...periods.map(({label,sign,topics,pillar})=>{
+    const panel=node('details',null,'topic-disclosure');
+    const body=node('div',null,'topic-body');
+    const items=node('dl');
+    for (const {title,text} of topics) items.append(node('dt',title),node('dd',text));
+    body.append(items,node('p','구간 첫 달 15일 표본 월간 '+pillar+' · '+sign+' 참고 풀이','topic-basis'));
+    panel.append(node('summary',label),body);
+    return panel;
+  }));
+}
+
+function renderZodiac(date) {
+  const { day }=publicCalendar.chart({date,dayBoundary:'midnight'});
+  const ranking=globalThis.rankSajuZodiac(date,day);
+  const time=get('zodiac-date');
+  time.setAttribute('datetime',date);
+  time.textContent=date+' · 한국시간';
+  get('zodiac-list').replaceChildren(...ranking.entries.map(({name,rank,tied,reason,score})=>{
+    const row=node('li');
+    const info=node('span',name+'띠');
+    info.append(node('small',reason+' · '+score+'점'));
+    row.append(node('b',(tied?'공동 ':'')+rank+'위'),info);
+    return row;
+  }));
+  get('zodiac-basis').textContent=ranking.criteria.basis+' '+ranking.criteria.tiePolicy;
+}
+
+const newYearYear=2027;
+const sixHarmony=[1,0,11,10,9,8,7,6,5,4,3,2];
+const yearKeywords={
+  비견:'내 기준', 겁재:'역할 조율', 식신:'결과를 만드는 힘', 상관:'방식 개선',
+  편재:'제안과 선택', 정재:'꾸준한 관리', 편관:'우선순위', 정관:'책임과 약속',
+  편인:'새 관점', 정인:'자료와 지원',
+};
+const monthFocus={
+  비견:['속도를 내 방식에 맞춰요','내가 끝까지 맡을 일의 범위를 먼저 정해보세요.'],
+  겁재:['같이할수록 몫을 정해요','공동 지출이나 협업을 시작하기 전에 비용과 책임을 따로 적어보세요.'],
+  식신:['작게 만들어 보여줘요','기획해 둔 일 중 하나를 시험판으로 완성해 반응을 살펴보세요.'],
+  상관:['불편을 수정안으로 바꿔요','문제를 알릴 때 바꾸고 싶은 한 단계와 대안 하나를 같이 제시해 보세요.'],
+  편재:['새 제안은 조건부터 봐요','부업 제안이 오면 “얼마를 받고 언제까지 하면 돼요?”라고 물어보세요. 중간에 그만두면 돈을 내야 하는지도 물어보고, 처음엔 한 건만 맡아보세요.'],
+  정재:['들고나는 것을 정리해요','정산일과 고정 지출을 한곳에 적고 놓친 항목 하나를 정리해 보세요.'],
+  편관:['중요한 일을 제때 끝내 신뢰를 얻을 때','내가 늦으면 납품이나 계약도 밀리는 일을 먼저 맡아보세요. 급한 고비를 넘긴 경험이 다음 중요한 일을 맡는 발판이 돼요.'],
+  정관:['책임지고 끝낸 일이 평가에 반영될 기회','후배를 가르치거나 팀을 대신해 해결한 일이 있다면 평가 때 꺼내세요. 이미 더 큰 역할을 해냈다는 사례예요.'],
+  편인:['익숙한 문제를 다시 질문해요','계속 막히는 일은 지금까지의 가정 하나를 골라 다른 자료와 비교해 보세요.'],
+  정인:['도움받을 통로를 열어요','필요한 자료나 피드백을 받을 사람을 정하고 막힌 지점을 한 문장으로 전하세요.'],
+};
+const branchReading={
+  harmony:{label:'육합',note:'같이 일할 땐 “저는 자료를 찾을게요. 표는 누가 만들까요?”처럼 누가 뭘 할지 먼저 정해보세요.'},
+  group:{label:'같은 삼합 그룹',note:'같이 할 일이 있다면 “이번 주 안에 여기까지 끝내볼까요?”처럼 먼저 끝낼 일을 정하세요.'},
+  same:{label:'같은 지지',note:'늘 하던 대로 하고 싶을 수 있어요. 지난번에도 늦어진 일이 있다면 이번엔 마감부터 다시 잡아보세요.'},
+  clash:{label:'육충',note:'상대는 금요일까지 기대하는데 나는 월요일에야 끝낼 수 있는 식으로 어긋날 수 있어요. 답하기 전에 날짜부터 맞추세요.'},
+};
+const dailyFocusLabels = ['자산과 수입','건강','직장','연애'];
+const clearSignals = {
+  비견: {
+    focus:2, next:'지금 맡은 일 중 내 이름으로 남길 결과물 하나를 골라 완료 기준을 적으세요.',
+    caution:'내 몫과 상대 몫을 정하기 전 공동 업무를 떠맡지 마세요.',
+    titles:['함께 쓸 돈의 분담부터 정하세요','일을 하나 더 맡기 전에 휴식 시간을 잡으세요','내 이름으로 남길 결과물을 고르세요','계속 맞춰준 약속을 한 번 조정하세요'],
+  },
+  겁재: {
+    focus:0, next:'가까운 사람이 급전을 부탁하면 내 생활비부터 지키세요. 대신 갚아줄 사람이 없는 돈까지 빌려주면 상대 사정이 곧 내 돈 문제가 돼요.',
+    caution:'내 몫이 정해지기 전에 대신 결제하거나 돈을 빌려주지 마세요.',
+    titles:['지인에게 빌려준 돈 때문에 내 돈이 부족해질 수 있어요','약속 두 개가 겹치면 하나를 줄이세요','성과를 나누는 기준을 먼저 합의하세요','비교하는 말 대신 원하는 약속을 정하세요'],
+  },
+  식신: {
+    focus:2, next:'완성한 초안이나 포트폴리오 하나를 상사·동료·고객에게 보여주고 다음 단계를 물어보세요.',
+    caution:'결과를 보여주기 전에 도구나 강의부터 추가로 사지 마세요.',
+    titles:['도구를 사기 전에 지금 있는 것으로 한 번 끝내세요','작업 시간을 정하고 끝나면 쉬세요','완성한 결과를 보여줄 자리를 잡으세요','함께 즐길 활동 하나를 날짜까지 잡으세요'],
+  },
+  상관: {
+    focus:2, next:'불만이 있는 업무는 바꿀 단계 하나와 적용 예시를 적어 짧게 제안하세요.',
+    caution:'공개적인 자리에서 불만부터 꺼내거나 바로 사직을 통보하지 마세요.',
+    titles:['새 장비나 서비스는 실제 쓸 일이 생긴 뒤 결제하세요','퇴근 뒤에도 일을 계속 붙들지 마세요','업무 개선안을 내세요','날 선 메시지는 보내기 전에 한 번 고치세요'],
+  },
+  편재: {
+    focus:0, next:'부업 제안이 오면 얼마를 받고 언제 입금되는지 물어보세요. 그 일에 내가 내야 할 돈도 확인하세요.',
+    caution:'구두로 들은 금액만 믿고 돈을 먼저 보내거나 계약하지 마세요.',
+    titles:['새 일이 들어오면 내 손에 얼마 남는지 보세요','새 일정을 넣으면 기존 약속 하나를 비우세요','첫 거래가 다음 일감으로 이어질 기회','새 만남은 부담 없는 첫 약속부터 잡으세요'],
+  },
+  정재: {
+    focus:0, next:'정재는 꾸준히 들어오는 수입을 뜻해요. 일회성 보너스보다 매달 붙는 수당이나 정기 일감이 내 자산을 늘리는 데 힘이 되는 때예요.',
+    caution:'매달 얼마를 내고 중간에 그만두면 돈이 드는지 확인한 뒤 계약하세요.',
+    titles:['꾸준히 버는 돈이 목돈이 될 운','취침 시간이나 식사 시간 하나를 지키세요','꾸준한 실적으로 단골을 지킬 때','큰 약속보다 지킬 수 있는 약속을 잡으세요'],
+  },
+  편관: {
+    focus:2, next:'두 일이 겹치면 내가 늦었을 때 다른 사람의 일까지 멈추는 쪽을 먼저 보세요. 중요한 순간에 일을 끝내 준 사람은 다음에도 찾게 돼요.',
+    caution:'피로한 상태에서 늦은 운전이나 일정을 무리해서 이어가지 마세요.',
+    titles:['급하다는 이유로 바로 결제하지 마세요','졸리면 장거리 운전을 미루거나 교대하세요','급한 일을 맡아 신뢰를 얻을 기회','급한 부탁을 받으면 답할 시간을 정하세요'],
+  },
+  정관: {
+    focus:2, next:'승진 심사를 앞뒀다면 내가 맡은 뒤 팀에서 무엇이 좋아졌는지 짚어보세요. 다른 사람까지 일을 잘하게 만든 경험은 더 큰 역할을 맡길 이유가 돼요.',
+    caution:'일이 더 늘어난다면 월급도 달라지는지, 내가 어디까지 맡는지 물어본 뒤 답하세요.',
+    titles:['연봉·수당 조건을 문서로 확인하세요','일정을 지키려다 수면 시간을 깎지 마세요','팀에 기여한 성과가 승진의 근거가 될 때','중요한 약속은 날짜와 조건을 다시 확인하세요'],
+  },
+  편인: {
+    focus:2, next:'이직·프로젝트 결정을 앞뒀다면 지금 안과 대안 하나를 같은 기준으로 비교하세요.',
+    caution:'상대의 의도나 계약 조건을 추측만으로 단정하지 마세요.',
+    titles:['상품보다 내게 필요한 기능부터 적으세요','밤까지 고민이 이어지면 결정을 다음 날로 넘기세요','이직·프로젝트 제안은 다른 선택지와 비교하세요','애매한 답은 한 문장으로 다시 물어보세요'],
+  },
+  정인: {
+    focus:2, next:'평가나 면접을 준비 중이라면 결과물을 보여주고 고칠 점 한 가지를 물어보세요.',
+    caution:'계획이 막혔는데도 혼자 붙들고 마감 직전까지 미루지 마세요.',
+    titles:['지원금·교육비 환급 조건을 찾아보세요','일정이 버거우면 도움을 받을 사람을 정하세요','평가·면접 전에 피드백을 요청하세요','도움을 받았다면 어떤 점이 좋았는지 전하세요'],
+  },
+};
+
+const natalDirect = [
+  ['새 프로젝트를 맡을 때 목표와 결정권부터 정하세요.','처음 세운 목표를 지키느라 바뀐 조건을 놓치지 마세요.'],
+  ['협업·고객 대응처럼 요구를 조율하는 역할을 살펴보세요.','부탁을 계속 수락하기 전에 이번 주 가능한 시간을 말하세요.'],
+  ['발표·제안처럼 결과를 직접 보여줄 자리에서 강점을 쓰세요.','반응이 좋아도 마감과 책임 범위가 맞는지 확인하세요.'],
+  ['편집·기획처럼 작은 차이를 결과에 반영하는 일을 맡아보세요.','끝까지 고치기 전에 제출할 기준을 정하세요.'],
+  ['복잡한 프로젝트라면 일정과 책임을 정리하는 역할을 맡아보세요.','일정이 밀리면 원래 계획을 지키기보다 우선순위를 다시 정하세요.'],
+  ['운영·정산처럼 누락을 막고 기준을 유지하는 일에서 강점을 쓰세요.','다른 사람이 마칠 일까지 대신 맡지 마세요.'],
+  ['의사결정이 밀릴 때 후보와 선택 기준을 한 장으로 정리하세요.','결론을 내기 전에 함께 일할 사람의 이견을 한 번 들으세요.'],
+  ['품질 확인·검수처럼 오류를 줄이는 역할에서 강점을 쓰세요.','마지막 수정에 얼마나 시간을 쓸지 먼저 정하세요.'],
+  ['다른 팀의 정보나 사람을 연결할 수 있는 일에 손을 들어보세요.','선택지를 늘리기만 하지 말고 이번에 시험할 하나를 정하세요.'],
+  ['고객이나 동료가 말하지 못한 문제를 구체적인 질문으로 확인하세요.','확인한 사실과 내 추측을 따로 적으세요.'],
+];
+
+const everydayFortunes={
+  비견:{
+    wealth:['내가 번 돈을 남길 때','내가 맡은 일에서 번 돈부터 따로 보세요. 함께 하는 일이 있다면 시작 전에 내 몫이 얼마인지 정해두세요.'],
+    health:['피로 주의','다른 사람 몫까지 맡으면 지치기 쉬워요. 일을 더 받기 전에 지금 피곤한지부터 살펴보세요.'],
+    work:'여럿이 하는 일이라면 내가 끝까지 맡을 일을 하나 정하세요. 그래야 내가 한 일을 나중에 설명하기 쉬워요.',
+    love:'늘 상대에게 맞춰줬다면 이번엔 “나는 금요일보다 토요일이 편해”처럼 원하는 걸 말해보세요.',
+  },
+  겁재:{
+    wealth:['가까운 사람에게 빌려주는 돈 주의','겁재는 다른 사람과 돈을 나누다 내 몫이 줄기 쉬운 운으로 봐요. 지인이 월급날 갚겠다고 해도 내 월세나 생활비로 쓸 돈은 빌려주지 마세요. 그 사람이 늦게 갚으면 당장 돈을 구해야 하는 건 나예요.'],
+    health:['피로 주의','사람을 만나는 일이 몰리면 기운이 달리기 쉬운 때예요. 이미 피곤하다면 새 약속까지 잡지 마세요.'],
+    work:'같이 한 일의 성과를 두고 말이 나오기 전에 누가 뭘 맡았는지 짧게 남겨두세요.',
+    love:'다른 커플과 비교하기보다 “나는 이번 주에 한 번 더 만나고 싶어”처럼 내 바람을 말해보세요.',
+  },
+  식신:{
+    wealth:['잘하는 일을 돈으로 연결할 때','잘하는 일이 있다면 어떤 일까지 해줄 수 있고 얼마를 받을지 적어보세요. 이미 함께 일한 사람에게 다음 일감이 있는지 물어보는 것도 방법이에요.'],
+    health:['비교적 여유 있는 흐름','평소 컨디션이 괜찮다면 하던 활동을 이어가기 좋은 때로 봐요. 작업이 잘 풀려도 밤을 새우기 전에 끊으세요.'],
+    work:'다 만든 자료나 작품이 있다면 보여주세요. “이걸 다음 일에도 써볼까요?” 하고 물어보세요.',
+    love:'“언제 한번 보자”로 끝내지 말고 같이 먹고 싶은 음식이나 갈 곳을 하나 정해 날짜를 제안해 보세요.',
+  },
+  상관:{
+    wealth:['받는 돈을 다시 이야기할 때','처음에 받은 부탁보다 일이 늘었다면 그냥 더 해주지 마세요. 추가로 해야 할 일과 그 일에 받을 돈을 먼저 이야기하세요.'],
+    health:['긴장과 피로 주의','일이 마음에 걸려 밤까지 생각하면 더 지칠 수 있어요. 답장은 써두고 쉬었다가 다시 읽으세요.'],
+    work:'회의가 길다면 “다음 회의에선 결정할 것 두 가지만 먼저 정해볼까요?”처럼 바꿀 방법을 같이 말해보세요.',
+    love:'서운한 일이 있으면 “넌 항상 그래”보다 “어제 연락이 없어서 기다렸어”처럼 있었던 일을 말해보세요.',
+  },
+  편재:{
+    wealth:['새 수입원을 살펴볼 때','부업 제안을 받으면 얼마를 받고 언제 받는지 물어보세요. 재료비나 이동비를 빼고 내 통장에 얼마가 남는지 계산하세요.'],
+    health:['피로 주의','새 일을 여러 개 잡으면 지치기 쉬운 때로 읽어요. 벌써 피곤하다면 새 약속을 또 잡기 전에 하나를 미루세요.'],
+    work:'외부에서 들어온 일이 다음 일감으로 이어질 운이에요. 처음 만난 고객에게는 한 건을 제대로 끝내 보여주세요. 결과가 마음에 들면 그 사람이 다시 찾거나 다른 고객을 소개할 수 있어요.',
+    love:'새로 마음이 가는 사람이 있다면 “이번 주 토요일에 커피 한 잔 할래요?”처럼 짧은 만남부터 잡아보세요.',
+  },
+  정재:{
+    wealth:['번 돈을 모으기 좋은 흐름','매달 남는 돈이 모여 목돈이 되는 재물운이에요. 가령 한 번 받는 30만 원과 매달 5만 원씩 1년 받는 수당이라면, 1년 뒤 손에 들어오는 돈은 매달 받는 쪽이 30만 원 더 많아요.'],
+    health:['비교적 안정적인 흐름','평소 컨디션이 괜찮다면 하던 활동은 그대로 해도 무리하기 쉬운 때는 아니에요. 몸이 무거운 날엔 평소보다 가볍게 하세요.'],
+    work:'매번 같은 품질로 제때 끝내는 솜씨가 빛나는 운이에요. 정기 거래처가 지난번에 부탁한 점까지 기억해 반영하면 다음 달에도 내게 맡길 이유가 생겨요.',
+    love:'큰 약속보다 이번 주에 지킬 수 있는 약속을 잡으세요. 시간이 바뀌면 기다리게 하기 전에 알려주세요.',
+  },
+  편관:{
+    wealth:['받을 돈이 늦어져 빚이 늘지 않게 주의','회사나 거래처가 실제로 지급일을 미루고 있다면, 그 돈이 들어올 걸 믿고 큰돈을 먼저 쓰는 건 피하세요. 입금이 한 번 더 밀리면 카드값을 막느라 빚이 늘 수 있어요.'],
+    health:['과로 주의','일을 몰아서 하면 지치기 쉬운 때예요. 이미 졸리다면 장거리 운전은 미루거나 다른 사람과 교대하세요.'],
+    work:'편관은 부담이 큰 일을 맡아 실력을 보이는 운으로 풀이해요. 내일 고객에게 보낼 견적서와 다음 주에 쓸 회의 자료가 겹친다면 견적서부터 마치세요. 내 판단 덕분에 거래가 제때 진행되면, 다음 거래도 내게 맡길 이유가 생겨요.',
+    love:'갑작스러운 부탁을 받아 무리해야 한다면 “지금은 어렵고 내일 저녁은 괜찮아”처럼 대안을 말하세요.',
+  },
+  정관:{
+    wealth:['월급과 수당을 챙길 때','직책이나 맡는 일이 늘어난다면 월급과 수당도 달라지는지 물어보세요. 금액과 언제부터 받는지를 글로 받아두세요.'],
+    health:['무리하면 피로가 쌓이기 쉬움','약속을 지키려고 잠을 계속 줄이면 피곤해지기 쉬워요. 이미 피곤하다면 덜 중요한 일부터 미루세요.'],
+    work:'정관은 조직에서 책임과 직책을 인정받는 운으로 풀이해요. 가령 신입 교육을 맡아 팀의 실수가 줄었다면 평가 때 그 변화를 이야기하세요. 내 일을 잘한 데서 한발 더 나아가 팀을 이끌 수 있다는 근거가 돼요.',
+    love:'중요한 계획은 상대가 알고 있을 거라 넘기지 말고 “우리 그날 몇 시에 만나는 거야?” 하고 확인하세요.',
+  },
+  편인:{
+    wealth:['돈이 묶인 곳을 살필 때','당장 쓸 수 있는 돈과 한동안 꺼내기 어려운 돈을 나눠보세요. 새로 돈을 맡길 곳을 찾는다면 필요할 때 꺼낼 수 있는지 먼저 물어보세요.'],
+    health:['밤늦게까지 이어지는 피로 주의','고민이 길어지면 쉬는 시간까지 빼앗기기 쉬워요. 이미 늦었다면 내일 답할 일은 오늘 끝내려 하지 마세요.'],
+    work:'이직을 생각한다면 연봉, 출퇴근 시간, 맡을 일을 지금 직장과 새 직장으로 나란히 적어보세요.',
+    love:'답이 늦다고 마음이 식었다고 넘겨짚지 말고 “오늘 바빴어?”처럼 짧게 물어보세요.',
+  },
+  정인:{
+    wealth:['놓친 돈을 찾아볼 때','회사 지원금, 돌려받을 교육비, 아직 들어오지 않은 정산금이 있는지 알아보세요. 받을 수 있는 돈이면 신청일을 챙기세요.'],
+    health:['쉬면 회복할 여지가 있는 흐름','피곤한 날에는 혼자 일을 다 끝내려 하지 말고 도움을 청하세요. 피로가 오래가거나 새 증상이 있다면 운세와 별개로 확인하세요.'],
+    work:'면접이나 평가를 앞뒀다면 준비한 자료를 믿을 만한 사람에게 보여주고 “뭐부터 고치면 좋을까요?”라고 물어보세요.',
+    love:'고마웠던 일이 있다면 “지난번에 먼저 연락해줘서 좋았어”처럼 어떤 일이었는지 같이 말해보세요.',
+  },
+};
+
+// The annual stem gives the broad reading; monthly timing uses the independently calculated phases.
+const fortuneOutlooks={
+  비견:{theme:'독립', verdict:'내 이름으로 맡은 일에서 성과가 드러나는 운이에요.', money:'독립 수입', wealth:'직접 맡은 일의 대가가 내 몫으로 돌아오기 쉬워요. 동업이라면 매출이 늘어도 둘이 나눈 뒤 남는 돈은 기대보다 적을 수 있어요.', career:'혼자 결정권을 쥔 일에서 두각을 보일 운이에요. 여러 사람이 같은 자리를 노리는 곳에서는 누가 끝까지 책임졌는지가 갈림길이에요.', love:'서로 대등한 인연에 끌리기 쉬워요. 이미 만나는 사이라면 일방적으로 양보하던 문제가 다시 떠오를 수 있어요.'},
+  겁재:{theme:'경쟁', verdict:'돈도 자리도 다른 사람과 나눌 일이 생기기 쉬워요.', money:'동업·대여 주의', wealth:'가장 조심할 돈은 가까운 사람에게 빌려주는 목돈이에요. 그 돈이 돌아와야 생활비를 댈 수 있다면 이번 부탁은 거절하는 편이 좋아요.', career:'한 자리를 두고 동료와 경쟁할 운이에요. 함께 낸 성과라도 내 기여가 뚜렷한 일이 평가에서 힘을 받아요.', love:'다른 사람 이야기 때문에 둘 사이가 흔들리기 쉬워요. 소개받은 인연이라면 주변 평과 직접 만나 느낀 점이 다를 수 있어요.'},
+  식신:{theme:'결실', verdict:'오래 들인 공이 눈에 보이는 결과로 돌아올 운이에요.', money:'재능이 수입으로', wealth:'꾸준히 해온 일이 유료 의뢰나 재주문으로 이어질 운이에요. 이미 내 솜씨를 아는 사람이 새 수입의 연결점이에요.', career:'완성한 작품이나 실적이 다음 일의 문을 열어요. 지원이나 발표를 앞뒀다면 직접 만든 결과물이 가장 좋은 소개장이에요.', love:'편하게 자주 보는 사람과 가까워질 운이에요. 연인 사이라면 함께 즐기는 취미에서 다시 설렘을 찾기 좋아요.'},
+  상관:{theme:'변화', verdict:'답답했던 상황을 바꿀 기회와 말로 인한 마찰이 함께 들어와요.', money:'내 일의 몸값', wealth:'예전 가격으로 더 많은 일을 맡고 있었다면 보수를 다시 논의할 운이에요. 새 단가가 다음 계약에도 적용되는지가 수입을 가릅니다.', career:'기존 방식을 바꿔 성과를 낼 운이에요. 이직을 고민한다면 내 아이디어를 실제로 써볼 수 있는 자리가 잘 맞아요.', love:'속마음을 드러낼 계기가 와요. 호감은 분명해질 수 있지만 묵혀둔 서운함도 함께 나올 수 있어요.'},
+  편재:{theme:'새 수입', verdict:'새 거래나 부업에서 수입이 생길 운이에요.', money:'부수입 기회', wealth:'소개받은 일이나 첫 거래가 예상 밖의 수입으로 이어질 수 있어요. 한 번 큰돈이 들어와도 다음 달까지 이어질지는 재주문 여부에 달렸어요.', career:'외부 고객이나 다른 팀에서 들어온 제안이 활동 범위를 넓혀 줄 운이에요. 첫 의뢰가 두 번째 일감으로 이어지는지가 눈여겨볼 신호예요.', love:'평소 만나는 사람들 밖에서 인연이 들어올 운이에요. 모임이나 짧은 외출에서 시작한 관심이 다음 만남으로 이어질 수 있어요.'},
+  정재:{theme:'축적', verdict:'꾸준히 들어오는 돈이 자산으로 쌓일 운이에요.', money:'목돈을 모을 운', wealth:'매달 받는 수당이나 고정 거래처럼 한 번 확보하면 반복해서 들어오는 수입에 힘이 실려요. 연말에 남는 재산을 늘릴 기회도 여기서 찾아요.', career:'하던 일에서 신뢰가 쌓여 계약 연장이나 고정 거래로 이어질 운이에요. 오래 함께한 상대에게서 다음 기회가 들어오기 쉬워요.', love:'자주 만나 온 사람과 관계가 단단해질 운이에요. 오래된 연인에게는 함께 살 곳이나 결혼처럼 구체적인 미래가 중요한 화제가 돼요.'},
+  편관:{theme:'승부처', verdict:'남들이 피한 어려운 일에서 내 자리가 달라질 수 있어요.', money:'입금 지연 주의', wealth:'들어올 돈보다 갚을 날이 먼저 오면 자산을 지키기 어려워요. 회사나 거래처가 이미 지급일을 미뤘다면 그 돈을 믿고 큰 지출을 잡기엔 부담이 커요.', career:'차질이 난 일을 수습하는 사람이 눈에 띌 운이에요. 중요한 거래를 살리거나 납기를 지킨 경험이 다음 책임자를 정할 때 내 편이 될 수 있어요.', love:'일이나 주변 사정이 연애보다 앞서기 쉬워요. 바쁜 시기를 함께 넘길 수 있는 사람인지가 관계의 분기점이에요.'},
+  정관:{theme:'인정', verdict:'지금까지 해 온 일이 직책과 평판으로 돌아올 운이에요.', money:'직책에 따른 보상', wealth:'수입이 커질 계기는 승진이나 정식 계약이에요. 기본급이나 수당도 함께 오르는 자린지에 따라 내게 남는 돈이 달라져요.', career:'승진과 보직 변경에 힘이 실려요. 후배를 키우거나 팀 성적을 끌어올린 경험이 있다면 이미 한 단계 위의 일을 해냈다는 근거가 돼요.', love:'관계의 이름을 분명히 하기 좋은 운이에요. 썸이라면 교제를, 오래 사귄 사이라면 결혼을 이야기할 계기가 생길 수 있어요.'},
+  편인:{theme:'재검토', verdict:'마음에 걸리던 선택을 다시 보면서 길이 달라질 운이에요.', money:'묶이는 돈 주의', wealth:'장부에는 내 돈이어도 필요할 때 꺼낼 수 없는 돈이 부담이 되기 쉬워요. 돌려받을 날짜가 불분명한 보증금이나 선금이 있다면 특히 그래요.', career:'전문 분야를 바꾸거나 깊이 파고들 운이에요. 겉으로 비슷한 두 자리라도 실제 맡을 일이 다르다면 선택 뒤의 경력도 달라져요.', love:'상대의 마음을 혼자 짐작하기 쉬운 운이에요. 연락이 뜸했던 사이라면 직접 만났을 때의 태도가 다음 만남을 정할 단서예요.'},
+  정인:{theme:'후원', verdict:'혼자 두드리던 문이 사람의 추천으로 열릴 운이에요.', money:'지원받는 돈', wealth:'내 돈을 더 쓰기 전에 받을 수 있는 장학금이나 회사 지원금에 기회가 있어요. 이미 내야 할 비용을 지원받으면 그만큼 모은 돈을 지킬 수 있어요.', career:'추천이나 자격을 통해 기회를 얻을 운이에요. 나를 지켜본 선배가 자리를 소개하거나 준비해 둔 자격이 지원 문턱을 낮춰줄 수 있어요.', love:'믿을 만한 사람의 소개에 인연운이 있어요. 이미 만나는 사이라면 어려울 때 실제로 내 편이 되어 준 순간이 관계를 깊게 해요.'},
+};
+
+const readingQuestions=['돈은 어디서 들어오고, 어디서 새나요?','건강은 어떤가요?','일과 자리는 어떻게 달라질까요?','어떤 인연이 가까워질까요?'];
+function outlookTopics(sign) {
+  const reading=fortuneOutlooks[sign];
+  const [status,health]=everydayFortunes[sign].health;
+  return [reading.wealth,status+'. '+health,reading.career,reading.love].map((text,i)=>({
+    title:['재물운','건강운','직장운','연애운'][i]+' · '+readingQuestions[i],text,
+  }));
+}
+
+function everydayTopics(sign) {
+  return outlookTopics(sign);
+}
+
+// In order: wealth, career, affection. The ten-god theme describes where the day's luck shows up.
+const dailyThemesInWords={
+  비견:['함께한 일에서 내 몫의 대가를 받는 운입니다.','동료와 어깨를 나란히 할 때 내 실력도 눈에 띕니다.','자기 생각을 숨기지 않는 상대와 마음이 통하기 쉽습니다.'],
+  겁재:['가까운 사람과 돈을 나눌 일이 생기기 쉽습니다.','비슷한 자리를 원하는 사람 사이에서 그동안 쌓은 실력이 드러납니다.','주변의 시선보다 두 사람 사이에 쌓인 믿음이 중요한 날입니다.'],
+  식신:['손수 만든 것, 오래 익힌 솜씨가 수입으로 이어질 운입니다.','말로 설명하던 일을 결과로 보여줄 기회가 있습니다.','함께 먹고 웃는 편한 자리에서 호감이 자랍니다.'],
+  상관:['내가 기여한 만큼 대가를 다시 이야기할 운입니다.','묻혀 있던 의견이 빛을 봅니다. 바꿔 본 결과가 설득력을 더합니다.','감춰 둔 마음이 말로 드러나기 쉬운 날입니다.'],
+  편재:['새 인연이 가져온 의뢰나 거래에 돈길이 있습니다.','익숙한 울타리 밖에서 들어오는 제안에 기회가 있습니다.','평소와 다른 자리에서 눈길이 가는 인연을 만날 운입니다.'],
+  정재:['한 번 번 돈보다 계속 들어오는 수입에 힘이 실립니다.','오래 맡은 일에서 신용을 얻고 다시 불릴 운입니다.','이미 가까운 사이에서 마음을 확인하기 좋은 날입니다.'],
+  편관:['받을 돈과 먼저 내야 할 돈의 때가 엇갈리기 쉽습니다.','남들이 망설이는 일을 맡을 때 존재감이 드러납니다.','갑자기 달라진 일정이 두 사람의 마음을 시험하기 쉽습니다.'],
+  정관:['책임이 커지는 자리에서 보상도 함께 달라질 운입니다.','그동안 지켜 온 평판이 평가와 발탁에 힘을 보탭니다.','오래 이어 갈 인연인지 서로의 뜻을 확인하기 좋습니다.'],
+  편인:['돈이 묶여 있는 곳에서 미처 보지 못한 조건이 눈에 들어옵니다.','풀리지 않던 문제를 다른 눈으로 볼 수 있는 날입니다.','말수가 적은 상대의 속뜻을 오래 헤아리기 쉬운 날입니다.'],
+  정인:['지원이나 소개를 통해 내 부담을 덜어 주는 재물운입니다.','내 실력을 지켜본 이의 추천이 문을 열어 줄 운입니다.','믿을 만한 사람을 통해 이어지는 인연에 온기가 있습니다.'],
+};
+function renderPriorities(id,daily) {
+  const box=get(id);
+  box.hidden=!daily;
+  box.replaceChildren();
+  if (!daily) return;
+  const {scores,sign}=daily;
+  const texts=dailyThemesInWords[sign];
+  const health=scores.health>=80 ? '기운을 펼치기 좋은 흐름입니다. 즐겁게 몰입한 뒤 쉬어 갈 여유도 생깁니다.'
+    : scores.health>=65 ? '활동과 휴식의 균형이 중요한 날입니다. 마음이 앞서는 때에 피로가 뒤따르기 쉽습니다.'
+    : '힘을 아껴 쓸 때 편안한 하루입니다. 여러 약속이 겹치는 날에는 쉼이 더욱 소중합니다.';
+  const areas=[
+    ['재물운',scores.money,texts[0],'들어올 것으로 기대한 돈과 이미 손에 쥔 돈 사이에 차이가 날 수 있습니다.'],
+    ['직장운',scores.work,texts[1],'다만 성과를 인정받기까지는 시간이 더 걸릴 수 있습니다.'],
+    ['연애운',scores.love,texts[2],'작은 오해가 길어지기 쉬우니 상대의 속도를 함께 살필 때입니다.'],
+    ['건강운',scores.health,health,''],
+  ];
+  box.replaceChildren(...areas.map(([title,score,description,caution])=>{
+    const item=node('div');
+    const meter=node('progress');
+    meter.max=100;
+    meter.value=score;
+    meter.setAttribute('aria-label',title+' '+score+'점');
+    item.append(node('dt',title),node('dd',score+'점','fortune-number'),meter,
+      node('dd',description+(score<65 && caution ? ' '+caution : '')));
+    return item;
+  }));
+}
+
+function directVerdict(phase,tier) {
+  const reading=fortuneOutlooks[phase.sign];
+  if (tier==='caution' && phase.relation==='clash') {
+    return reading.theme+' · 약속이나 일정이 뒤집힐 수 있는 구간';
+  }
+  return reading.verdict;
+}
+
+function monthPriority(month) {
+  const isCaution=month.tier==='caution';
+  const before=isCaution ? month.before.score<month.after.score : month.before.score>month.after.score;
+  const phase=before ? month.before : month.after;
+  const day=Number(month.datetime.slice(8,10));
+  return {
+    label:month.number+'월 '+day+'일 '+month.term+(before?' 전':' 이후'),
+    headline:directVerdict(phase,month.tier),
+  };
+}
+
+const yearStemPoints={비견:0, 겁재:-5, 식신:15, 상관:-5, 편재:5, 정재:10, 편관:-10, 정관:10, 편인:0, 정인:15};
+const yearBranchPoints={harmony:20, group:10, same:0, clash:-20};
+const yearTiers={
+  opportunity:{label:'움직여볼 때'},
+  steady:{label:'흐름 유지'},
+  caution:{label:'점검할 때'},
+};
+
+function yearTier(score) {
+  return score>=65 ? 'opportunity' : score<=40 ? 'caution' : 'steady';
+}
+
+function scoreNewYearPhase(sign,relation) {
+  return 50+yearStemPoints[sign]+(yearBranchPoints[relation] ?? 0);
+}
+
+function scoreNewYearMonth(datetime,before,after) {
+  const term=Date.parse(datetime+'Z');
+  const monthStart=Date.parse(datetime.slice(0,7)+'-01T00:00Z');
+  const monthEnd=Date.UTC(Number(datetime.slice(0,4)),Number(datetime.slice(5,7)),1);
+  return Math.round((before.score*(term-monthStart)+after.score*(monthEnd-term))/(monthEnd-monthStart));
+}
+
+function newYearBranch(natal, transit) {
+  if (sixHarmony[natal]===transit) return 'harmony';
+  if (Math.abs(natal-transit)===6) return 'clash';
+  if (natal===transit) return 'same';
+  return natal%4===transit%4 ? 'group' : null;
+}
+
+function chartNearTerm(datetime, offset) {
+  const adjusted=new Date(Date.parse(datetime+'Z')+offset*60_000).toISOString();
+  return publicCalendar.chart({date:adjusted.slice(0,10),time:adjusted.slice(11,16)});
+}
+
+function newYearMonthPhase(natal, chart) {
+  const {name:sign}=getTenGod(natal.hs,chart.month.hs);
+  const relation=newYearBranch(natal.eb,chart.month.eb);
+  const {theme:title}=fortuneOutlooks[sign];
+  const action=outlookTopics(sign)[clearSignals[sign].focus].text;
+  return {
+    sign, relation, title, action, score:scoreNewYearPhase(sign,relation),
+    note:branchReading[relation]?.note,
+    basis:'월주 '+chart.month.hangul+' · '+sign+
+      (relation ? ' · 내 일지와 '+branchReading[relation].label : ''),
+    topics:everydayTopics(sign),
+  };
+}
+
+function buildNewYearReport(birth, stem) {
+  if (!birth.day || !stem) return null;
+  const natal=birth.day;
+  const terms=REFERENCE.terms[newYearYear];
+  const spring=terms[1][1];
+  const previousYear=chartNearTerm(spring,-3).year;
+  const year=chartNearTerm(spring,3).year;
+  const yearSign=getTenGod(natal.hs,year.hs).name;
+  const previousSign=getTenGod(natal.hs,previousYear.hs).name;
+  const relation=newYearBranch(natal.eb,year.eb);
+  const [title,overview]=annualThemes[yearSign];
+  const months=terms.map(([term,datetime],index)=>{
+    const before=newYearMonthPhase(natal,chartNearTerm(datetime,-3));
+    const after=newYearMonthPhase(natal,chartNearTerm(datetime,3));
+    const score=scoreNewYearMonth(datetime,before,after);
+    return {number:index+1,term,datetime,before,after,score,tier:yearTier(score)};
+  });
+  const [keep,avoid]=choicesBySign[yearSign];
+  return {
+    title, overview, tone:stem.strength, yearSign,
+    shift:`입춘 전 ${previousYear.hangul}년에는 ‘${yearKeywords[previousSign]}’, 입춘 이후 ${year.hangul}년에는 ‘${yearKeywords[yearSign]}’에 초점을 맞춰 읽어요.`,
+    basis:`내 일간 ${natal.heavenly} × 입춘 이후 연간 ${year.heavenly} → ${yearSign}`+
+      (relation ? ` · 내 일지 ${natal.earthly}와 연지 ${year.earthly}는 ${branchReading[relation].label}` : ''),
+    relationNote:branchReading[relation]?.note,
+    topics:everydayTopics(yearSign),
+    keep, avoid, months,
+  };
+}
+
+function appendNewYearPhase(panel, label, phase) {
+  const section=node('section',null,'year-report-phase');
+  section.append(node('h4',label+' · '+directVerdict(phase,yearTier(phase.score))),
+    node('p',phase.action));
+  if (phase.note) section.append(node('p',phase.note));
+  section.append(yearTopicList(phase.topics),yearBasisDetails(phase.basis));
+  panel.append(section);
+}
+
+function yearBasisDetails(text) {
+  const details=node('details',null,'reading-details');
+  details.append(node('summary','이렇게 풀이한 이유'),node('p',text,'topic-basis'));
+  return details;
+}
+
+function yearTopicList(topics) {
+  const list=node('dl');
+  for (const {title,text} of topics) list.append(node('dt',title),node('dd',text));
+  return list;
+}
+
+function renderYearThemes(prefix,report) {
+  const windows=[
+    {label:'새 수입을 기대할 때',signs:['정재','편재','식신']},
+    {label:'과로를 조심할 때',signs:['편관','겁재'],caution:true},
+    {label:'승진·발탁 기회를 볼 때',signs:['정관','편관']},
+    {label:'소개나 새 만남을 기대할 때',signs:['편재','정인']},
+  ];
+  const answers=windows.map(({label,signs,caution},index)=>{
+    const candidates=report.months.filter(month=>signs.includes(month.after.sign));
+    const scores=candidates.map(month=>month.after.score);
+    const best=caution ? Math.min(...scores) : Math.max(...scores);
+    const rows=candidates.filter(month=>month.after.score===best);
+    const periods=rows.map(month=>month.number+'월 '+Number(month.datetime.slice(8,10))+'일 '+month.term+' 이후');
+    const details=rows.map((month,i)=>periods[i]+' · '+month.after.topics[index].text);
+    return disclosure(label+' · '+rows.map(month=>month.number+'월').join('·'),
+      details.join(' '),'관련 십성이 드는 절입 이후 구간끼리 기존 점수를 비교했어요. 같은 점수의 구간은 함께 표시해요.',null,false);
+  });
+  get(prefix+'-topics').replaceChildren(...answers);
+  get(prefix+'-cues').replaceChildren(...[['가까이 둘 것',report.keep],['피할 것',report.avoid]].map(([label,text])=>{
+    const row=node('div');
+    row.append(node('dt',label),node('dd',text));
+    return row;
+  }));
+}
+
+function renderYearFlow(prefix,report,includeTopics=false) {
+  const legend=node('p','움직여볼 때 65점 이상 · 흐름 유지 41–64점 · 점검할 때 40점 이하','year-chart-legend');
+  const graph=node('div',null,'year-chart');
+  graph.setAttribute('role','group');
+  graph.setAttribute('aria-label','1월부터 12월까지 월별 운의 점수');
+  const detail=node('section',null,'year-chart-detail');
+  detail.setAttribute('aria-live','polite');
+  const methods=node('details',null,'reading-details');
+  methods.append(node('summary','점수 산정 기준'),node('p',
+    '기준 50점에 내 일간과 월간의 십성(−10~+15점), 내 일지와 월지의 관계(−20~+20점)를 더해요. '+
+    '절입 전후 점수를 해당 달에 각각 적용되는 시간 비율로 평균하고 정수로 반올림해요. 전통 명리 관계를 수치로 표시한 재미용 지표예요.'));
+  function select(month) {
+    for (const [index,button] of Array.from(graph.children).entries()) {
+      button.setAttribute('aria-pressed',String(index+1===month.number));
+    }
+    const {before,after,term}=month;
+    const parts=[['전',before],['이후',after]].map(([phase,item])=>{
+      const row=node('div',null,'year-chart-phase');
+      row.append(
+        node('strong',term+' '+phase+' · '+item.score+'점 · '+directVerdict(item,yearTier(item.score))),
+        node('p',item.action),
+        yearBasisDetails(item.basis),
+      );
+      if (item.note) row.append(node('p',item.note));
+      if (includeTopics) {
+        const topics=node('details',null,'reading-details');
+        topics.append(node('summary','분야별 풀이'),yearTopicList(item.topics));
+        row.append(topics);
+      }
+      return row;
+    });
+    detail.replaceChildren(node('h4',month.number+'월 · '+month.score+'점 · '+yearTiers[month.tier].label),...parts);
+  }
+  for (const month of report.months) {
+    const button=node('button',null,'year-chart-bar');
+    button.type='button';
+    button.setAttribute('data-tier',month.tier);
+    button.setAttribute('aria-label',month.number+'월 '+month.score+'점 '+yearTiers[month.tier].label);
+    const track=node('span',null,'year-chart-track');
+    const fill=node('span',null,'year-chart-fill');
+    fill.setAttribute('style','--year-score:'+month.score+'%');
+    fill.setAttribute('aria-hidden','true');
+    track.append(fill);
+    button.append(node('strong',String(month.score)),track,node('small',month.number+'월'));
+    button.addEventListener('click',()=>select(month));
+    graph.append(button);
+  }
+  select(report.months.reduce((best,month)=>month.score>best.score ? month : best));
+  get(prefix+'-chart').replaceChildren(legend,graph,detail,methods);
+  const highlights=['opportunity','caution'].map(tier=>{
+    const group=node('section',null,'year-timing-group');
+    group.setAttribute('data-tier',tier);
+    const selected=report.months.filter(month=>month.tier===tier);
+    group.append(node('h4',yearTiers[tier].label));
+    if (selected.length) {
+      const list=node('ul',null,'year-timing-actions');
+      for (const month of selected) {
+        const {label,headline}=monthPriority(month);
+        const item=node('li');
+        item.append(node('strong',label+' · '+month.score+'점'),node('p',headline));
+        list.append(item);
+      }
+      group.append(list);
+    } else {
+      group.append(node('p','해당하는 달이 없어요.'));
+    }
+    return group;
+  });
+  get(prefix+'-timing').replaceChildren(...highlights);
+}
+
+function renderNewYearReport(report, months) {
+  const reportPanel=get('new-year-report');
+  reportPanel.hidden=!report || !months;
+  if (reportPanel.hidden) return;
+  renderYearThemes('new-year',report);
+  const periods=report.months.filter(month=>months.includes(month.number));
+  get('new-year-periods').replaceChildren(...periods.map(month=>{
+    const {number,term,datetime,before,after,score}=month;
+    const panel=node('details',null,'topic-disclosure');
+    const body=node('div',null,'topic-body');
+    body.append(node('h4',number+'월 총평 · '+yearTiers[month.tier].label),
+      node('p',number+'월 '+Number(datetime.slice(8,10))+'일 '+term+'을 지나면 '+after.sign+'의 흐름이 들어옵니다. '+fortuneOutlooks[after.sign].verdict),
+      node('p','기회 · '+after.action),
+      node('p','주의 · '+dayReadings[after.sign][2],'direct-caution'));
+    body.append(node('p',term+' · '+datetime.replace('T',' ')+' 한국시간 기준. 절입 전후 수 분은 자료 차이가 날 수 있어요.','topic-basis'));
+    appendNewYearPhase(body,term+' 전',before);
+    appendNewYearPhase(body,term+' 이후',after);
+    panel.append(node('summary',number+'월 '+score+'점 · '+monthPriority(month).headline),body);
+    return panel;
+  }));
+}
+
+function renderNewYear() {
+  const {birth,profile}=pair[0];
+  const report=buildNewYearReport(birth,profile.stem);
+  renderYearIntro('new-year',report);
+  get('new-year-graph').hidden=!report;
+  if (report) renderYearFlow('new-year',report);
+  renderNewYearReport(report,localReportMonths);
+  if (report && refreshLocalReport && !localReportMonths) refreshLocalReport().catch(()=>{});
+}
+
+function renderYearIntro(prefix,report) {
+  get(prefix+'-summary').textContent=report
+    ? fortuneOutlooks[report.yearSign].verdict
+    : '일주가 미확정이라 개인 풀이를 표시하기 어려워요. 출생시각이나 일주 전환 기준을 확인해 주세요.';
+  const arc=get(prefix+'-arc');
+  arc.textContent=report ? report.shift+' '+report.months.filter(month=>month.tier==='opportunity').length+'개월은 기회를 넓히는 쪽, '+report.months.filter(month=>month.tier==='caution').length+'개월은 무리한 선택을 줄이는 쪽으로 읽혀요.' : '';
+  const timing=get(prefix+'-direct');
+  timing.replaceChildren();
+  if (report) {
+    for (const [label,extreme] of [['기회가 가장 큰 달',Math.max],['가장 신중할 달',Math.min]]) {
+      const score=extreme(...report.months.map(month=>month.score));
+      const tied=report.months.filter(month=>month.score===score);
+      const summary=tied.map(month=>month.number+'월').join('·');
+      timing.append(node('strong',label+' · '+summary),node('br'),
+        node('span',monthPriority(tied[0]).label+' · '+monthPriority(tied[0]).headline),node('br'));
+    }
+  }
+  const priorities=get(prefix+'-priorities');
+  priorities.hidden=!report;
+  priorities.replaceChildren();
+  if (report) {
+    for (const {title,text} of report.topics) {
+      const row=node('div');
+      row.append(node('dt',title.split(' · ')[0]),node('dd',text));
+      priorities.append(row);
+    }
+  }
+  get(prefix+'-basis-panel').hidden=!report;
+  get(prefix+'-basis').textContent=report ? [report.basis,report.shift,report.overview].join(' ') : '';
+}
+
+// Day-stem readings describe recurring strengths. Daily readings use the ten-god
+// relationship to the selected KST date and describe an opportunity within that day.
+const natalReadings=[
+  ['처음 맡는 자리가 기회예요','아직 담당자가 없는 일을 처음부터 이끌 때 실력이 보여요.','새 고객을 직접 확보한 일이 내 수입으로 이어지기 쉬워요.','시작부터 내 돈을 많이 넣으면 첫 수입이 늦을 때 부담도 혼자 져요.','호감이 생기면 먼저 다가가는 편이에요. 상대가 답하기 전에 다음 약속까지 정하면 속도가 어긋나요.'],
+  ['사람 사이에서 막힌 일을 풀어요','서로 원하는 게 다른 고객과 팀 사이에서 타협점을 찾는 솜씨가 있어요.','단골이 다른 고객을 소개해 주는 일이 수입을 키울 기회예요.','소개해 준 사람의 체면 때문에 값을 계속 깎아주면 일만 늘 수 있어요.','상대에게 잘 맞춰 주는 만큼 정작 내가 원하는 관계를 늦게 말하기 쉬워요.'],
+  ['사람 앞에 설 때 기회가 커요','발표나 시연처럼 내가 직접 설명할 때 내 이름이 기억에 남아요.','잘 만든 결과를 직접 보여주는 자리가 의뢰로 이어지기 쉬워요.','현장 반응이 좋다고 주문이 확정되기 전에 비용부터 쓰면 내 돈이 묶여요.','호감을 숨기지 않아 만남이 빨리 시작될 수 있어요. 답이 늦을 때 재촉하면 부담이 돼요.'],
+  ['남들이 지나친 차이가 내 실력이에요','초안을 다듬어 완성도를 끌어올리는 편집·기획에서 강점이 보여요.','세밀한 손길을 알아보는 단골과 오래 일할 때 수입이 안정되기 쉬워요.','부탁마다 무료 수정을 더하면 같은 돈을 받고 일하는 시간이 길어져요.','작은 변화를 잘 알아채는 편이에요. 상대의 표정만 보고 마음까지 짐작할 때 오해가 생겨요.'],
+  ['흔들리는 팀의 중심을 잡아요','사람이 바뀌거나 일정이 꼬인 일을 넘겨받아 끝까지 마칠 때 신뢰가 쌓여요.','오래 맡을 거래나 정기 계약이 목돈을 만들 발판이에요.','오래된 거래처라도 지급일이 반복해서 밀리면 받을 돈만 커질 수 있어요.','한 번 믿은 사람과 오래 가는 편이에요. 상대의 상황이 달라졌는데 예전 약속을 고집할 때 부딪혀요.'],
+  ['빠진 몫을 발견하는 눈이 있어요','누락된 주문이나 정산 오류를 찾아내 손실을 막는 일에서 인정받기 쉬워요.','반복해서 맡는 관리 업무가 고정 수입으로 이어지기 쉬워요.','남의 몫까지 대신 내는 일이 반복되면 내 생활비부터 부족해져요.','말없이 챙겨 주면서 가까워져요. 나만 계속 돌보는 관계에서는 서운함이 쌓일 수 있어요.'],
+  ['결정을 내려야 할 때 강해요','의견이 갈릴 때 무엇을 포기하고 무엇을 지킬지 정하는 역할에 강해요.','계속 손해가 나는 일을 일찍 알아보고 끊는 판단이 자산을 지켜요.','결정을 서두르는 상대에게 맞추면 돈을 돌려받을 조건을 놓치기 쉬워요.','내 뜻을 분명히 말하는 편이에요. 다툴 때 결론을 너무 빨리 내리면 상대 이야기가 묻혀요.'],
+  ['마지막 검토가 내 경쟁력이에요','계약서의 오류나 제품의 결함처럼 작은 차이가 큰 손실을 만드는 일에 눈이 밝아요.','높은 품질에 값을 지불하는 고객을 만날 때 일의 단가가 올라가기 쉬워요.','마감을 넘겨서까지 고치면 잘해 놓은 일도 대금을 늦게 받을 수 있어요.','상대의 취향을 잘 기억해요. 마음에 안 든 점만 자세히 말하면 좋은 마음은 전달되지 않아요.'],
+  ['사람과 일감을 연결하는 데 강해요','다른 분야의 사람들을 연결해 혼자서는 얻기 어려운 제안을 만들 수 있어요.','한 거래처에서 알게 된 사람이 다른 일감을 소개하는 흐름에 강해요.','여러 건을 동시에 시작하면 들어올 돈보다 선금으로 나갈 돈이 많아질 수 있어요.','새로운 모임에서 쉽게 인연을 넓혀요. 만남이 많아질수록 마음이 가는 사람에게 시간을 내는 게 중요해요.'],
+  ['남보다 먼저 변화를 알아채요','고객이 말하지 않은 불편을 찾아내 새 의뢰로 연결하는 힘이 있어요.','자주 듣는 작은 부탁에서 돈을 받고 해줄 만한 일을 발견하기 쉬워요.','확답 없이 준비를 오래 하면 내 시간과 비용만 들어갈 수 있어요.','말보다 행동의 변화를 먼저 보는 편이에요. 연락이 뜸한 이유를 혼자 단정할 때 오해가 생겨요.'],
+];
+
+// Examples follow the same day-stem order as natalReadings.
+const natalExamples=[
+  ['새 일을 시작할 사람을 찾을 때 먼저 손드는 편이에요. 흩어진 의견을 한 가지 목표로 묶는 힘이 있지만, 동료에게는 이미 결정된 일을 통보받는 것처럼 느껴질 수 있어요.','신규 사업 기획이나 프로젝트 책임자','목표를 세울 권한까지 있는 자리에서 추진력이 성과로 남아요.'],
+  ['서로 말이 통하지 않던 두 사람이 당신에게는 각자 속사정을 털어놓기 쉬워요. 양쪽 말을 다 들어 주다가 정작 내 조건을 말할 기회를 놓치는 것이 약점이에요.','고객 상담이나 파트너십 담당','서로 양보할 수 있는 조건을 찾아 한 번 끊어진 거래도 이어 갈 수 있어요.'],
+  ['설명서만 보고 망설이던 사람도 당신이 직접 보여 주면 고개를 끄덕이기 쉬워요. 다만 호응이 큰 사람에게만 집중하면 조용히 망설이는 사람의 신호를 놓쳐요.','교육이나 제품 시연','눈앞의 반응을 보며 설명을 바꾸는 능력이 실제 선택으로 이어져요.'],
+  ['남들이 충분하다고 여긴 초안에서 단어 하나, 장면 하나가 왜 어색한지 알아채는 편이에요. 끝까지 손보고 싶은 마음 때문에 정작 보여줄 때를 놓칠 수 있어요.','편집이나 콘텐츠 기획','어디를 덜어 내야 본뜻이 살아나는지 알아보는 눈이 결과물의 차이를 만들어요.'],
+  ['일정이 꼬이면 누가 뭘 맡았고 어디서 막혔는지부터 정리하는 편이에요. 사람들이 기대는 이유이지만, 다들 괜찮아진 뒤에도 수습은 계속 내 몫으로 남기 쉬워요.','운영 책임자나 현장 관리','여러 사람의 일이 다시 맞물려 돌아가게 만드는 능력을 인정받는 자리예요.'],
+  ['아무도 눈치채지 못한 누락을 메워 일이 무사히 끝나는 경우가 많아요. 실수는 사라지고 내 수고도 눈에 띄지 않아, 잘할수록 일이 더 붙을 수 있어요.','정산이나 고객 운영','누락을 줄여 지켜 낸 돈이나 고객을 보여줄 수 있을 때 세심함이 실적으로 남아요.'],
+  ['결론 없이 길어지는 회의에서 무엇을 먼저 정해야 하는지 짚는 편이에요. 선택의 이유를 생략하면 좋은 판단도 다른 사람에겐 일방적인 결정으로 들릴 수 있어요.','구매 협상이나 프로젝트 심사','비용과 품질이 충돌할 때 끝까지 지킬 조건을 골라내는 힘이 쓰여요.'],
+  ['다들 끝났다고 하는 순간에도 합계가 맞는지, 계약서에서 빠진 항목은 없는지 한 번 더 보는 편이에요. 그 눈이 큰 실수를 막지만 작은 흠까지 모두 고치느라 납기를 놓치면 신뢰를 잃기 쉬워요.','품질 검수나 계약 관리','작은 오류 하나를 미리 잡으면 재작업이나 손실을 막을 수 있는 자리예요.'],
+  ['한쪽 팀의 고민을 듣고 다른 팀에서 만난 사람을 떠올리는 편이에요. 소개로 일이 시작된 뒤에도 누구에게 결정을 맡길지 정하지 않으면 나만 계속 중간에 서게 돼요.','사업 개발이나 공동 기획','따로 있던 사람과 아이디어를 엮어 실제 제안을 만들 때 실력이 보여요.'],
+  ['고객이 같은 질문을 두 번 하면 설명이 부족했는지, 제품이 불편한지부터 살피는 편이에요. 작은 변화를 빨리 알아채는 만큼 상대가 말하지 않은 이유까지 짐작할 때도 있어요.','사용자 조사나 서비스 기획','막연한 불편을 구체적인 요청으로 바꿀 때 다음 의뢰로 이어져요.'],
+];
+const personalPatterns=[
+  ['새 일을 시작하고도 쉬지 못할 때 피로가 쌓이기 쉬워요. 첫 고비를 넘긴 뒤에도 쉬는 날을 계속 반납하고 있는지 살펴보세요.','내 추진력을 반기면서도 자기 의견을 분명히 말하는 사람이 잘 맞아요.'],
+  ['서로 다른 사람의 요구에 하루 종일 맞추고 나면 혼자 남았을 때 피곤함이 몰려올 수 있어요.','내가 양보했다고 해서 늘 괜찮은 줄 아는 사람보다 내 쪽 사정도 먼저 묻는 사람과 편해요.'],
+  ['모임과 발표가 연달아 있으면 그 자리에서는 멀쩡해도 집에 와서 기운이 떨어지기 쉬워요.','좋고 싫은 것을 솔직히 표현하되 혼자 있고 싶은 시간도 존중하는 사람과 편해요.'],
+  ['작은 수정 하나만 더 하다가 식사나 잠을 미루는 날이 이어질 때가 고비예요.','정성을 알아보고 고마운 이유를 말해 주는 사람과 오래 가까워지기 쉬워요.'],
+  ['다른 사람이 돌아간 뒤에도 혼자 뒷일을 처리하는 날이 쌓이면 쉽게 지쳐요.','어려울 때 기대기만 하는 사람보다 자기 몫을 끝까지 맡아 주는 사람에게 믿음이 생겨요.'],
+  ['남을 돌보느라 내 식사와 휴식이 늘 마지막 순서가 될 때 체력이 먼저 달릴 수 있어요.','부탁할 때만 찾는 사이보다 작은 수고도 알아보고 먼저 돕는 사이가 오래가요.'],
+  ['중요한 판단이 잇따르면 퇴근 뒤에도 결정할 일이 머릿속에 남기 쉬워요.','의견이 달라도 이유를 차분히 나눌 수 있는 사람과 신뢰를 쌓기 좋아요.'],
+  ['검토가 끝났는데도 빠뜨린 게 없는지 밤늦게 다시 들여다볼 때 피로가 쌓이기 쉬워요.','사소한 취향을 기억해 주는 사람이 잘 맞아요. 잘된 점도 말로 전하면 꼼꼼함이 잔소리로 들릴 일이 줄어요.'],
+  ['사람과 약속을 연달아 잡으면 이동과 연락만으로 쉴 시간이 사라질 수 있어요.','새로운 경험을 함께 즐기면서도 둘만의 약속을 소중히 여기는 사람과 잘 맞아요.'],
+  ['끝난 대화의 뜻을 되짚느라 잠들 시간이 밀릴 때 긴장을 놓기 어려워요.','궁금한 것을 물으면 돌려 말하지 않고 답해 주는 사람과 마음이 편해요.'],
+];
+const dailySignals={
+  비견:['자기 몫을 맡을 기회','뜻을 밝히기 좋은 날'],겁재:['성과 경쟁 주의','주변과 비교하기 쉬운 날'],
+  식신:['완성품을 보여줄 기회','편한 만남에 호감'],상관:['개선안이 주목받을 때','묵힌 말이 나올 때'],
+  편재:['외부 의뢰에 기회','새 모임에 인연'],정재:['재의뢰에 강한 날','익숙한 인연에 안정'],
+  편관:['급한 일에서 두각','약속 변경 주의'],정관:['평가와 발탁에 기회','관계가 분명해질 때'],
+  편인:['놓친 조건을 찾을 때','섣부른 짐작 주의'],정인:['추천을 통한 기회','소개로 이어질 만남'],
+};
+const dailyAdvice={
+  비견:'함께 낼 결과물에 내가 맡은 부분을 표시해 두세요. 나중에 같은 일을 부탁할 사람이 나를 바로 찾을 수 있어요.',
+  겁재:'오늘 모임비를 걷는다면 각자 보낸 돈 안에서 결제하세요. 뒤늦게 빠진 사람 몫을 혼자 떠안을 일이 줄어요.',
+  식신:'샘플을 기다리는 사람에게 완성된 한 가지를 보여주세요. 무엇을 더 만들지는 첫 주문을 받은 뒤 정해도 돼요.',
+  상관:'바꾸기 전과 후를 나란히 보여주세요. 잘못한 사람을 찾는 회의가 바꿀 방법을 고르는 회의가 돼요.',
+  편재:'새 고객에게는 실제로 맡기고 싶은 첫 주문을 물어보세요. 첫 주문의 규모를 알아야 실제로 남길 수입도 가늠할 수 있어요.',
+  정재:'다시 찾아온 고객에게 다음 주문 날짜를 물어보세요. 단발성 매출이 매달 들어오는 수입이 될지 알 수 있어요.',
+  편관:'내가 늦으면 다른 사람의 작업까지 멈추는 일을 먼저 마치세요. 팀 전체의 지연을 막은 일이 내 실적으로 남아요.',
+  정관:'평가를 앞뒀다면 내가 맡은 뒤 달라진 결과 하나를 꺼내세요. 새 책임을 맡길 만한 이유를 상대도 설명할 수 있어요.',
+  편인:'계약서와 안내 메시지의 조건이 다르면 결제 전에 어느 쪽이 맞는지 답을 받으세요. 나중에 취소 비용을 다툴 일을 줄여요.',
+  정인:'지원하고 싶은 자리가 있다면 내 작업을 직접 본 사람에게 추천을 부탁하세요. 그 사람이 들려줄 구체적인 사례가 힘이 돼요.',
+};
+
+const dayReadings={
+  비견:['내 이름으로 맡을 일','여럿이 나누는 일에서 한 부분을 처음부터 끝까지 맡을 기회예요.','함께 번 돈을 나눌 때 누가 얼마를 받을지 뒤늦게 정하면 내 몫이 줄 수 있어요.','공동 작업의 대가를 나누는 날이라면 내 기여가 분명한 일이 유리해요.','내 의견을 먼저 밝히면 상대도 자기 뜻을 드러내기 쉬운 날이에요.'],
+  겁재:['돈과 공을 나누는 날','같은 자리를 노리는 사람이 있어도 내가 이미 끝낸 일이 있다면 보여줄 기회예요.','지인이 오늘만 대신 내 달라고 할 때를 조심하세요. 돌려받기 전까진 내 생활비가 줄어요.','돈이 새기 쉬운 곳은 대신 낸 모임비나 가까운 사람에게 빌려준 돈이에요.','둘 사이의 일을 남과 비교할 때 서운함이 커지기 쉬워요.'],
+  식신:['만든 것이 값어치를 보일 날','완성한 초안이나 샘플을 보여주면 다음 의뢰를 이야기할 계기가 생겨요.','추가 주문이 확정되기 전에 재료부터 많이 사두면 번 돈이 재고로 남아요.','이미 만든 물건이나 익힌 솜씨에서 첫 판매나 재주문을 기대할 만해요.','함께 먹거나 즐길 자리가 자연스럽게 다음 약속으로 이어질 운이에요.'],
+  상관:['막혔던 제안을 다시 꺼낼 날','불편했던 절차를 어떻게 바꿀지 보여주면 평소 묻혔던 의견이 주목받을 수 있어요.','여럿이 있는 자리에서 사람부터 탓하면 좋은 제안도 다툼으로 끝나기 쉬워요.','일이 처음 약속보다 늘었다면 추가 대가를 이야기할 기회예요.','속마음이 말로 나오기 쉬운 날이에요. 서운했던 한 가지에 지난 다툼까지 얹으면 말이 커져요.'],
+  편재:['새 일감이 돈이 될 기회','처음 연락한 고객이나 다른 팀의 제안이 다음 일감의 시작이 될 수 있어요.','새 거래를 잡으려고 내가 먼저 큰돈을 보내야 한다면 손에 남을 돈보다 잃을 돈이 커요.','오늘 들어온 소개나 문의가 부수입의 실마리예요. 실제 주문이 들어오는지가 관건이에요.','평소와 다른 자리에서 관심이 가는 사람을 만날 운이에요.'],
+  정재:['다시 들어오는 돈에 힘이 실려요','한 번 함께한 고객에게서 재의뢰가 들어오거나 정기 업무를 이어 맡기 좋은 날이에요.','아직 입금되지 않은 대금을 믿고 먼저 큰돈을 쓰면 당장 쓸 돈이 모자랄 수 있어요.','정기 주문이나 수당처럼 다음에도 받을 수 있는 돈이 오늘 재물운의 중심이에요.','이미 가까운 사람과 다음 만남을 구체적으로 정하기 좋은 날이에요.'],
+  편관:['급한 일을 해결해 눈에 띌 날','내가 마쳐야 다음 사람이 움직일 수 있는 일이 승부처예요. 그 일의 차질을 막으면 다음에도 나를 찾을 이유가 생겨요.','급한 일을 여러 개 떠안을 때를 조심하세요. 가장 중요한 한 건까지 늦어질 수 있어요.','거래처가 이미 입금을 미뤘다면 오늘 들어올 것으로 잡아둔 돈에 여유가 필요해요.','갑작스러운 부탁 때문에 원래 약속이 밀릴 때 마음이 상하기 쉬워요.'],
+  정관:['맡아 온 일이 평가받을 날','평가나 역할을 정하는 자리가 있다면 팀을 위해 해결한 일이 다음 책임자를 고르는 근거가 돼요.','직책만 커지고 보상이 그대로인 제안은 책임이 얼마나 늘어나는지 살필 때예요.','새 역할에 기본급이나 수당이 붙는다면 앞으로의 고정 수입을 늘릴 기회예요.','관계를 진지하게 생각하는지 서로의 뜻을 묻기 좋은 날이에요.'],
+  편인:['놓친 조건이 눈에 들어올 날','진행이 막혔던 일을 다시 보면 다른 사람이 지나친 단서를 찾을 운이에요.','상대의 확답이 오기 전에 주문이나 예약부터 넣으면 취소 비용은 내 몫이에요.','돌려받는 날짜가 불분명한 선금에 돈을 묶어 두기엔 부담이 있는 날이에요.','연락이 짧아도 마음까지 식었다고 넘겨짚으면 오해가 길어져요.'],
+  정인:['추천이 문을 열어 줄 날','나를 아는 선배나 동료를 통해 지원할 자리나 배울 기회를 들을 수 있어요.','추천만 믿고 접수 기한을 넘기면 소개받은 기회도 놓칠 수 있어요.','이미 내가 낸 교육비나 활동비 중 지원받을 몫이 있다면 오늘 챙길 돈이에요.','믿는 사람의 소개나 안부 연락에서 만남이 이어질 수 있어요.'],
+};
+
+// Interpret visible stems separately from the five-element count (which includes branches).
+function natalWealth(profile,birth) {
+  const visible=profile.pillars.filter(item=>item.pillar && item.label!=='일주');
+  const regular=visible.some(item=>item.relation==='정재');
+  const variable=visible.some(item=>item.relation==='편재');
+  const wealthElement=elementNames[(Math.floor(birth.day.hs/2)+2)%5];
+  const count=profile.elements.find(item=>item.name===wealthElement).count;
+  const signs=visible.filter(item=>['정재','편재'].includes(item.relation)).map(item=>item.label+'의 '+item.pillar.heavenly+'('+item.relation+')');
+  const basis=birth.day.hangul+'일주에서 재물을 뜻하는 오행은 '+wealthElement+'입니다. '+(signs.length ? '겉에 드러난 재물 별은 '+signs.join(', ')+'예요.' : '확정된 겉글자 '+profile.known+'개에서 '+wealthElement+'에 해당하는 글자는 '+count+'개이고, 다른 기둥의 천간에는 재물 별이 드러나지 않아요.');
+  if (regular && variable) return ['생활을 받치는 돈과 판을 키우는 돈이 함께 보여요','꾸준히 들어오는 본업의 돈복과 사람을 통해 들어오는 거래운이 함께 있는 형상이에요. 고정 수입이 생활을 받쳐 줄 때 바깥에서 잡은 한 건이 목돈이 되기 쉬운 재물운으로 읽어요.',basis];
+  if (regular) return ['끊이지 않는 수입을 모아 재산을 만드는 형이에요','정재는 번 돈이 차곡차곡 제자리에 쌓이는 모습이에요. 이 풀이에서 더 선명한 복은 일확천금보다 달마다 들어오는 몫이에요. 오래 맡은 일이나 반복되는 거래가 늘어날수록 살림에 여유가 붙는 형으로 봐요.',basis];
+  if (variable) return ['사람과 거래를 타고 목돈이 들어오는 형이에요','편재는 정해진 날 받는 돈보다 바깥에서 잡는 기회를 뜻해요. 한 사람이 연결해 준 거래가 여러 달치 수입이 될 수도 있지만, 거래가 뜸한 때와 바쁜 때의 차이도 큰 재물운으로 읽어요.',basis];
+  if (count) return ['겉으로 드러난 돈보다 안으로 쌓는 재물운이에요','재물에 해당하는 글자가 지지에 있어요. 눈에 띄는 횡재보다 오래 해 온 일이 생활의 밑천으로 남는 형상으로 읽어요. 겉으로 보이는 매출보다 몇 해 뒤에도 남아 있는 단골이나 자기 일이 재산이 되는 쪽이에요.',basis];
+  return ['기술과 신뢰가 돈길을 여는 형이에요','확인된 글자에서는 돈 자체보다 돈을 벌 바탕에 주목해요. 처음부터 목돈을 쥐는 이야기보다는, 사람들이 내 솜씨를 믿고 다시 찾아오면서 생계의 기반이 생기는 쪽으로 풀이해요.',basis];
+}
+
+const spouseTemperaments=[
+  '서두르지 않고 속마음을 들을 줄 아는 사람','말한 약속을 생활 속에서 꾸준히 지키는 사람','새 일을 시작할 때 먼저 용기를 북돋아 주는 사람','의견이 달라도 부드럽게 자기 뜻을 전하는 사람',
+  '계획이 틀어져도 함께 다른 길을 찾는 사람','혼자 집중할 시간을 존중해 주는 사람','마음을 숨기지 않고 기쁜 일은 함께 표현하는 사람','작은 수고를 알아보고 생활의 책임을 나누는 사람',
+  '문제가 생겼을 때 당황하지 않고 방법을 찾아보는 사람','사소한 약속도 기억하고 서로의 기준을 존중하는 사람','어려운 순간에도 자기 말과 행동을 일치시키는 사람','재촉하지 않고 끝까지 이야기를 들어주는 사람',
+];
+const natalCharacter=[
+  ['큰 나무','먼저 길을 내는 사람','마음이 정해지면 누가 앞장서기를 기다리지 않아요. 대신 지켜 주고 싶은 사람이 생기면 그 사람의 선택까지 내가 책임지려 들 수 있어요.'],
+  ['덩굴과 풀','돌아갈 길을 찾아내는 사람','사람과 장소가 바뀌어도 인연을 이어 갈 줄 알아요. 관계를 깨고 싶지 않아서 싫다는 말이 늦게 나오는 편으로 읽어요.'],
+  ['해','마음이 얼굴에 먼저 비치는 사람','좋아하는 일이나 사람을 만나면 먼저 표현해요. 반응이 조용한 사람도 나만큼 기쁜지 궁금해질 때 마음이 급해질 수 있어요.'],
+  ['등불','한 사람에게 마음을 오래 쓰는 사람','여럿 가운데 홀로 겉도는 사람을 먼저 눈여겨봐요. 내 정성을 상대도 같은 깊이로 느낄 거라 기대하면 서운함이 오래 남을 수 있어요.'],
+  ['산','쉽게 흔들리지 않는 사람','한 번 품은 사람을 사정이 나빠졌다고 쉽게 놓지 않아요. 다만 오래 지킨 약속일수록 이제는 바꿔야 한다는 말을 꺼내기 어려워요.'],
+  ['밭','시간을 들여 사람을 키우는 사람','한 번의 큰 선물보다 끼니와 안부를 꾸준히 챙기는 데 정이 묻어나요. 부탁을 받는 쪽으로만 관계가 굳으면 내 마음은 뒷전이 되기 쉬워요.'],
+  ['단단한 쇠','옳다고 여긴 편에 서는 사람','어려운 때 누구 편에 설지 망설이지 않는 의리가 있어요. 가까울수록 솔직해야 한다고 여겨서 말이 마음보다 매섭게 들릴 때가 있어요.'],
+  ['다듬은 보석','사람을 천천히 고르고 오래 믿는 사람','신금은 잘 다듬은 보석에 빗대요. 누구에게나 속을 금방 내보이기보다, 몇 번 만나면서 말과 행동이 같은 사람인지 보는 편이에요. 한 번 내 사람이라고 여기면 남들이 지나치는 취향과 서운함까지 오래 기억해요.'],
+  ['큰 강','낯선 곳에서도 인연을 만드는 사람','서로 모르던 사람을 이어 주면서 내 세상도 넓어지는 편이에요. 새로운 인연을 좇는 동안 늘 곁에 있던 사람에게 소식이 뜸해질 수 있어요.'],
+  ['이슬과 가는 비','말하지 않은 마음을 먼저 알아채는 사람','조용한 자리에서 상대가 흘린 말 한마디를 오래 기억해요. 속사정을 묻기 전에 혼자 답을 정하면 좋은 인연과도 거리가 생길 수 있어요.'],
+];
+const characterPortraits=[
+  ['뜻을 세우면 먼저 길을 여는 성품','사람들이 망설이는 자리에서 먼저 나서는 기질입니다. 내 편이라고 여긴 사람의 어려움을 그냥 지나치지 않습니다. 마음이 앞설 때는 상대가 스스로 선택할 여지를 남겨 주면 의리가 더 깊은 신뢰로 이어집니다.'],
+  ['부드럽게 길을 찾는 성품','사람마다 다른 마음을 헤아리고 낯선 곳에서도 인연을 이어 가는 재주가 있습니다. 쉽게 등을 돌리지 않는 만큼, 오래 참은 서운함을 뒤늦게 드러내기도 합니다.'],
+  ['마음을 환하게 드러내는 성품','좋은 사람을 만나면 먼저 반기고 기쁜 일은 주위와 나누는 기질입니다. 솔직한 표현에서 매력이 살아나며, 말이 적은 상대에게도 시간을 줄 때 인연이 깊어집니다.'],
+  ['조용하고 정이 깊은 성품','여럿이 모인 자리에서도 홀로 있는 사람을 알아보는 섬세함이 있습니다. 한 사람에게 오래 마음을 쓰는 편이어서, 작은 정성도 당연하게 여기지 않는 사람 곁에서 편안합니다.'],
+  ['믿음을 오래 지키는 성품','한번 마음에 들인 사람을 사정이 달라졌다고 쉽게 놓지 않는 기질입니다. 주변에 안정감을 주는 사람인 만큼, 정작 자신이 힘들 때도 기대어 쉴 수 있는 인연이 귀합니다.'],
+  ['살뜰하게 정을 쌓는 성품','큰 말보다 끼니와 안부를 챙기는 행동에 마음이 담깁니다. 사람의 가능성을 오래 지켜보는 힘이 있어, 곁에서 자란 사람이 훗날 든든한 인연이 되기도 합니다.'],
+  ['뜻이 분명하고 의리가 깊은 성품','어려운 때 누구 편에 설지 분명히 하는 사람입니다. 가까울수록 진심을 숨기지 않는 편이라, 따뜻한 뜻이 곧은 말투에 가려지기도 합니다.'],
+  ['안목이 섬세하고 정이 오래가는 성품','신금(辛金)은 곱게 다듬은 보석에 비유합니다. 쉽게 마음을 열지는 않지만, 한번 믿은 사람의 취향과 오래전 약속까지 기억하는 섬세함이 있습니다. 겉으로는 차분해도 가까운 이의 무심한 말 한마디에는 마음이 오래 머무는 편입니다.'],
+  ['시야가 넓고 인연을 잇는 성품','서로 모르던 사람에게서 뜻밖의 공통점을 찾아내는 기질입니다. 낯선 자리에서도 벗을 얻기 쉬우며, 넓은 인맥 가운데 오랜 약속을 지켜 온 사람이 특히 귀한 인연입니다.'],
+  ['기척을 먼저 알아보는 성품','말로 다 하지 않은 마음을 헤아리고 분위기의 작은 변화를 알아채는 편입니다. 차분히 들어 주는 태도에서 신뢰가 생기며, 마음을 솔직히 들려주는 상대와 있을 때 한결 편안합니다.'],
+];
+const socialFortune={
+  비견:['독립운','내 뜻을 세워야 복이 트이는 자리예요. 비슷한 실력의 벗과 각자 자기 이름을 걸고 나란히 클 때 관계도 오래가요.'],
+  겁재:['경쟁 속에서 커지는 이름값','가까운 동료가 벗이면서 경쟁자가 되기 쉬워요. 서로 일감을 소개할 때는 인복이 되지만 돈까지 한데 모으면 누구 몫인지가 갈등거리가 될 수 있어요.'],
+  식신:['솜씨로 먹고사는 복','오래 익힌 재주 하나가 입소문을 타는 형이에요. 나를 처음 만난 사람보다 내 손을 거친 것을 기억하는 사람이 다음 기회를 데려와요.'],
+  상관:['남과 다른 안목이 알려지는 운','정해진 틀에 나를 맞추는 자리보다 내 생각을 밖으로 드러낼 자리에서 이름이 나기 쉬워요. 권위를 앞세우는 사람과는 부딪히기 쉬운 형이에요.'],
+  편재:['바깥 인연에서 열리는 일복','한 울타리에 머물기보다 밖에서 만난 사람을 통해 판이 넓어지는 형이에요. 새 인연이 거래를 가져오지만 바쁠 때와 조용할 때의 차이도 있어요.'],
+  정재:['오래된 거래가 살림이 되는 복','오래 한 자리에서 신용을 쌓을수록 먼저 찾아오는 사람이 늘어나는 형이에요. 생활을 받쳐 주는 고정적인 몫을 얻는 데 힘이 실려요.'],
+  편관:['어려운 때 드러나는 리더십','평소에는 조용해도 일이 틀어지면 사람들이 나를 찾는 형이에요. 한 고비를 넘기고 얻은 신뢰가 다음 자리로 이어져요.'],
+  정관:['책임이 직책으로 돌아오는 운','사람들이 믿고 맡긴 몫을 지켜 온 시간이 이름과 직책으로 돌아오기 쉬워요. 평가 기준이 분명한 조직에서 자리운을 살리기 좋아요.'],
+  편인:['깊이 파고들어 얻는 이름','많은 사람이 아는 길보다 남들이 궁금해하지 않은 분야에서 길을 내는 형이에요. 내 안목을 알아주는 한 사람이 여럿의 칭찬보다 큰 인연이 돼요.'],
+  정인:['추천으로 열리는 귀인운','나를 오래 지켜본 사람이 내 이름을 먼저 꺼내 주는 복이에요. 배움을 나누는 스승이나 선배와의 인연이 한 번의 소개로 끝나지 않는 편이에요.'],
+};
+
+function natalRelationships(day) {
+  const match=spouseTemperaments[day.eb];
+  const needs=['함께 시작해 줄','서로를 북돋아 줄','어려울 때 중심을 잡아 줄','솔직하게 의견을 나눌','생각을 충분히 들어 줄'][Math.floor(day.hs/2)];
+  const companion=day.eb===7
+    ? '힘든 일이 생겼을 때 위로만 건네는 사람보다 다음 날에도 곁에 남아 자기 몫을 나누는 사람에게 정이 깊어져요. 살림을 함께할 인연인지 보려면 평소 사소한 약속을 대하는 모습을 눈여겨볼 만해요.'
+    : '연애 초기에 반하게 만든 매력보다, 생활을 함께할 때 '+match+'인지가 오래 가는 인연을 가르는 기준으로 보여요.';
+  return [match+'과 오래가기 쉬워요',companion,
+    day.hangul+'일주에서 배우자궁으로 보는 글자는 일지 '+day.earthly+'입니다. 벗으로는 '+needs+' 사람과 인연이 잘 맞아요.'];
+}
+
+function natalHealth(profile,day) {
+  const missing=profile.elements.filter(item=>!item.count).map(item=>item.name);
+  const water=profile.elements[4].count;
+  const basis='확정된 겉글자 '+profile.known+'개를 세면 '+profile.elements.map(({name,count})=>name+' '+count+'개').join(' · ')+'입니다.';
+  const title=water===0 ? '수(水)가 겉에 보이지 않는 원국' : missing.length ? missing.join('·')+' 기운이 겉에 보이지 않는 원국' : '다섯 오행이 겉에 모두 보이는 원국';
+  const symbols={목:'봄과 간(肝)',화:'여름과 심(心)',토:'계절 사이의 환절기와 비(脾)',금:'가을과 폐(肺)',수:'겨울과 신(腎, 신장)'};
+  const text=water===0 ? '옛 오행론은 수(水)에 겨울과 신(腎·신장)을 짝지었어요. 철학관에서 수가 보이지 않는 사주를 풀 때 신장 이야기가 나오는 배경이에요. 사주의 계절로 읽으면 겨울은 기운을 안으로 거두고 다음 봄을 준비하는 때예요.'
+    : missing.length ? '전통 오행에서 '+missing.map(name=>name+'에 대응하는 상징은 '+symbols[name]).join(', ')+'입니다. 여기서 살피는 것은 겉에 어떤 계절의 상징이 드러나는가예요.'
+    : '봄에 돋고 여름에 뻗고 가을에 거두어 겨울에 갈무리하는 흐름이 겉글자에 두루 드러나요.';
+  return [title,text,basis+(profile.known<8 ? ' 미확정 기둥은 제외했어요.' : '')];
 }
 
 function renderProfile(result) {
@@ -1742,6 +2596,11 @@ function renderProfile(result) {
   get('profile-summary').textContent=stem
     ? stem.summary+' '+stem.strength
     : '지금 입력으로는 태어난 날의 기둥을 하나로 확정하기 어려워요. 아래에서 계산할 수 있는 글자와 그 이유를 확인할 수 있어요.';
+  const natal=stem && natalCharacter[birth.day.hs];
+  get('profile-direct').hidden=!natal;
+  get('profile-direct-career').textContent=natal?.[1] ?? '';
+  get('profile-direct-caution').textContent='';
+  if (natal) get('profile-summary').textContent=natal[1];
   get('pillars').replaceChildren(...profile.pillars.map(({pillar,label,meaning,relation},i)=>{
     const card=node('button',null,'pillar');
     card.type='button';
@@ -1765,9 +2624,33 @@ function renderProfile(result) {
   const boundary=birth.dayBoundary==='zi23' ? '밤 11시' : '자정';
   get('basis').textContent=`양력 ${birth.solarDate}${normalizedTime} (UTC+09:00) · 일주 전환 ${boundary}`;
   get('profile-topics').hidden=!stem;
-  get('profile-sections').replaceChildren(...profile.sections.map((item,i)=>
-    disclosure(item.title,item.text,item.action,item.basis,i===0)
-  ));
+  const monthSign=profile.pillars[1].relation;
+  const social=socialFortune[monthSign] || ['타고난 기질에서 보는 일복',stem?.strength];
+  get('profile-direct-career').textContent=natal ? social[0] : '';
+  get('natal-story-title').textContent=natal ? stem.title+' · '+characterPortraits[birth.day.hs][0] : '';
+  const day=birth.day;
+  const story=natal ? [
+    characterPortraits[day.hs][1],
+    day.hs===7 && day.eb===7 ? '신미(辛未)는 보석에 비기는 신금이 흙에 해당하는 미토 위에 앉은 일주예요. 흙이 금을 받치는 모습에서, 겉으로는 자기 기준이 뚜렷해도 마음 깊은 곳에서는 오래 믿고 기댈 인연을 소중히 여기는 사람으로 읽어요. 정이 식는 계기도 큰 말다툼 한 번보다 작은 실망이 거듭될 때에 가까워요.'
+      : '가까운 사이를 보는 자리는 '+day.earthly+'예요. '+spouseTemperaments[day.eb]+'에게 마음을 열기 쉬워요. 낯선 자리에서 보이는 첫인상과 오래 알고 지낸 사람이 느끼는 매력이 다를 수 있어요.',
+  ] : [];
+  get('natal-story').replaceChildren(...story.map(text=>node('p',text)));
+  const wealth=natal && natalWealth(profile,birth);
+  const partner=natal && natalRelationships(birth.day);
+  const health=natal && natalHealth(profile,birth.day);
+  if (wealth) get('profile-direct-caution').textContent=wealth[0];
+  const overview=natal ? [
+    ['재물 · '+wealth[0],wealth[1]+(monthSign==='겁재' ? ' 다만 월간에 겁재도 있어요. 내 이름으로 벌어 쌓을 때의 복과, 가까운 사람과 돈을 나눌 때 내 몫이 줄 수 있다는 점을 함께 읽어요.' : ''),wealth[2]+(profile.known<8 ? ' 미확정 기둥은 제외한 풀이예요.' : '')],
+    ['사회운 · '+social[0],social[1],monthSign ? '일하는 환경을 보는 월간과 일간의 관계는 '+monthSign+'입니다.' : '월주가 미확정이어서 일간의 성향만 읽었어요.'],
+    ['결혼과 인연 · '+partner[0],partner[1],partner[2]],
+    ['건강 · '+health[0],health[1],health[2]],
+  ] : [];
+  get('profile-overview').replaceChildren(...overview.map(([title,text,detail])=>{
+    const card=disclosure(title,text,null,null,true);
+    card.children[1].append(node('p',detail));
+    return card;
+  }));
+  get('profile-sections').replaceChildren();
 }
 
 function showPillar(profile, index, selected) {
@@ -1789,11 +2672,14 @@ function renderOutlook({year,age,ageIndex,stages}) {
   get('annual-summary').textContent=annual?.summary ?? year.notice;
   get('annual-basis').textContent=annual?.basis ?? '';
   get('annual-reason').hidden=!annual;
-  get('annual-topics').replaceChildren(...(annual?.topics ?? []).map(item=>disclosure(item.title,item.text,null,null,false)));
+  const annualSign=annual && getTenGod(pair[0].birth.day.hs,annual.stemIndex).name;
+  get('annual-topics').replaceChildren(...(annualSign ? annualLife(annualSign) : []).map(item=>disclosure(item.title,item.text,null,null,false)));
+  renderPeriods(get('annual-periods'),annual ? periodReadings(pair[0].birth.day,year.number) : []);
 
   get('age-status').textContent=stages.length
     ? (ageIndex===null ? '일간과 생애 단계로 읽는 참고용 풀이' : `현재 만 ${age}세 · ${stages[ageIndex].label}`)
     : '일간이 미확정이라 연령대별 개인 풀이를 표시하지 않아요.';
+  get('age-topics').replaceChildren();
   get('age-options').hidden=!stages.length;
   get('age-panel').hidden=!stages.length;
   get('age-options').replaceChildren(...stages.map((item,i)=>{
@@ -1810,10 +2696,68 @@ function showAge(stages,index) {
   for (const [i,button] of Array.from(get('age-options').children).entries()) {
     button.setAttribute('aria-pressed',String(i===index));
   }
-  get('age-title').textContent=stage.label+' · '+stage.title;
-  for (const [id,text] of [['focus',stage.focus],['personal',stage.personal],['caution',stage.caution],['action',stage.action]]) {
-    get('age-'+id).textContent=text;
+  const {birth,profile,outlook}=pair[0];
+  get('age-status').textContent=(outlook.age===null ? '' : '현재 만 '+outlook.age+'세 · ')+'보고 있는 풀이 '+stage.label;
+  const day=birth.day;
+  const year=Number(birth.solarDate.slice(0,4));
+  const range=index===7 ? (year+70)+'년 생일부터' : (year+stage.min)+'년 생일부터 '+(year+stage.min+10)+'년 생일 전까지';
+  const life=[
+    ['정을 붙이는 시기','누구 곁에서 마음 놓고 자라는지가 중요한 때예요.','친구와 노는 방식이 다르다고 소질까지 일찍 단정할 때','좋아하는 것을 오래 지켜봐 주는 어른을 만날 때','좋아하는 것을 나누는 마음','쉬고 싶다는 신호','배움의 싹','곁에서 힘이 되는 사람'],
+    ['내 기질을 발견하는 시기','친구 사이의 인기와 스스로 잘하는 일이 서로 다를 수 있는 때예요.','친구의 한마디로 내 길을 너무 일찍 좁힐 때','관심사를 꾸준히 지켜본 선생님이나 친구를 만날 때','처음 내 뜻대로 쓰는 돈','공부와 쉼','배움에서 드러나는 기질','친구복'],
+    ['첫 돈길과 첫 인연','처음 손에 쥔 수입과 스스로 선택한 인연이 이후 삶의 기준이 되기 쉬워요.','빨리 자리 잡은 친구와 자신을 비교할 때','처음 내 이름을 믿고 기회를 주는 사람을 만날 때','첫 수입의 성격','독립 뒤의 쉼','사회에 첫발을 놓을 때','연애의 시작'],
+    ['내 생활의 터를 잡는 시기','누구와 살림을 꾸리고 어떤 돈을 내 몫으로 남길지가 중요해져요.','정 때문에 대신 진 부담이 내 살림까지 따라올 때','내가 꾸준히 벌 수 있는 자리와 믿고 기댈 인연이 함께 생길 때','살림의 밑천','책임이 늘어나는 때','내 자리가 생기는 방식','함께 살아갈 인연'],
+    ['쌓아 온 것이 내 이름이 되는 시기','그동안 얻은 신용이 직책이나 오래가는 거래로 돌아오는지가 중요한 때예요.','내 이름을 빌려 다른 사람이 이익을 얻으려 할 때','나를 오래 지켜본 사람이 더 큰 자리를 맡길 때','지켜야 할 재산','바쁠 때의 쉼','이름값과 자리운','오래된 인연'],
+    ['앞으로 가져갈 몫을 고르는 시기','지금 가진 것을 무엇으로 오래 이어 갈지에 눈이 가는 때예요.','지난 정 때문에 끝난 인연의 돈 문제까지 떠안을 때','경험을 필요로 하는 사람과 다시 연결될 때','오래 남길 밑천','속도를 바꾸는 때','경험을 나눌 자리','의지가 되는 사이'],
+    ['내 뜻으로 시간을 쓰는 시기','살림의 크기만큼 누구와 어떤 하루를 나눌지가 중요해져요.','예전 역할을 지키려 지금의 여유까지 내어줄 때','오래된 벗과 서로 부담 없는 새 인연을 만들 때','생활을 받치는 돈','쉬어 가는 때','이어지는 일복','곁에 남는 벗'],
+    ['곁에 남은 복을 누리는 시기','많이 벌이고 넓게 만나는 것보다 나를 잘 아는 사람과 익숙한 것을 나누는 데 정이 가요.','가까운 사람의 사정 때문에 내 생활의 기반까지 내줄 때','오래 쌓은 이야기와 재주를 반기는 사람을 만날 때','내 손에 남길 재산','하루의 여유','나눌 수 있는 경험','오래가는 인연'],
+  ][index];
+  const monthSign=profile.pillars[1].relation;
+  const signs=profile.pillars.map(item=>item.relation);
+  const regular=signs.includes('정재'),variable=signs.includes('편재');
+  let money=index<2 ? '이 시기는 스스로 돈을 벌 때보다 아끼는 것을 누구와 어떻게 나누는지에 성향이 드러나는 때예요.'
+    : regular && variable ? '정해진 몫이 있는 가운데 바깥 인연이 더해 주는 돈복도 보여요. 두 돈길의 성격이 다른 형이에요.'
+    : regular ? '정재가 겉에 드러난 원국이에요. '+(index<=3 ? '기대할 복은 뜻밖의 횡재보다 내 힘으로 번 돈이 끊기지 않고 모여 처음으로 내 터전을 마련하는 쪽이에요.' : '오래 이어 온 수입과 차곡차곡 모은 몫이 생활의 선택권을 주는 형으로 읽어요.')
+    : variable ? '편재가 겉에 드러나 있어요. '+(index<=3 ? '새 사람을 알게 되면서 생각지 못한 돈길이 열리는 쪽에 복이 있어요.' : '오래된 인연에서 다시 들어오는 거래가 살림에 보탬이 되는 형으로 읽어요.')
+    : '겉에 드러난 천간에서는 재물 별이 두드러지지 않아요. 먼저 쌓인 솜씨와 평판이 뒤에 수입으로 돌아오는 쪽에 무게를 둬요.';
+  const water=profile.elements[4].count;
+  const rest=water===0 ? '이 원국의 겉글자에는 겨울을 상징하는 수가 보이지 않아요. '+(index<3 ? '자꾸 밖으로 향하는 시기인 만큼, 혼자 마음을 가라앉힐 자리도 소중하게 읽어요.' : '가족이나 일을 먼저 챙길수록 나까지 편히 기댈 자리가 있는지가 이 시기의 화두예요.') : '이 시기의 쉼은 사람을 대하는 성향과 함께 읽어요. '+personalPatterns[day.hs][0];
+  const careerPath={
+    비견:['혼자 이름을 걸고 맡는 첫 일','내 판단으로 지켜 온 단골이나 후배'],
+    겁재:['비슷한 실력을 가진 사람들 사이에서 나를 따로 찾는 첫 인연','한때 경쟁하던 이가 내 이름을 추천하는 인연'],
+    식신:['취미였던 재주에 처음으로 대가를 주는 사람','오래 익힌 솜씨를 배우러 오는 후배'],
+    상관:['내 생각을 밖에 내놓았을 때 돌아오는 첫 반응','내가 바꾼 방식을 기억하고 찾아오는 사람'],
+    편재:['익숙한 울타리 밖에서 들어오는 첫 제안','전에 함께 일한 사람이 다른 자리에서 건네는 제안'],
+    정재:['한 번의 부탁이 매달 돌아오는 고정적인 일감','세월이 지나도 나에게 돌아오는 일정한 몫'],
+    편관:['남들이 손을 놓은 일을 맡으며 얻는 신뢰','큰 고비를 함께 넘긴 이들의 신임'],
+    정관:['처음으로 내 이름이 붙는 자리나 직함','오래 맡은 책임에 뒤따르는 평판'],
+    편인:['남들이 어렵다고 지나친 분야에서 만나는 스승','내가 깊이 익힌 한 분야를 알아보는 인연'],
+    정인:['먼저 나를 믿고 이름을 내주는 선배','예전에 이어진 배움이 새 역할로 돌아오는 인연'],
+  };
+  const job=index<2 || !monthSign ? natalCharacter[day.hs][2] : '월간에서 읽은 '+monthSign+'의 사회운이에요. 이 시기 일복의 단서는 '+careerPath[monthSign][index<4 ? 0 : 1]+ '입니다.';
+  let love=index===3 && day.eb===7 ? '미토를 배우자궁에 둔 이 사주에서는 결혼 이야기가 나올 때 상대의 생활력이 눈에 들어와요. 집안에 일이 생겼을 때 누가 시키지 않아도 함께 나서는 사람이라면 오래 믿을 인연으로 봐요.'
+    : spouseTemperaments[day.eb]+'과 마음이 통하기 쉬워요. '+(index<2 ? '함께 있을 때 자기 생각을 숨기지 않아도 되는 사이가 좋은 벗이에요.' : personalPatterns[day.hs][1]);
+  let [heading,theme,risk,chance]=life;
+  if (index===4) {
+    if (regular && monthSign==='겁재') {
+      heading='내 이름으로 모은 재산을 지키는 때';
+      theme='정재는 해마다 내 몫으로 남는 돈, 겁재는 가까운 사람과 몫을 나누는 일을 뜻해요. 두 별을 40대 살림에 겹쳐 보면 돈을 버는 힘과 남의 사정에 돈이 흩어질 일이 함께 보여요.';
+      money='오래 지킨 벌이가 집이나 저축처럼 손에 잡히는 재산으로 남는 쪽에 무게가 실려요. 다만 친한 사람과 한 살림처럼 돈을 섞으면, 여럿이 번 것처럼 보여도 정작 내가 쓸 몫은 줄기 쉬워요.';
+      risk='가족이나 가까운 벗이 부족한 몫까지 내 이름으로 메워 주길 바랄 때';
+      chance='오래 알고 지낸 사람이 내 평판을 믿고, 내 이름으로 맡을 자리를 소개할 때';
+    } else if (variable) {
+      heading='오래된 인연에서 다시 돈길이 열리는 때';
+      theme='원국에 드러난 편재를 40대의 인맥에 비추면, 처음 보는 사람보다 예전에 함께 일한 사람이 바깥 기회를 들고 오는 그림이에요.';
+      risk='한 번 들어온 큰돈을 앞으로도 계속 들어올 돈으로 여길 때';
+      chance='서로의 실력을 이미 아는 사람이 새 판에 함께하자고 부를 때';
+    }
+    if (day.eb===7) love='배우자궁 미토의 정은 시간을 두고 깊어지는 쪽이에요. 함께 산 세월이 길어질수록 멋진 말보다 집안의 큰일을 당했을 때 끝까지 곁을 지킨 기억이 힘이 돼요. 가족을 돌보는 몫이 한 사람에게만 쏠리면 그만큼 오래된 서운함도 남기 쉬워요.';
   }
+  get('age-title').textContent=stage.label+' · '+heading;
+  get('age-focus').textContent=range;
+  get('age-personal').textContent=theme;
+  get('age-caution').textContent=risk;
+  get('age-action').textContent=chance;
+  get('age-topics').replaceChildren(...[money,rest,job,love].map((text,i)=>disclosure(stage.label+' · '+life[4+i],text,null,null,false)));
 }
 
 function renderDaily() {
@@ -1825,23 +2769,47 @@ function renderDaily() {
   get('tomorrow-date').textContent=shortDate(dates[1]);
   get('episode').textContent=episodeDate+' · 한국 기준';
   get('episode').setAttribute('datetime',episodeDate);
-  get('reading-label').textContent=label+'의 한 줄';
-  get('tip-title').textContent=daily?.title??'일주를 확정하기 어려워요';
-  get('tip').textContent=daily?.tip??'태어난 날의 기둥이 미확정이라 개인 운세를 만들지 않았어요. 내 사주에서 확인 가능한 글자와 이유를 볼 수 있어요.';
-  for (const id of ['color-line','topics','daily-evidence','comparison']) get(id).hidden=!daily;
+  const signal=daily && clearSignals[daily.sign];
+  const scene=daily && dayReadings[daily.sign];
+  get('reading-label').textContent=signal ? label+' 먼저 볼 운세 · '+dailyFocusLabels[signal.focus] : label+'의 운세';
+  get('tip-title').textContent=signal ? scene[0] : '일주를 확정하기 어려워요';
+  get('tip').textContent=(daily ? '내 일간 '+daily.natalStem+'과 '+label+' 일진 '+daily.episodePillar+'의 천간은 '+daily.sign+' 관계입니다. '+dailyThemesInWords[daily.sign][signal.focus===0 ? 0 : 1] : null)??'태어난 날의 기둥이 미확정이라 개인 운세를 만들지 않았어요. 내 사주에서 확인 가능한 글자와 이유를 볼 수 있어요.';
+  get('daily-advice').hidden=!daily;
+  get('daily-advice-title').textContent=label+'의 조언';
+  get('daily-advice-text').textContent=daily ? dailyAdvice[daily.sign] : '';
+  get('daily-direct-caution').textContent=signal ? '주의 · '+scene[2] : '';
+  get('daily-total-score').textContent=daily ? '종합운 '+daily.scores.overall+'점' : '';
+  renderPriorities('daily-priorities',daily);
+  for (const id of ['color-line','fortune-cues','topics','daily-evidence']) get(id).hidden=!daily;
   if (!daily) return;
   get('day-swatch').style.backgroundColor=colorValues[daily.color];
   get('color').textContent=daily.color;
   get('evidence-heading').textContent='내 사주와 '+label+' 일진';
   get('evidence-match').textContent=`내 일간 ${daily.natalStem} × ${label} 천간 ${daily.episodeStem} → ${daily.sign}`;
   get('daily-focus').textContent=daily.focus;
-  get('reason').textContent=daily.reason;
-  get('daily-topics').replaceChildren(...daily.topics.map((item,i)=>disclosure(item.title,item.text,null,null,i===0)));
+  get('reason').textContent=daily.reason+' 점수는 기존 오늘의 사주 규칙에 따라 내 일간과 오늘 지지의 오행을 비교하고 분야별 보정값을 더한 재미용 지표입니다.';
+  const [keep,avoid]={
+    비견:['내가 맡은 일을 알아보는 사람','공을 나누기로 하지 않은 협업'],
+    겁재:['각자 부담할 몫이 분명한 약속','생활비를 빌려 달라는 부탁'],
+    식신:['보여줄 수 있는 샘플이나 작품','주문 전 재료 대량 구매'],
+    상관:['직접 고쳐 본 결과물','여럿 앞에서 하는 인신공격'],
+    편재:['구매 의사가 분명한 새 고객','참여비부터 요구하는 제안'],
+    정재:['다시 찾아온 거래처','입금 전에 잡은 큰 지출'],
+    편관:['지금 해결하면 차질을 막을 일','기한이 겹치는 추가 부탁'],
+    정관:['내 성과를 직접 본 동료','보상 없이 책임만 커지는 자리'],
+    편인:['상대가 직접 확인해 준 사실','확답 전 환불이 어려운 예약'],
+    정인:['나를 잘 아는 추천인','소개만 받고 놓친 접수 마감'],
+  }[daily.sign];
+  get('daily-keep').textContent=keep;
+  get('daily-avoid').textContent=avoid;
+  const details=outlookTopics(daily.sign);
+  [scene[3],everydayFortunes[daily.sign].health[1],scene[1],scene[4]].forEach((text,i)=>{details[i].text=text;});
+  get('daily-topics').replaceChildren(...details.map(({title,text},i)=>disclosure(title,text,null,null,i===signal.focus)));
   for (const [i,key] of ['today','tomorrow'].entries()) {
     const row=pair[i].daily;
     get('compare-'+key+'-date').textContent=shortDate(dates[i]);
     get('compare-'+key+'-sign').textContent=row.episodePillar+' · '+row.sign;
-    get('compare-'+key+'-action').textContent=row.tip;
+    get('compare-'+key+'-action').textContent=dayReadings[row.sign][0]+' · 주의 · '+dayReadings[row.sign][2];
   }
 }
 
@@ -1853,11 +2821,11 @@ function loadPair(input, asOf) {
   pair=nextPair;
 }
 
-function showReading(input, isExample = false) {
+function showReading(input) {
   loadPair(input,kstMinute());
   const calendar=input.calendar==='solar' ? '양력' : input.leap ? '음력 윤달' : '음력';
-  get('normalized').textContent=`${isExample?'예시 · ':''}${calendar} ${input.date} · ${input.time??'출생시간 모름'}`;
-  get('edit').textContent=isExample ? '내 정보 입력' : '입력 수정';
+  get('normalized').textContent=`${calendar} ${input.date} · ${input.time??'출생시간 모름'}`;
+  get('edit').textContent='입력 수정';
   get('reading-details').open=false;
   get('comparison').open=false;
   selectedDay=0;
@@ -1869,7 +2837,7 @@ function showReading(input, isExample = false) {
   get('entry').hidden=true;
   get('result').hidden=false;
   selectMode(mode,true);
-    if (!isExample && (mode === 'daily' ? pair[0].daily : pair[0].profile.known > 0)) {
+    if (mode !== 'new-year' && (mode === 'daily' ? pair[0].daily : pair[0].profile.known > 0)) {
       trackUsage(mode + '_completed');
     }
   }
@@ -1921,7 +2889,6 @@ function chooseDay(day) {
 get('read-form').addEventListener('submit',event=>{event.preventDefault();submit();});
 get('read-form').addEventListener('change',()=>{updateForm();clearErrors();});
 get('read-form').addEventListener('input',clearErrors);
-get('demo').addEventListener('click',()=>{clearErrors();showReading(example,true);});
 get('edit').addEventListener('click',()=>{
   reading=null;
   pair=[];
@@ -1931,10 +2898,12 @@ get('edit').addEventListener('click',()=>{
   get('birth').focus();
 });
 get('today').addEventListener('click',()=>chooseDay(0));
-get('tomorrow').addEventListener('click',()=>chooseDay(1));
-get('mode-daily').addEventListener('click',()=>selectMode('daily',true));
-get('mode-profile').addEventListener('click',()=>selectMode('profile',true));
+
+get('mode-daily').addEventListener('click',()=>openMode('daily'));
+get('mode-profile').addEventListener('click',()=>openMode('profile'));
+get('mode-new-year').addEventListener('click',()=>openMode('new-year'));
 get('see-stem').addEventListener('click',()=>selectMode('profile',true));
+get('profile-to-year').addEventListener('click',()=>selectMode('new-year',true));
 get('daily-to-profile').addEventListener('click',()=>selectMode('profile',true));
 get('profile-to-daily').addEventListener('click',()=>{chooseDay(0);selectMode('daily',true);});
 document.addEventListener('visibilitychange',()=>{
@@ -1957,7 +2926,9 @@ if (['127.0.0.1','localhost','[::1]'].includes(localPreview.hostname) || localPr
 const usageStorageKey = 'saju-usage-day';
 let usageIdentity;
 let usageQueue = Promise.resolve();
-const usageDisabled = new URLSearchParams(window.location.search).get('analytics') === 'off';
+const privateQA = Boolean(document.querySelector?.('meta[name="saju-private-qa"]'));
+const usageDisabled = privateQA || ['127.0.0.1','localhost','[::1]'].includes(window.location.hostname) ||
+  window.location.protocol==='file:' || new URLSearchParams(window.location.search).get('analytics')==='off';
 
 function usageId(date) {
   if (usageIdentity?.date === date) return usageIdentity.id;
@@ -2042,17 +3013,19 @@ get('home-guide').addEventListener('click',()=>{
 const intakeRoutes = new Map([
   ['#today-input', 'daily'],
   ['#my-saju-input', 'profile'],
+  ['#2027-input', 'new-year'],
 ]);
 let previousService = 'daily';
 
 function showRoute(focus = false) {
   const route = document.location.hash;
-  const outlookAnchor = route === '#annual-view' || route === '#age-view';
+  const outlookAnchor = route === '#annual-view' || route === '#profile-year' || route === '#age-view';
   if (outlookAnchor && reading && !get('profile-view').hidden) {
-    const heading = get(route === '#annual-view' ? 'annual-heading' : 'age-heading');
+    const ageAnchor=route==='#age-view';
+    const heading = get(ageAnchor ? 'age-heading' : 'profile-heading');
     heading.setAttribute('tabindex','-1');
     if (focus) heading.focus({preventScroll:true});
-    get(route.slice(1)).scrollIntoView({block:'start'});
+    get(ageAnchor ? 'age-view' : 'profile-view').scrollIntoView({block:'start'});
     return;
   }
   const service = outlookAnchor ? 'profile' : intakeRoutes.get(route);
@@ -2071,7 +3044,7 @@ function showRoute(focus = false) {
   if (!service && !get('ranking-list').hidden) trackUsage('ranking_available');
 
   if (service) {
-    trackUsage(service + '_started');
+    if (service !== 'new-year') trackUsage(service + '_started');
     previousService = service;
     selectMode(service);
     if (focus) get('entry-title').focus({ preventScroll: true });
@@ -2098,6 +3071,10 @@ get('rank-toggle').addEventListener('click',()=>{
   const expanded=get('home-ranking').classList.toggle('rank-expanded');
   get('rank-toggle').setAttribute('aria-expanded',String(expanded));
   get('rank-toggle').textContent=expanded?'3위까지만 보기':'10위까지 보기';
+  for (const item of get('ranking-list').children) {
+    item.hidden=!expanded && Number(item.getAttribute('data-rank'))>3;
+  }
+  get('ranking-cutoff').hidden=!expanded || !get('ranking-cutoff').textContent;
   if(expanded) trackUsage('ranking_expanded');
   if(!expanded) get('home-ranking').scrollIntoView({block:'nearest'});
 });
@@ -2196,6 +3173,60 @@ function refreshHomePreview(date,ranking) {
   get('home-ranking').classList.remove('rank-expanded');
 }
 
+let localReportMonths;
+let refreshLocalReport;
+const loopbackPreview=['127.0.0.1','localhost','[::1]'].includes(localPreview.hostname) && localPreview.protocol==='http:';
+const reportButton=get('test-report-order');
+reportButton.hidden=!loopbackPreview;
+if (privateQA) {
+  get('legacy-service').hidden=true;
+  get('private-payment-qa').hidden=false;
+  refreshLocalReport=async()=>{
+    const status=await fetch('/api/payment-qa/report',{credentials:'same-origin',cache:'no-store'});
+    if (!status.ok) return;
+    const {months}=await status.json();
+    localReportMonths=months;
+    if (mode==='new-year' && reading) renderNewYear();
+    get('local-order-state').textContent='검증 리포트를 열었어요.';
+  };
+}
+if (loopbackPreview) {
+  get('legacy-service').hidden=true;
+  async function reportRequest(path, method='GET', data) {
+    const response=await fetch('/__local/report/'+path,{
+      method, ...(data ? { headers: { 'Content-Type':'application/json' },body:JSON.stringify(data) } : {}),
+    });
+    if (!response.ok) throw new Error('테스트 리포트 상태를 확인하지 못했어요.');
+    return response.json();
+  }
+  refreshLocalReport=async()=>{
+    const status=await reportRequest('reconcile','POST',{});
+    if (!status.unlocked) return;
+    const report=await reportRequest('read');
+    localReportMonths=report.months;
+    reportButton.hidden=true;
+    if (mode==='new-year' && reading) renderNewYear();
+    get('local-order-state').textContent='테스트 리포트가 열렸어요. 실제 결제는 발생하지 않았어요.';
+  };
+  document.defaultView?.addEventListener('pageshow',()=>{
+    if (mode==='new-year' && reading) refreshLocalReport().catch(()=>{});
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden && mode==='new-year' && reading) refreshLocalReport().catch(()=>{});
+  });
+  reportButton.addEventListener('click',async()=>{
+    reportButton.disabled=true;
+    try {
+      const order=await reportRequest('order','POST',{});
+      await reportRequest('mock-paid','POST',{orderId:order.id});
+      await refreshLocalReport();
+    } catch (error) {
+      get('local-order-state').textContent=error.message;
+    } finally {
+      reportButton.disabled=false;
+    }
+  });
+}
 initializeBirthStorage();
 updateForm();
 trackUsage('visit');
