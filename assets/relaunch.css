@@ -77,20 +77,18 @@
 
 #ad-result-after-reading iframe { display: block; max-width: 100%; margin: 0 auto; border: 0; }
 
-/* Result cards follow the original reading screens. */
-#profile-topics .natal-story, #profile-overview .topic-disclosure {
-  background:#191622; color:#f4edf4; border:1px solid #3d3647; border-radius:14px;
-}
 .score-hero, #profile-topics .natal-story { padding:clamp(16px,3vw,24px); }
 .score-hero h2 { color:#fff4d9; font-size:1.15rem; margin:.8rem 0 .25rem; }
-#profile-topics .natal-story p, #profile-overview .topic-body { color:#e5dfe9; }
-#profile-topics .natal-story h3, #profile-overview summary { color:#ffe6af; }
-#daily-view .reading-surface, #daily-view .score-hero, #daily-priorities > div {
+#profile-topics .natal-story p, #profile-overview .topic-body { color:var(--home-ink); }
+#profile-topics .natal-story h3, #profile-overview summary { color:var(--home-primary); }
+#daily-view .reading-surface, #daily-view .score-hero, #daily-priorities > div,
+#profile-view :is(.paper,.natal-story,.topic-disclosure,.age-panel,.elements-panel,.fortune-cues > div),
+#new-year-view :is(.paper,.fortune-cues > div,.topic-disclosure,.year-chart-detail,.year-timing-group,.year-timing-actions li) {
   background:var(--plum-panel);
   border:1px solid var(--plum-line);
   border-radius:.85rem;
 }
-#daily-view .reading-meta { margin-bottom:var(--result-card-gap); border:0; padding:0; color:var(--light-muted); }
+:is(#daily-view,#profile-view,#new-year-view) .reading-meta { margin-bottom:var(--result-card-gap); border:0; padding:0; color:var(--light-muted); }
 #daily-priorities > div { display:grid; grid-template-columns:1fr auto; gap:.2rem .6rem; align-content:start; align-items:baseline; padding:clamp(14px,2vw,20px); }
 #daily-view .daily-tip, #daily-priorities dd:last-child { white-space:pre-line; line-height:1.7; color:var(--home-ink); }
 #daily-view .score-hero h2 { color:var(--home-ink); }
@@ -112,11 +110,14 @@
 #profile-overview { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:var(--result-card-gap); }
 #profile-overview summary { line-height:1.55; }
 #profile-overview .topic-body p { color:inherit; }
-#new-year-timing .year-timing-group { background:#faf4e9; border-color:#dfceb5; }
-#new-year-timing li { background:#fffbf5; padding:.75rem; border:1px solid #e5d8c6; border-radius:.6rem; }
-.year-timing-actions .timing-note { margin-top:.45rem; padding:.45rem .6rem; border-left:3px solid #bb7358; background:#f6e7da; color:#653d32; }
+
+#new-year-timing li { padding:.75rem; }
+.year-timing-actions .timing-note { margin-top:.45rem; padding:.45rem .6rem; border-left:3px solid var(--home-primary); background:var(--home-card); color:var(--home-ink); }
 
 @media (max-width:540px) {
-  #daily-priorities { grid-template-columns:1fr; }
+  #daily-priorities, #profile-overview, #profile-direct, #new-year-view .fortune-cues { grid-template-columns:1fr; }
 }
 #daily-view .fortune-verdict[hidden], #daily-view #tip-title[hidden] { display:none; }
+
+#new-year-direct { color:var(--home-ink); font-weight:500; }
+#new-year-direct strong { color:var(--home-primary); }
