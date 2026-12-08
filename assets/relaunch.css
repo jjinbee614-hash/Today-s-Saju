@@ -119,3 +119,9 @@
 #new-year-timing .year-timing-group { background:#faf4e9; border-color:#dfceb5; }
 #new-year-timing li { background:#fffbf5; padding:.75rem; border:1px solid #e5d8c6; border-radius:.6rem; }
 .year-timing-actions .timing-note { margin-top:.45rem; padding:.45rem .6rem; border-left:3px solid #bb7358; background:#f6e7da; color:#653d32; }
+
+#daily-view .reading-surface { background:#16121c; padding:clamp(10px,2vw,22px); }
+#daily-view .reading-meta { color:#d6cddd; }
+#daily-view .score-hero, #daily-priorities > div { background:#14111c; border-color:#342e3a; }
+#daily-priorities > div { grid-template-columns:auto 1fr; column-gap:.4rem; }
+#daily-view .fortune-verdict[hidden], #daily-view #tip-title[hidden] { display:none; }

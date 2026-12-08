@@ -990,12 +990,12 @@ html[data-preview="D"] {
         <button id="tomorrow" type="button" aria-pressed="false">내일 <span id="tomorrow-date"></span></button>
       </div>
       <article class="paper reading reading-surface" aria-labelledby="tip-title" aria-live="polite">
-        <div class="reading-meta"><span id="reading-label"></span><time id="episode"></time></div>
+        <div class="reading-meta"><span id="reading-label" class="sr-only"></span><time id="episode"></time></div>
         <div class="score-hero"><p id="daily-total-score" class="fortune-total"></p><progress id="daily-meter" max="100" aria-label="종합운" hidden></progress><h2 id="tip-title"></h2>
         <p class="daily-tip" id="tip"></p>
         </div>
         <dl id="daily-priorities" class="fortune-cues" hidden></dl>
-        <div class="fortune-verdict"><p id="daily-verdict"></p>
+        <div class="fortune-verdict" hidden><p id="daily-verdict"></p>
         <div id="daily-advice" class="reading-takeaway" hidden><strong id="daily-advice-title"></strong><p id="daily-advice-text"></p></div>
         <p id="daily-direct-caution" class="direct-caution"></p>
         <dl class="fortune-cues" id="fortune-cues">
@@ -1004,6 +1004,7 @@ html[data-preview="D"] {
         </dl>
         <div class="color-line" id="color-line"><span>추천 색</span><span class="color-chip"><span class="swatch" id="day-swatch" aria-hidden="true"></span><b id="color"></b></span><span id="daily-number"></span><span id="daily-direction"></span><span id="daily-hour"></span></div></div>
       </article>
+      <div hidden>
       <section id="daily-evidence" class="evidence-panel" aria-labelledby="evidence-heading">
         <h2 id="evidence-heading">내 사주와 오늘 일진</h2>
         <p id="evidence-match" class="match"></p>
@@ -1025,6 +1026,7 @@ html[data-preview="D"] {
           <article><h3>내일 <span id="compare-tomorrow-date"></span></h3><p id="compare-tomorrow-sign"></p><p id="compare-tomorrow-action"></p></article>
         </div>
       </details>
+      </div>
       <button id="daily-to-profile" class="cross-link" type="button">내 사주 자세히 보기 <span aria-hidden="true">→</span></button>
     </section>
     <section id="profile-view" aria-labelledby="profile-heading" hidden>
@@ -2135,6 +2137,18 @@ const dailyThemesInWords={
   정인:['지원이나 소개를 통해 내 부담을 덜어 주는 재물운입니다.','내 실력을 지켜본 이의 추천이 문을 열어 줄 운입니다.','믿을 만한 사람을 통해 이어지는 인연에 온기가 있습니다.'],
 };
 function scoreLevel(score) { return score>=80 ? 'high' : score>=60 ? 'mid' : 'low'; }
+const overallReading={
+  비견:'다른 사람의 결정에 따르기보다 내 판단으로 한 걸음 내딛기 좋은 날입니다.',
+  겁재:'주변과 경쟁이 붙기 쉬우니 여럿이 돈이나 성과를 나눌 때 내 몫을 살펴보세요.',
+  식신:'그동안 익힌 솜씨를 보여 주면 새로운 부탁이나 주문으로 이어지기 쉬운 날입니다.',
+  상관:'평소 삼켰던 말에 힘이 실리니 막혀 있던 대화를 다시 시작하기 좋습니다.',
+  편재:'평소와 다른 자리에서 만난 사람이 새 일감이나 뜻밖의 기회를 가져올 수 있습니다.',
+  정재:'단골이나 오랜 인연에게서 다시 연락이 오는 등 꾸준히 쌓은 신뢰가 힘을 발휘합니다.',
+  편관:'갑자기 책임질 일이 생길 수 있지만 어려운 순간에 보여 준 판단이 기억에 남습니다.',
+  정관:'묵묵히 맡아 온 일을 알아보는 사람이 생겨 평판을 높이기 좋은 날입니다.',
+  편인:'답이 나지 않던 문제에서도 한 걸음 물러나 보면 새로운 방법이 보이기 쉽습니다.',
+  정인:'혼자 풀기 어려웠던 일에 경험 많은 사람의 도움이나 추천을 기대할 만합니다.',
+};
 function renderPriorities(id,daily) {
   const box=get(id);
   box.hidden=!daily;
@@ -2142,9 +2156,9 @@ function renderPriorities(id,daily) {
   if (!daily) return;
   const {scores,sign}=daily;
   const texts=dailyThemesInWords[sign];
-  const health=scores.health>=80 ? '기운을 펼치기 좋은 흐름입니다. 즐겁게 몰입한 뒤 쉬어 갈 여유도 생깁니다.'
-    : scores.health>=65 ? '활동과 휴식의 균형이 중요한 날입니다. 마음이 앞서는 때에 피로가 뒤따르기 쉽습니다.'
-    : '힘을 아껴 쓸 때 편안한 하루입니다. 여러 약속이 겹치는 날에는 쉼이 더욱 소중합니다.';
+  const health=scores.health>=80 ? '활력이 따르는 날이니 미뤄 둔 야외 활동을 즐기기 좋습니다.'
+    : scores.health>=65 ? '오전부터 바쁘게 움직이면 오후에 기운이 떨어지기 쉬운 날입니다.'
+    : '약속을 연달아 잡으면 쉽게 지칠 수 있으니 저녁은 여유롭게 보내세요.';
   const areas=[
     ['애정운',scores.love,texts[2],'작은 오해가 길어지기 쉬우니 상대의 속도를 함께 살필 때입니다.'],
     ['재물운',scores.money,texts[0],'들어올 것으로 기대한 돈과 이미 손에 쥔 돈 사이에 차이가 날 수 있습니다.'],
@@ -2782,8 +2796,11 @@ function renderDaily() {
   const signal=daily && clearSignals[daily.sign];
   const scene=daily && dayReadings[daily.sign];
   get('reading-label').textContent=signal ? label+' 먼저 볼 운세 · '+dailyFocusLabels[signal.focus] : label+'의 운세';
+  get('tip-title').hidden=!!daily;
   get('tip-title').textContent=signal ? scene[0] : '일주를 확정하기 어려워요';
-  get('tip').textContent=(daily ? '내 일간 '+daily.natalStem+'과 '+label+' 일진 '+daily.episodePillar+'의 천간은 '+daily.sign+' 관계입니다. '+dailyThemesInWords[daily.sign][signal.focus===0 ? 0 : signal.focus===3 ? 2 : 1] : null)??'태어난 날의 기둥이 미확정이라 개인 운세를 만들지 않았어요. 내 사주에서 확인 가능한 글자와 이유를 볼 수 있어요.';
+  get('tip').textContent=daily
+    ? '내 일간 '+daily.natalStem+'과 오늘 천간 '+daily.episodeStem+'이 '+daily.sign+' 관계를 이루어 '+overallReading[daily.sign]
+    : '태어난 날의 기둥이 미확정이라 개인 운세를 만들지 않았어요. 내 사주에서 확인 가능한 글자와 이유를 볼 수 있어요.';
   get('daily-advice').hidden=!daily;
   get('daily-advice-title').textContent=label+'의 조언';
   get('daily-advice-text').textContent=daily ? dailyAdvice[daily.sign] : '';
