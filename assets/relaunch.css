@@ -85,8 +85,13 @@
 .score-hero h2 { color:#fff4d9; font-size:1.15rem; margin:.8rem 0 .25rem; }
 #profile-topics .natal-story p, #profile-overview .topic-body { color:#e5dfe9; }
 #profile-topics .natal-story h3, #profile-overview summary { color:#ffe6af; }
-#daily-view .score-hero { background:var(--home-card); border:1px solid var(--home-hairline); border-radius:14px; }
-#daily-priorities > div { display:grid; grid-template-columns:1fr auto; gap:.2rem .6rem; align-content:start; align-items:baseline; padding:clamp(14px,2vw,20px); background:var(--paper); }
+#daily-view .reading-surface, #daily-view .score-hero, #daily-priorities > div {
+  background:var(--plum-panel);
+  border:1px solid var(--plum-line);
+  border-radius:.85rem;
+}
+#daily-view .reading-meta { margin-bottom:var(--result-card-gap); border:0; padding:0; color:var(--light-muted); }
+#daily-priorities > div { display:grid; grid-template-columns:1fr auto; gap:.2rem .6rem; align-content:start; align-items:baseline; padding:clamp(14px,2vw,20px); }
 #daily-view .daily-tip, #daily-priorities dd:last-child { white-space:pre-line; line-height:1.7; color:var(--home-ink); }
 #daily-view .score-hero h2 { color:var(--home-ink); }
 #daily-view { --meter:var(--home-primary); }
