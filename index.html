@@ -991,16 +991,18 @@ html[data-preview="D"] {
       </div>
       <article class="paper reading reading-surface" aria-labelledby="tip-title" aria-live="polite">
         <div class="reading-meta"><span id="reading-label"></span><time id="episode"></time></div>
-        <h2 id="tip-title"></h2><p id="daily-total-score" class="fortune-total"></p>
+        <div class="score-hero"><p id="daily-total-score" class="fortune-total"></p><progress id="daily-meter" max="100" aria-label="종합운" hidden></progress><h2 id="tip-title"></h2>
         <p class="daily-tip" id="tip"></p>
-        <div id="daily-advice" class="reading-takeaway" hidden><strong id="daily-advice-title"></strong><p id="daily-advice-text"></p></div>
+        </div>
         <dl id="daily-priorities" class="fortune-cues" hidden></dl>
+        <div class="fortune-verdict"><p id="daily-verdict"></p>
+        <div id="daily-advice" class="reading-takeaway" hidden><strong id="daily-advice-title"></strong><p id="daily-advice-text"></p></div>
         <p id="daily-direct-caution" class="direct-caution"></p>
         <dl class="fortune-cues" id="fortune-cues">
           <div><dt>가까이 둘 것</dt><dd id="daily-keep"></dd></div>
           <div><dt>피할 것</dt><dd id="daily-avoid"></dd></div>
         </dl>
-        <div class="color-line" id="color-line"><span>추천 색</span><span class="color-chip"><span class="swatch" id="day-swatch" aria-hidden="true"></span><b id="color"></b></span></div>
+        <div class="color-line" id="color-line"><span>추천 색</span><span class="color-chip"><span class="swatch" id="day-swatch" aria-hidden="true"></span><b id="color"></b></span><span id="daily-number"></span><span id="daily-direction"></span><span id="daily-hour"></span></div></div>
       </article>
       <section id="daily-evidence" class="evidence-panel" aria-labelledby="evidence-heading">
         <h2 id="evidence-heading">내 사주와 오늘 일진</h2>
@@ -1036,6 +1038,12 @@ html[data-preview="D"] {
         </dl>
         <div class="outlook-links"><a href="#age-view">연령대별 운세 ↓</a></div>
       </article>
+      <section id="profile-topics" class="topics" aria-labelledby="profile-topics-title">
+        <h2 id="profile-topics-title" class="section-title">생활 속의 내 사주</h2>
+        <article class="evidence-panel natal-story"><h3 id="natal-story-title"></h3><div id="natal-story"></div></article>
+        <div id="profile-overview" class="disclosures"></div>
+        <div id="profile-sections" class="disclosures"></div>
+      </section>
       <section id="chart" class="chart-panel" aria-labelledby="chart-heading">
         <h2 id="chart-heading" class="section-title">사주 원국</h2>
         <div id="pillars" class="pillars"></div>
@@ -1050,12 +1058,6 @@ html[data-preview="D"] {
       </section>
       <button id="profile-to-daily" class="cross-link" type="button">이 사주로 오늘 운세 보기 <span aria-hidden="true">→</span></button>
       <button id="profile-to-year" class="cross-link" type="button">이 사주로 2027년 신년운세 보기 <span aria-hidden="true">→</span></button>
-      <section id="profile-topics" class="topics" aria-labelledby="profile-topics-title">
-        <h2 id="profile-topics-title" class="section-title">생활 속의 내 사주</h2>
-        <article class="evidence-panel natal-story"><h3 id="natal-story-title"></h3><div id="natal-story"></div></article>
-        <div id="profile-overview" class="disclosures"></div>
-        <div id="profile-sections" class="disclosures"></div>
-      </section>
       <section id="annual-view" class="topics outlook" aria-labelledby="annual-heading" hidden>
         <h2 id="annual-heading" class="section-title">올해의 운세</h2>
         <article class="paper reading outlook-paper">
@@ -1486,6 +1488,8 @@ function getDailyReading(natal, day, episodeDate) {
   const shortDate=episodeDate.slice(5).replace('-','.');
   return {
     scores:calcFortuneScores(natal.hs,day.eb), title:theme.titles[variant], tip:theme.action, focus:theme.focus,
+    symbolNumber:[3,2,5,4,1][element], direction:['동쪽','남쪽','중앙','서쪽','북쪽'][element],
+    symbolTime:String((day.eb*2+23)%24).padStart(2,'0')+'–'+String((day.eb*2+1)%24).padStart(2,'0')+'시',
     color:['초록','산호색','베이지','아이보리','남색'][element],
     sign:sign.name, natalStem:heavenlyNames[natal.hs]+'('+natal.heavenly+')',
     episodeStem:heavenlyNames[day.hs]+'('+day.heavenly+')',
@@ -2130,6 +2134,7 @@ const dailyThemesInWords={
   편인:['돈이 묶여 있는 곳에서 미처 보지 못한 조건이 눈에 들어옵니다.','풀리지 않던 문제를 다른 눈으로 볼 수 있는 날입니다.','말수가 적은 상대의 속뜻을 오래 헤아리기 쉬운 날입니다.'],
   정인:['지원이나 소개를 통해 내 부담을 덜어 주는 재물운입니다.','내 실력을 지켜본 이의 추천이 문을 열어 줄 운입니다.','믿을 만한 사람을 통해 이어지는 인연에 온기가 있습니다.'],
 };
+function scoreLevel(score) { return score>=80 ? 'high' : score>=60 ? 'mid' : 'low'; }
 function renderPriorities(id,daily) {
   const box=get(id);
   box.hidden=!daily;
@@ -2141,9 +2146,9 @@ function renderPriorities(id,daily) {
     : scores.health>=65 ? '활동과 휴식의 균형이 중요한 날입니다. 마음이 앞서는 때에 피로가 뒤따르기 쉽습니다.'
     : '힘을 아껴 쓸 때 편안한 하루입니다. 여러 약속이 겹치는 날에는 쉼이 더욱 소중합니다.';
   const areas=[
+    ['애정운',scores.love,texts[2],'작은 오해가 길어지기 쉬우니 상대의 속도를 함께 살필 때입니다.'],
     ['재물운',scores.money,texts[0],'들어올 것으로 기대한 돈과 이미 손에 쥔 돈 사이에 차이가 날 수 있습니다.'],
-    ['직장운',scores.work,texts[1],'다만 성과를 인정받기까지는 시간이 더 걸릴 수 있습니다.'],
-    ['연애운',scores.love,texts[2],'작은 오해가 길어지기 쉬우니 상대의 속도를 함께 살필 때입니다.'],
+    ['직업운',scores.work,texts[1],'다만 성과를 인정받기까지는 시간이 더 걸릴 수 있습니다.'],
     ['건강운',scores.health,health,''],
   ];
   box.replaceChildren(...areas.map(([title,score,description,caution])=>{
@@ -2152,6 +2157,7 @@ function renderPriorities(id,daily) {
     meter.max=100;
     meter.value=score;
     meter.setAttribute('aria-label',title+' '+score+'점');
+    item.setAttribute('data-level',scoreLevel(score));
     item.append(node('dt',title),node('dd',score+'점','fortune-number'),meter,
       node('dd',description+(score<65 && caution ? ' '+caution : '')));
     return item;
@@ -2173,7 +2179,7 @@ function monthPriority(month) {
   const day=Number(month.datetime.slice(8,10));
   return {
     label:month.number+'월 '+day+'일 '+month.term+(before?' 전':' 이후'),
-    headline:directVerdict(phase,month.tier),
+    headline:directVerdict(phase,month.tier), phase,
   };
 }
 
@@ -2353,14 +2359,18 @@ function renderYearFlow(prefix,report,includeTopics=false) {
   const highlights=['opportunity','caution'].map(tier=>{
     const group=node('section',null,'year-timing-group');
     group.setAttribute('data-tier',tier);
-    const selected=report.months.filter(month=>month.tier===tier);
+    const selected=report.months.filter(month=>month.tier===tier)
+      .sort((a,b)=>tier==='opportunity' ? b.score-a.score : a.score-b.score);
     group.append(node('h4',yearTiers[tier].label));
     if (selected.length) {
       const list=node('ul',null,'year-timing-actions');
       for (const month of selected) {
-        const {label,headline}=monthPriority(month);
+        const {label,headline,phase}=monthPriority(month);
+        const rank=selected.findIndex(row=>row.score===month.score)+1;
+        const tied=selected.some(row=>row!==month && row.score===month.score);
         const item=node('li');
-        item.append(node('strong',label+' · '+month.score+'점'),node('p',headline));
+        item.append(node('strong',(tied?'공동 ':'')+rank+'위 · '+label+' · '+month.score+'점'),node('p',headline),
+          node('small',phase.basis),node('p','주의 · '+dayReadings[phase.sign][2],'timing-note'));
         list.append(item);
       }
       group.append(list);
@@ -2640,10 +2650,10 @@ function renderProfile(result) {
   const health=natal && natalHealth(profile,birth.day);
   if (wealth) get('profile-direct-caution').textContent=wealth[0];
   const overview=natal ? [
-    ['재물 · '+wealth[0],wealth[1]+(monthSign==='겁재' ? ' 다만 월간에 겁재도 있어요. 내 이름으로 벌어 쌓을 때의 복과, 가까운 사람과 돈을 나눌 때 내 몫이 줄 수 있다는 점을 함께 읽어요.' : ''),wealth[2]+(profile.known<8 ? ' 미확정 기둥은 제외한 풀이예요.' : '')],
-    ['사회운 · '+social[0],social[1],monthSign ? '일하는 환경을 보는 월간과 일간의 관계는 '+monthSign+'입니다.' : '월주가 미확정이어서 일간의 성향만 읽었어요.'],
-    ['결혼과 인연 · '+partner[0],partner[1],partner[2]],
-    ['건강 · '+health[0],health[1],health[2]],
+    ['재물운 · '+wealth[0],wealth[1]+(monthSign==='겁재' ? ' 다만 월간에 겁재도 있어요. 내 이름으로 벌어 쌓을 때의 복과, 가까운 사람과 돈을 나눌 때 내 몫이 줄 수 있다는 점을 함께 읽어요.' : ''),wealth[2]+(profile.known<8 ? ' 미확정 기둥은 제외한 풀이예요.' : '')],
+    ['애정운 · '+partner[0],partner[1],partner[2]],
+    ['직업운 · '+social[0],social[1],monthSign ? '일하는 환경을 보는 월간과 일간의 관계는 '+monthSign+'입니다.' : '월주가 미확정이어서 일간의 성향만 읽었어요.'],
+    ['건강운 · '+health[0],health[1],health[2]],
   ] : [];
   get('profile-overview').replaceChildren(...overview.map(([title,text,detail])=>{
     const card=disclosure(title,text,null,null,true);
@@ -2773,12 +2783,22 @@ function renderDaily() {
   const scene=daily && dayReadings[daily.sign];
   get('reading-label').textContent=signal ? label+' 먼저 볼 운세 · '+dailyFocusLabels[signal.focus] : label+'의 운세';
   get('tip-title').textContent=signal ? scene[0] : '일주를 확정하기 어려워요';
-  get('tip').textContent=(daily ? '내 일간 '+daily.natalStem+'과 '+label+' 일진 '+daily.episodePillar+'의 천간은 '+daily.sign+' 관계입니다. '+dailyThemesInWords[daily.sign][signal.focus===0 ? 0 : 1] : null)??'태어난 날의 기둥이 미확정이라 개인 운세를 만들지 않았어요. 내 사주에서 확인 가능한 글자와 이유를 볼 수 있어요.';
+  get('tip').textContent=(daily ? '내 일간 '+daily.natalStem+'과 '+label+' 일진 '+daily.episodePillar+'의 천간은 '+daily.sign+' 관계입니다. '+dailyThemesInWords[daily.sign][signal.focus===0 ? 0 : signal.focus===3 ? 2 : 1] : null)??'태어난 날의 기둥이 미확정이라 개인 운세를 만들지 않았어요. 내 사주에서 확인 가능한 글자와 이유를 볼 수 있어요.';
   get('daily-advice').hidden=!daily;
   get('daily-advice-title').textContent=label+'의 조언';
   get('daily-advice-text').textContent=daily ? dailyAdvice[daily.sign] : '';
   get('daily-direct-caution').textContent=signal ? '주의 · '+scene[2] : '';
   get('daily-total-score').textContent=daily ? '종합운 '+daily.scores.overall+'점' : '';
+  const meter=get('daily-meter');
+  meter.hidden=!daily;
+  if (daily) {
+    meter.value=daily.scores.overall;
+    meter.setAttribute('data-level',scoreLevel(meter.value));
+    get('daily-number').textContent='행운 숫자 '+daily.symbolNumber;
+    get('daily-direction').textContent=daily.direction;
+    get('daily-hour').textContent=daily.symbolTime;
+  }
+  get('daily-verdict').textContent=daily ? daily.focus+' '+scene[1] : '';
   renderPriorities('daily-priorities',daily);
   for (const id of ['color-line','fortune-cues','topics','daily-evidence']) get(id).hidden=!daily;
   if (!daily) return;
@@ -2787,7 +2807,7 @@ function renderDaily() {
   get('evidence-heading').textContent='내 사주와 '+label+' 일진';
   get('evidence-match').textContent=`내 일간 ${daily.natalStem} × ${label} 천간 ${daily.episodeStem} → ${daily.sign}`;
   get('daily-focus').textContent=daily.focus;
-  get('reason').textContent=daily.reason+' 점수는 기존 오늘의 사주 규칙에 따라 내 일간과 오늘 지지의 오행을 비교하고 분야별 보정값을 더한 재미용 지표입니다.';
+  get('reason').textContent=daily.reason+' 점수는 기존 오늘의 사주 규칙에 따라 내 일간과 오늘 지지의 오행을 비교하고 분야별 보정값을 더한 재미용 지표입니다. 행운 색·숫자·방향은 오늘 천간의 오행에, 시간은 오늘 지지의 두 시간 구간에 대응시킨 상징입니다.';
   const [keep,avoid]={
     비견:['내가 맡은 일을 알아보는 사람','공을 나누기로 하지 않은 협업'],
     겁재:['각자 부담할 몫이 분명한 약속','생활비를 빌려 달라는 부탁'],
