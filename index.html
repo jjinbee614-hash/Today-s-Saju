@@ -2480,9 +2480,19 @@ function renderNewYear() {
   if (report && refreshLocalReport && !localReportMonths) refreshLocalReport().catch(()=>{});
 }
 
+function focusPeriodReading(focus) {
+  const periodsByText=new Map();
+  for (const month of focus.rows) {
+    const text=month.after.topics[focus.index].text;
+    if (!periodsByText.has(text)) periodsByText.set(text,[]);
+    periodsByText.get(text).push(yearPeriodStart(month));
+  }
+  return Array.from(periodsByText,([text,periods])=>periods.join(', ')+'에 주목하세요. '+text).join(' ');
+}
+
 function renderYearIntro(prefix,report) {
   get(prefix+'-summary').textContent=report
-    ? '올해 눈여겨볼 분야는 '+['재물운','건강운','직업운','인연운'][report.focus.index]+'이에요. '+report.focus.rows.map(yearPeriodStart).join(', ')+'에 주목하세요. '+report.focus.rows[0].after.topics[report.focus.index].text
+    ? '올해 눈여겨볼 분야는 '+['재물운','건강운','직업운','인연운'][report.focus.index]+'이에요. '+focusPeriodReading(report.focus)
     : '일주가 미확정이라 개인 풀이를 표시하기 어려워요. 출생시각이나 일주 전환 기준을 확인해 주세요.';
   get(prefix+'-personal').textContent=report?.personal ?? '';
   const arc=get(prefix+'-arc');
@@ -2494,8 +2504,11 @@ function renderYearIntro(prefix,report) {
       const score=extreme(...report.months.map(month=>month.score));
       const tied=report.months.filter(month=>month.score===score);
       const summary=tied.map(month=>month.number+'월').join('·');
-      timing.append(node('strong',label+' · '+summary),node('br'),
-        node('span',monthPriority(tied[0]).label+' · '+monthPriority(tied[0]).headline),node('br'));
+      timing.append(node('strong',label+' · '+summary),node('br'));
+      for (const month of tied) {
+        const period=monthPriority(month);
+        timing.append(node('span',period.label+' · '+period.headline),node('br'));
+      }
     }
   }
   const priorities=get(prefix+'-priorities');
