@@ -78,30 +78,21 @@
 #ad-result-after-reading iframe { display: block; max-width: 100%; margin: 0 auto; border: 0; }
 
 /* Result cards follow the original reading screens. */
-#daily-view .score-hero, .score-hero, #daily-priorities > div,
 #profile-topics .natal-story, #profile-overview .topic-disclosure {
   background:#191622; color:#f4edf4; border:1px solid #3d3647; border-radius:14px;
 }
 .score-hero, #profile-topics .natal-story { padding:clamp(16px,3vw,24px); }
 .score-hero h2 { color:#fff4d9; font-size:1.15rem; margin:.8rem 0 .25rem; }
-.score-hero .daily-tip, #profile-topics .natal-story p, #profile-overview .topic-body { color:#e5dfe9; }
-.score-hero .fortune-total, #profile-topics .natal-story h3, #profile-overview summary { color:#ffe6af; }
-.score-hero .fortune-total:not(:empty)::before { content:'⭐ '; }
-#daily-priorities > div { display:grid; grid-template-columns:1fr auto; align-content:start; align-items:baseline; padding:clamp(12px,2vw,20px); }
-#daily-priorities dt { color:#fff0cc; }
-#daily-priorities dt::before { content:var(--icon); }
-#daily-priorities > :nth-child(1) { --icon:'💕 '; }
-#daily-priorities > :nth-child(2) { --icon:'💰 '; }
-#daily-priorities > :nth-child(3) { --icon:'💼 '; }
-#daily-priorities > :nth-child(4) { --icon:'💚 '; }
-[data-level=high] { --meter:#56d698; }
-[data-level=mid] { --meter:#edb952; }
-[data-level=low] { --meter:#ff837b; }
-#daily-priorities dd { color:#e5dfe9; line-height:1.65; }
-#daily-priorities .fortune-number { color:var(--meter); }
+#profile-topics .natal-story p, #profile-overview .topic-body { color:#e5dfe9; }
+#profile-topics .natal-story h3, #profile-overview summary { color:#ffe6af; }
+#daily-view .score-hero { background:var(--home-card); border:1px solid var(--home-hairline); border-radius:14px; }
+#daily-priorities > div { display:grid; grid-template-columns:1fr auto; gap:.2rem .6rem; align-content:start; align-items:baseline; padding:clamp(14px,2vw,20px); background:var(--paper); }
+#daily-view .daily-tip, #daily-priorities dd:last-child { white-space:pre-line; line-height:1.7; color:var(--home-ink); }
+#daily-view .score-hero h2 { color:var(--home-ink); }
+#daily-view { --meter:var(--home-primary); }
 #daily-priorities dd:last-child, #daily-priorities progress { grid-column:1/-1; }
-#daily-meter, #daily-priorities progress { appearance:none; width:100%; height:6px; border:0; border-radius:6px; overflow:hidden; background:#393441; }
-#daily-meter::-webkit-progress-bar, #daily-priorities progress::-webkit-progress-bar { background:#393441; }
+#daily-meter, #daily-priorities progress { appearance:none; width:100%; height:6px; border:0; border-radius:6px; overflow:hidden; background:var(--home-hairline); }
+#daily-meter::-webkit-progress-bar, #daily-priorities progress::-webkit-progress-bar { background:var(--home-hairline); }
 #daily-meter::-webkit-progress-value, #daily-priorities progress::-webkit-progress-value { background:var(--meter); }
 #daily-meter::-moz-progress-bar, #daily-priorities progress::-moz-progress-bar { background:var(--meter); }
 .fortune-verdict { margin-top:var(--result-card-gap); padding:1rem; border-radius:14px; background:#30241e; color:#fff2da; }
@@ -120,8 +111,7 @@
 #new-year-timing li { background:#fffbf5; padding:.75rem; border:1px solid #e5d8c6; border-radius:.6rem; }
 .year-timing-actions .timing-note { margin-top:.45rem; padding:.45rem .6rem; border-left:3px solid #bb7358; background:#f6e7da; color:#653d32; }
 
-#daily-view .reading-surface { background:#16121c; padding:clamp(10px,2vw,22px); }
-#daily-view .reading-meta { color:#d6cddd; }
-#daily-view .score-hero, #daily-priorities > div { background:#14111c; border-color:#342e3a; }
-#daily-priorities > div { grid-template-columns:auto 1fr; column-gap:.4rem; }
+@media (max-width:540px) {
+  #daily-priorities { grid-template-columns:1fr; }
+}
 #daily-view .fortune-verdict[hidden], #daily-view #tip-title[hidden] { display:none; }

@@ -2149,6 +2149,19 @@ const overallReading={
   편인:'답이 나지 않던 문제에서도 한 걸음 물러나 보면 새로운 방법이 보이기 쉽습니다.',
   정인:'혼자 풀기 어려웠던 일에 경험 많은 사람의 도움이나 추천을 기대할 만합니다.',
 };
+// Follow-ups use the same ten-god relation as the opening, in wealth, career, affection order.
+const dailyFollowups={
+  비견:['함께 번 돈이라면 각자 맡았던 일에 따라 돌아오는 몫이 달라질 수 있어요.','의견이 갈리는 자리에서는 직접 해 본 경험을 들려줄 때 말에 힘이 실려요.','취향이 달라도 자기 생각을 편하게 말할 수 있다면 한층 가까워질 운이에요.'],
+  겁재:['가장 조심할 돈은 지인에게 빌려주거나 모임에서 대신 내는 돈이에요.','다른 사람과 비교되는 자리라면 예전에 혼자 해결한 일이 좋은 평가를 받을 수 있어요.','친구에게 들은 말보다 상대에게 직접 듣는 한마디가 서운함을 풀어 줄 수 있어요.'],
+  식신:['예전에 내 솜씨를 좋게 봤던 사람이 다시 주문하거나 다른 손님을 소개할 수 있어요.','오래 준비한 작품이나 시제품이 있다면 오늘은 첫 반응을 듣기 좋은 때예요.','격식을 차린 만남보다 좋아하는 음식을 함께 먹을 때 대화가 더 깊어질 수 있어요.'],
+  상관:['처음 맡은 일보다 일이 늘었다면 추가 보상을 이야기할 기회가 생길 수 있어요.','불편했던 점을 짚을 때 직접 써 본 대안까지 보여주면 동료의 지지를 얻기 쉬워요.','좋았던 마음은 표현하기 좋지만 묵은 서운함까지 한꺼번에 꺼내면 뜻이 흐려질 수 있어요.'],
+  편재:['뜻밖의 부수입은 소개받은 일에서 들어오기 쉬워요. 먼저 큰돈을 내야 하는 제안은 신중히 보세요.','다른 팀이나 낯선 분야에서 내 경험을 필요로 하는 사람이 나타날 수 있어요.','익숙한 모임에 처음 온 사람과 나눈 짧은 대화가 다음 만남의 계기가 될 수 있어요.'],
+  정재:['새 수입원을 찾는 일보다 기존 단골의 재주문이나 정기적으로 받는 보상이 눈에 띄어요.','예전에 맡았던 일을 다시 부탁받는다면 그때 쌓은 신뢰가 다음 기회로 이어지는 흐름이에요.','거창한 고백보다 다음에 만날 날을 먼저 정해 주는 행동에서 진심을 읽기 쉬워요.'],
+  편관:['약속한 입금이 늦어질 때가 변수예요. 당장 쓸 수 있는 돈의 여유가 중요해져요.','모두가 어려워하는 문제 한 가지를 풀면 다음에도 중요한 일을 맡길 사람으로 기억되기 쉬워요.','만남이 미뤄져도 다시 볼 날을 먼저 잡아 주면 기다린 사람의 서운함이 풀리기 쉬워요.'],
+  정관:['새 역할을 제안받는다면 기본급이나 수당에도 변화가 생길지가 오늘 재물운의 관건이에요.','다음 책임자를 고르는 자리에서는 동료들이 믿고 맡겼던 경험이 강점이 돼요.','앞으로 어떤 사이가 되고 싶은지 솔직히 말하면 서로 기다리던 답을 들을 수 있어요.'],
+  편인:['받기로 한 돈이 있다면 금액보다 언제 실제로 쓸 수 있는지가 더 중요해지는 날이에요.','예전에 보류했던 아이디어가 지금 부딪힌 문제를 풀 단서가 될 수 있어요.','답장이 짧다고 마음이 식었다고 여기기 쉬워요. 직접 만나면 전혀 다른 표정이 보일 수 있어요.'],
+  정인:['이미 낸 교육비나 활동비 가운데 돌려받을 수 있는 지원금이 있는지 눈여겨볼 만해요.','나와 함께 일해 본 선배에게서 새 자리 소식이나 소개가 들어올 수 있어요.','오래 알고 지낸 사람이 마련한 자리라면 첫 만남의 어색함도 빨리 풀릴 수 있어요.'],
+};
 function renderPriorities(id,daily) {
   const box=get(id);
   box.hidden=!daily;
@@ -2156,16 +2169,17 @@ function renderPriorities(id,daily) {
   if (!daily) return;
   const {scores,sign}=daily;
   const texts=dailyThemesInWords[sign];
+  const followup=dailyFollowups[sign];
   const health=scores.health>=80 ? '활력이 따르는 날이니 미뤄 둔 야외 활동을 즐기기 좋습니다.'
     : scores.health>=65 ? '오전부터 바쁘게 움직이면 오후에 기운이 떨어지기 쉬운 날입니다.'
     : '약속을 연달아 잡으면 쉽게 지칠 수 있으니 저녁은 여유롭게 보내세요.';
   const areas=[
-    ['애정운',scores.love,texts[2],'작은 오해가 길어지기 쉬우니 상대의 속도를 함께 살필 때입니다.'],
-    ['재물운',scores.money,texts[0],'들어올 것으로 기대한 돈과 이미 손에 쥔 돈 사이에 차이가 날 수 있습니다.'],
-    ['직업운',scores.work,texts[1],'다만 성과를 인정받기까지는 시간이 더 걸릴 수 있습니다.'],
-    ['건강운',scores.health,health,''],
+    ['애정운',scores.love,texts[2],followup[2]],
+    ['재물운',scores.money,texts[0],followup[0]],
+    ['직업운',scores.work,texts[1],followup[1]],
+    ['건강운',scores.health,health,scores.health>=80 ? '몸을 움직이는 즐거움이 큰 만큼 한꺼번에 무리하기보다 기분 좋게 마칠 정도가 어울려요.' : scores.health>=65 ? '늦게까지 이어지는 약속보다는 해가 지기 전에 마치는 일정이 오늘 컨디션과 잘 맞아요.' : '사람이 많은 곳에서 오래 보내기보다 혼자 편히 쉴 때 기운을 되찾기 쉬운 흐름이에요.'],
   ];
-  box.replaceChildren(...areas.map(([title,score,description,caution])=>{
+  box.replaceChildren(...areas.map(([title,score,description,detail])=>{
     const item=node('div');
     const meter=node('progress');
     meter.max=100;
@@ -2173,7 +2187,7 @@ function renderPriorities(id,daily) {
     meter.setAttribute('aria-label',title+' '+score+'점');
     item.setAttribute('data-level',scoreLevel(score));
     item.append(node('dt',title),node('dd',score+'점','fortune-number'),meter,
-      node('dd',description+(score<65 && caution ? ' '+caution : '')));
+      node('dd',description+'\n'+detail));
     return item;
   }));
 }
@@ -2799,7 +2813,7 @@ function renderDaily() {
   get('tip-title').hidden=!!daily;
   get('tip-title').textContent=signal ? scene[0] : '일주를 확정하기 어려워요';
   get('tip').textContent=daily
-    ? '내 일간 '+daily.natalStem+'과 오늘 천간 '+daily.episodeStem+'이 '+daily.sign+' 관계를 이루어 '+overallReading[daily.sign]
+    ? '내 일간 '+daily.natalStem+'과 오늘 천간 '+daily.episodeStem+'이 '+daily.sign+' 관계를 이룹니다.\n'+overallReading[daily.sign]
     : '태어난 날의 기둥이 미확정이라 개인 운세를 만들지 않았어요. 내 사주에서 확인 가능한 글자와 이유를 볼 수 있어요.';
   get('daily-advice').hidden=!daily;
   get('daily-advice-title').textContent=label+'의 조언';
