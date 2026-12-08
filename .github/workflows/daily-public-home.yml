@@ -1,0 +1,39 @@
+name: Refresh public KST fortune
+on:
+  schedule:
+    - cron: '2,32 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: daily-public-home
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Render dated public HTML
+        run: node _scripts/refresh-home.mjs
+      - name: Publish snapshot on the existing Pages branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet -- index.html sitemap.xml; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add index.html sitemap.xml
+            git commit -m "Refresh public daily fortune for $(TZ=Asia/Seoul date +%F)"
+            git push origin HEAD:main
+          fi
+          # Pushes by GITHUB_TOKEN do not themselves trigger a branch Pages build.
+          built=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq 'select(.status=="built") | .commit')
+          if [ "$built" != "$(git rev-parse HEAD)" ]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
