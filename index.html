@@ -1132,8 +1132,6 @@ html[data-preview="D"] {
         <h2 id="year-offer-title">2027 연간 리포트</h2>
         <p>1회 결제 2,027원 · 월별 금전, 건강, 직장, 연애 풀이</p>
         <p>현재 무료 미리보기를 이용할 수 있어요. 유료 리포트는 준비 중입니다.</p>
-        <button id="test-report-order" class="secondary" type="button" hidden>테스트 리포트 열기</button>
-        <a id="private-payment-qa" href="/payment-qa/" hidden>비공개 결제 검증</a>
         <p id="local-order-state" aria-live="polite"></p>
         <div id="new-year-report" class="year-report" hidden>
           <h3>돈·건강·일·인연, 언제 주목할까요?</h3>
@@ -3302,11 +3300,13 @@ function refreshHomePreview(date,ranking) {
 let localReportMonths;
 let refreshLocalReport;
 const loopbackPreview=['127.0.0.1','localhost','[::1]'].includes(localPreview.hostname) && localPreview.protocol==='http:';
-const reportButton=get('test-report-order');
-reportButton.hidden=!loopbackPreview;
 if (privateQA) {
   get('legacy-service').hidden=true;
-  get('private-payment-qa').hidden=false;
+  const qaLink=document.createElement('a');
+  qaLink.id='private-payment-qa';
+  qaLink.href='/payment-qa/';
+  qaLink.textContent='비공개 결제 검증';
+  get('local-order-state').before(qaLink);
   refreshLocalReport=async()=>{
     const status=await fetch('/api/payment-qa/report',{credentials:'same-origin',cache:'no-store'});
     if (!status.ok) return;
@@ -3317,6 +3317,12 @@ if (privateQA) {
   };
 }
 if (loopbackPreview) {
+  const reportButton=document.createElement('button');
+  reportButton.id='test-report-order';
+  reportButton.className='secondary';
+  reportButton.type='button';
+  reportButton.textContent='테스트 리포트 열기';
+  get('local-order-state').before(reportButton);
   get('legacy-service').hidden=true;
   async function reportRequest(path, method='GET', data) {
     const response=await fetch('/__local/report/'+path,{
