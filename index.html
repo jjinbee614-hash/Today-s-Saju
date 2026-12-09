@@ -873,11 +873,11 @@ html[data-preview="D"] {
 
 </style>
 <link rel="stylesheet" href="assets/relaunch.css?v=ba1758e793">
-<script defer src="assets/site-ads.js"></script>
+<script defer src="./assets/site-ads.js"></script>
 <link rel="icon" type="image/png" href="assets/saju-seal-icon.png">
 <style>#home-title {font: 800 clamp(1.3rem,4.6vw,1.8rem)/1.3 var(--body);letter-spacing:-.035em}.home-intro {margin:.35rem 0 1rem;color:var(--home-muted)}#legacy-service a {display:inline-block;padding:.35rem}</style>
 <noscript><style>#ranking-status,.home-actions {display:none}</style></noscript>
-</head>
+<style>.classic-input{display:grid;grid-template-columns:1fr 1fr;gap:12px}.classic-input label{font-weight:700}.classic-input select{width:100%;margin-top:6px}#classic-report{margin-bottom:16px;color:#222a40;line-height:1.7}#classic-report h2{font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.4;margin:.4em 0}#classic-report h3{font-size:1.05rem;margin:1.3em 0 .3em}#classic-report p{margin:.45em 0}#classic-report details{border-top:1px solid #dce1ec;padding:12px 0}#classic-report summary{color:#293c78;cursor:pointer;font-weight:700}#classic-report small{display:block;color:#535c72}#classic-report blockquote{margin:12px 0;padding:12px 16px;background:#f1f3fc;border-left:3px solid #465fcc}#classic-basis .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#classic-basis .chart-grid div{padding:9px;border-radius:8px;background:#f4f5fa}#classic-basis .chart-grid b{display:block}#classic-timing{line-height:1.65;margin-block:16px}#classic-timing details,#classic-basis details{padding:12px 0;border-top:1px solid #dce1ec}#classic-timing summary,#classic-basis summary{font-weight:700;color:#293c78;cursor:pointer}#classic-timing p{margin:.55em 0}#classic-timing small,#classic-basis small{color:#535c72;display:block}#classic-timing h3{margin:1.25em 0 .3em}</style><link rel="stylesheet" href="assets/almanac/style.css"><script type="module" src="assets/almanac/classic-ui.js"></script></head>
 <body>
 <header class="mast">
   <div class="mast-inner">
@@ -893,16 +893,16 @@ html[data-preview="D"] {
 <main class="shell">
   <section id="entry" class="entry preview-home" aria-labelledby="home-title">
     <div id="home-content">
-    <h1 id="home-title">오늘의 운세 · 무료 사주 보기</h1>
+    <header class="almanac-hero"><div class="almanac-lead"><h1 id="home-title"><span>오늘의 운세</span><span class="title-part">무료 사주 보기</span></h1>
     <p class="home-intro">태어난 날로 오늘의 운세와 내 사주를 풀어보세요. 로그인 없이 무료로 이용할 수 있어요.</p>
-    <time id="home-date" class="home-date" datetime="2026-12-09">12월 9일 수요일 · 한국시간</time>
+    </div><time id="home-date" class="home-date" datetime="2026-12-10">12월 10일 목요일 · 한국시간</time>
     <section class="home-forecast" aria-label="일진으로 읽는 공통 운세">
       <span class="forecast-decoration" aria-hidden="true"></span>
       <p class="forecast-label">오늘의 운세 한 줄</p>
-      <p id="home-line">한 사람에게 집중해요. 짧게 의견을 전해요.</p>
+      <p id="home-line">흐트러진 것을 정리해요. 바깥 공기를 쐬어요.</p>
     </section>
     <p class="home-line-note">오늘 일진으로 읽는 공통 조언</p>
-    <div class="home-actions">
+    </header><form id="quick-profile" class="quick-profile"><label class="quick-field">달력<select id="quick-calendar"><option value="solar">양력</option><option value="lunar">음력 평달</option><option value="leap">음력 윤달</option></select></label><label class="quick-field" for="quick-birth">생년월일<input id="quick-birth" class="text-field" type="text" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="생년월일 8자리" required></label><label class="quick-field">출생 시각<input type="time" id="quick-time" aria-describedby="quick-clock-note"></label><small id="quick-clock-note" hidden>모르면 비워 두세요.</small><label class="quick-field">성별<select id="quick-sex"><option value="">선택 안 함</option><option value="male">남성</option><option value="female">여성</option></select></label><button type="submit">내 사주 풀이 시작하기</button></form><div class="home-actions">
       <button id="preview-open-daily" type="button" aria-controls="home-form"><span class="action-icon daily" aria-hidden="true"></span><span>내 오늘 운세 보기</span></button>
       <button id="preview-open-profile" type="button" aria-controls="home-form"><span class="action-icon profile" aria-hidden="true"></span><span>내 사주 보기</span></button>
       <button id="preview-open-new-year" class="year-cta" type="button" aria-controls="home-form"><span class="action-icon new-year" aria-hidden="true"></span><span>2027 신년운세 무료 미리보기</span></button>
@@ -914,7 +914,7 @@ html[data-preview="D"] {
       </header>
       <p class="home-ranking-note">양력 기준 · 재미로 보는 전통 명리</p>
       <p id="ranking-status" class="ranking-status" role="status">오늘 순위를 확인하고 있어요.</p>
-      <noscript id="static-ranks"><p>2026-12-09 한국시간 기준 · 양력 생일 대표 순위</p><ol><li>1위 · 1969-02-02 · 80점</li><li>2위 · 1997-09-03 · 79점</li><li>3위 · 1952-08-30 · 78점</li></ol></noscript>
+      <noscript id="static-ranks"><p>2026-12-10 한국시간 기준 · 양력 생일 대표 순위</p><ol><li>1위 · 1974-07-29 · 77점</li><li>2위 · 1987-01-22 · 76점</li><li>3위 · 1986-03-28 · 76점</li></ol></noscript>
       <ol id="ranking-list" class="ranking-list" hidden></ol>
       <p id="ranking-cutoff" class="ranking-cutoff" aria-live="polite" hidden></p>
       <button type="button" id="rank-toggle" class="rank-toggle" aria-expanded="false" aria-controls="ranking-list" hidden>10위까지 보기</button>
@@ -974,7 +974,7 @@ html[data-preview="D"] {
           <p id="clock-error" class="field-error" role="alert" hidden></p>
         </div>
       </fieldset>
-      <details class="entry-advanced">
+      <div id="classics-input" class="classic-input"><label>출생 도시<select class="text-field" id="classic-city"><option value="">한국 · 도시 미선택</option><option>서울</option><option>부산</option><option>인천</option><option>대구</option><option>광주</option><option>대전</option><option>울산</option><option>세종</option><option>수원</option><option>춘천</option><option>강릉</option><option>청주</option><option>전주</option><option>목포</option><option>창원</option><option>제주</option><option value="other">그 밖의 국내 도시</option></select></label><label>성별 · 대운 계산용<select class="text-field" id="classic-sex"><option value="">선택 안 함</option><option value="male">남성</option><option value="female">여성</option></select></label><label>특히 궁금한 영역<select class="text-field" id="roast-focus"><option value="">전체</option><option value="work">직장과 동료</option><option value="money">돈과 성과</option><option value="love">연애와 관계</option></select></label></div><details class="entry-advanced">
         <summary>상세 설정 <span>일주 전환 기준</span></summary>
         <div class="advanced-content">
           <label class="sr-only" for="edge">일주 전환 기준</label>
@@ -1007,7 +1007,7 @@ html[data-preview="D"] {
         <button id="today" type="button" aria-pressed="true">오늘 <span id="today-date"></span></button>
         <button id="tomorrow" type="button" aria-pressed="false">내일 <span id="tomorrow-date"></span></button>
       </div>
-      <article class="paper reading reading-surface" aria-labelledby="tip-title" aria-live="polite">
+      <section id="daily-edition"><label>조회 날짜 <input type="date" id="edition-date"></label> <a id="edition-file">단일 HTML 저장</a><div id="edition-content"></div></section><article hidden class="paper reading reading-surface" aria-labelledby="tip-title" aria-live="polite">
         <div class="reading-meta"><span id="reading-label" class="sr-only"></span><time id="episode"></time></div>
         <div class="score-hero"><p id="daily-total-score" class="fortune-total"></p><progress id="daily-meter" max="100" aria-label="종합운" hidden></progress><h2 id="tip-title"></h2>
         <p class="daily-tip" id="tip"></p>
@@ -1064,7 +1064,7 @@ html[data-preview="D"] {
         <div id="profile-overview" class="disclosures"></div>
         <div id="profile-sections" class="disclosures"></div>
       </section>
-      <section id="chart" class="chart-panel" aria-labelledby="chart-heading">
+      <article id="classic-report" class="paper reading" aria-label="다섯 고전 풀이"></article><section id="chart" class="chart-panel" aria-labelledby="chart-heading">
         <h2 id="chart-heading" class="section-title">사주 원국</h2>
         <div id="pillars" class="pillars"></div>
         <p id="pillar-help" class="pillar-help" aria-live="polite"></p>
@@ -1074,7 +1074,7 @@ html[data-preview="D"] {
           <div id="elements" class="element-counts"></div>
           <p>겉에 적힌 천간과 지지만 한 글자씩 셌어요. 지장간, 가중치, 강약 판단은 포함하지 않아요.</p>
         </div>
-        <details class="reading-details"><summary>입력 환산과 계산 기준</summary><p class="basis" id="basis"></p></details>
+        <div id="classic-basis"></div><details class="reading-details"><summary>입력 환산과 계산 기준</summary><p class="basis" id="basis"></p></details>
       </section>
       <button id="profile-to-daily" class="cross-link" type="button">이 사주로 오늘 운세 보기 <span aria-hidden="true">→</span></button>
       <button id="profile-to-year" class="cross-link" type="button">이 사주로 2027년 신년운세 보기 <span aria-hidden="true">→</span></button>
@@ -1091,7 +1091,7 @@ html[data-preview="D"] {
         <div id="annual-topics" class="disclosures"></div>
         <div id="annual-periods" class="disclosures"></div>
       </section>
-      <section id="age-view" class="topics outlook" aria-labelledby="age-heading">
+      <section id="classic-timing" class="paper reading" aria-label="대운과 세운"></section><section id="age-view" class="topics outlook" aria-labelledby="age-heading">
         <h2 id="age-heading" class="section-title">연령대별 운세</h2>
         <p id="age-status" class="outlook-note"></p>
         <div class="age-options" id="age-options" role="group" aria-label="연령대 선택"></div>
@@ -1110,9 +1110,8 @@ html[data-preview="D"] {
       </section>
     </section>
     <section id="new-year-view" aria-labelledby="new-year-heading" hidden>
-      <article class="paper reading reading-surface">
-        <div class="reading-meta"><span>2027 신년운세</span><span>무료 미리보기</span></div>
-        <h1 id="new-year-heading" tabindex="-1">2027년의 흐름</h1>
+      <header class="year-tools"><h1 id="new-year-heading" tabindex="-1">2027 신년운세</h1><a id="annual-download" download="2027 정미년 신년운세.html">HTML 저장</a></header><div id="annual-edition"></div><div hidden><article class="paper reading reading-surface"><div class="reading-meta"><span>2027 신년운세</span><span>무료 미리보기</span></div>
+        <h1 tabindex="-1">2027년의 흐름</h1>
         <p id="new-year-summary" class="daily-tip"></p>
         <p id="new-year-personal" class="year-arc"></p>
         <p id="new-year-arc" class="year-arc"></p>
@@ -1142,7 +1141,7 @@ html[data-preview="D"] {
           <p class="topic-basis">이 풀이에서는 매달 초에 기준이 바뀌어요. 월별 항목을 열면 그 날짜 전후에 무엇을 살펴볼지 볼 수 있어요.</p>
           <div id="new-year-periods" class="disclosures"></div>
         </div>
-      </section>
+      </section></div>
     </section>
 
     <aside class="release-ad" id="ad-result-after-reading" aria-label="광고" data-ad-placement="result-after-reading" hidden>
@@ -1164,7 +1163,7 @@ html[data-preview="D"] {
     </details>
   </footer>
   <noscript><p class="no-script">이 기기에서 운세를 계산하려면 브라우저의 JavaScript가 필요해요.</p></noscript>
-</main>
+</main><nav class="pocket-nav" aria-label="바로가기"><a href="#home">홈</a><a href="#today-input">오늘의 운세</a><a href="#my-saju-input">내 사주 보기</a></nav>
 <script src="assets/zodiac-ranking.js"></script>
 <script>/* Public calendar rules: begin */
 const DAY = 86_400_000;
@@ -1872,13 +1871,13 @@ function disclosure(title, text, action, basis, expanded) {
 
 const modes = {
   daily: ['오늘의 운세 보기','생년월일로 오늘의 운세를 살펴보세요.','result-heading'],
-  profile: ['내 사주 보기','태어난 날의 글자에서 기질과 생활 습관을 살펴보세요.','profile-heading'],
+  profile: ['내 사주 보기','내가 강점을 쓰는 순간과 스스로 그 힘을 꺾는 순간을 살펴봐요.','profile-heading'],
   'new-year': ['2027 신년운세 미리보기','생년월일을 입력하면 2027년 개인 연운의 한 줄을 볼 수 있어요.','new-year-heading'],
 };
 
 function selectMode(next, focus = false) {
   mode=next;
-  const [title,description,heading]=modes[mode];
+  const [title,description,heading]=modes[mode];get('classics-input').hidden=false;
   for (const option of Object.keys(modes)) {
     get('mode-'+option).setAttribute('aria-pressed',String(mode===option));
     get(option+'-view').hidden=option!==mode;
@@ -2507,7 +2506,7 @@ function renderNewYearReport(report, months) {
   }));
 }
 
-function renderNewYear() {
+function renderNewYear() {const e=get("annual-edition");if (!e?.dispatchEvent) return archivedNewYear();e.readingData={result:pair[0],calendar:publicCalendar,terms:REFERENCE.terms,tenGod:getTenGod};e.dispatchEvent(new Event("annual"));} function archivedNewYear() {
   const {birth,profile}=pair[0];
   const report=buildNewYearReport(birth,profile.stem,profile);
   renderYearIntro('new-year',report);
@@ -2885,7 +2884,7 @@ function showAge(stages,index) {
   get('age-topics').replaceChildren(...[money,rest,job,love].map((text,i)=>disclosure(stage.label+' · '+life[4+i],text,null,null,false)));
 }
 
-function renderDaily() {
+function renderDaily() { const edition=get("daily-edition");if (!edition?.dispatchEvent) return archivedDaily();edition.readingData={result:pair[selectedDay],calendar:publicCalendar,terms:REFERENCE.terms,tenGod:getTenGod};edition.dispatchEvent(new Event("edition"));} function archivedDaily() {
   const {episodeDate,daily}=pair[selectedDay];
   const label=selectedDay ? '내일' : '오늘';
   get('today').setAttribute('aria-pressed',String(selectedDay===0));
@@ -2969,7 +2968,7 @@ function showReading(input) {
   selectedDay=0;
   selectedAge=null;
   reading=input;
-  renderProfile(pair[0]);
+  const reportHost=get("classic-report");if (!reportHost?.dispatchEvent) renderProfile(pair[0]); else {reportHost.readingData={result:pair[0],terms:REFERENCE.terms,calendar:publicCalendar,tenGod:getTenGod};reportHost.dispatchEvent(new Event("classic-reading"));}
   renderOutlook(pair[0].outlook);
   renderDaily();
   get('entry').hidden=true;
