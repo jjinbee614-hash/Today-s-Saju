@@ -1,4 +1,4 @@
-import {cityClock,interpret} from './classic-reading.js?v=da8cebcb64';
+import {cityClock} from './classic-reading.js?v=da8cebcb64';
 import {autoChart} from './classic-cycles.js';
 const host=document.getElementById('classic-report');
 const quickForm=document.getElementById('quick-profile');
@@ -16,8 +16,11 @@ quickForm?.addEventListener('submit',event=>{
  document.getElementById('classic-sex').value = document.getElementById('quick-sex').value;
  document.getElementById('preview-open-profile').click();
 });
-function render(){
- if(!host.readingData)return;
+let profileRequest;
+let renderVersion=0;
+async function render(){
+ if(!host.readingData || document.getElementById('profile-view').hidden)return;
+ const version=++renderVersion;
  const {result,terms}=host.readingData;
  const {birth,episodeDate,solarBirthDate}=result;
  const profile=document.getElementById('profile-view');
@@ -49,25 +52,53 @@ function render(){
   const alt=host.readingData.calendar.chart({date:solar.slice(0,10),time:solar.slice(11),dayBoundary:birth.dayBoundary});
   if(alt.hour?.hangul!==birth.hour?.hangul)make(basis,'p','표준시 시주는 '+birth.hour?.hangul+', 태양시로 바꾸면 '+alt.hour?.hangul+'입니다. 본문에는 표준시를 적용했습니다.');
  }
+ if(!birth.day){make(host,'p','일주를 확정할 수 없어 AI 풀이를 요청하지 않았습니다.');return;}
+ const year=Number(episodeDate.slice(0,4));
+ const chart={
+  pillars:['year','month','day','hour'].map(k=>birth[k]?.hangul||null),
+  year,age:year-Number(solarBirthDate.slice(0,4)),direction:cycle.direction||'미확정',
+  start:cycle.startAge?Number(cycle.startAge):null,
+  decades:(cycle.luck||'').split('\n').filter(Boolean).map(line=>line.split(' ')[1]),
+  years:cycle.annual.split('\n').filter(line=>Number(line.slice(0,4))>=year).slice(0,11).map(line=>line.split(' ')[1]),
+  focus:document.getElementById('roast-focus').selectedOptions[0].textContent
+ };
+ const key=JSON.stringify(chart);
+ const status=make(host,'p','원국과 대운·세운을 함께 읽고 있습니다. 풀이가 완성되면 일곱 주제로 열립니다.');
+ status.setAttribute('role','status');
+ if(profileRequest?.key!==key){
+  profileRequest?.controller.abort();
+  const controller=new AbortController();
+  const promise=fetch('https://saju-proxy.jjinbee614.workers.dev/profile',{
+   method:'POST',headers:{'Content-Type':'application/json'},body:key,
+   credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
+  }).then(async response=>{
+   const data=await response.json();
+   if(!response.ok||!data.report)throw new Error(data.error||'AI 풀이를 불러오지 못했습니다.');
+   return data.report;
+  });
+  profileRequest={key,controller,promise};
+ }
+ let reading;
+ try{reading=await profileRequest.promise;}
+ catch(error){
+  if(version!==renderVersion)return;
+  profileRequest=null;status.textContent=error.message==='Failed to fetch'?'네트워크 연결을 확인해 주세요.':error.message;
+  const retry=make(host,'button','AI 풀이 다시 받기');retry.type='button';retry.onclick=render;return;
+ }
+ if(version!==renderVersion)return;
+ status.textContent='OpenAI가 계산된 명식을 바탕으로 생성한 전통 명리 풀이입니다.';
  const nav=make(host,'div','');
  nav.className='reading-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','내 사주 풀이 주제');
- const groups=[
-  ['원국',/^원국/],['성격',/^성격/],['연애',/^연애/],['재물·직업',/^(돈|직업) ·/],
-  ['대운',/^대운 ·/],['세운',/^세운 ·/],['마지막 평가',/^마지막 평가/]
- ];
  const buttons=[],panels=[];
  function select(index,focus=false){
   buttons.forEach((button,i)=>{button.setAttribute('aria-selected',String(i===index));button.tabIndex=i===index?0:-1;panels[i].hidden=i!==index;});
   if(focus)buttons[index].focus();
  }
- let current;
- for(const [title,text] of interpret(birth,cycle,Number(episodeDate.slice(0,4)),Number(solarBirthDate.slice(0,4)),host.readingData.tenGod)){
-  const match=groups.find(([,start])=>start.test(title));
-  if(!current||match && current.dataset.label!==match[0]){
-   const index=buttons.length,label=match?.[0]||'원국';
+ for(const label of ['원국','성격','연애','재물·직업','대운','세운','마지막 평가']){
+   const index=buttons.length;
    const button=make(nav,'button',label);button.type='button';button.id='reading-tab-'+index;
    button.setAttribute('role','tab');button.setAttribute('aria-controls','reading-pane-'+index);
-   current=make(host,'section','');current.dataset.label=label;current.className='reading-pane';current.id='reading-pane-'+index;
+   const current=make(host,'section','');current.dataset.label=label;current.className='reading-pane';current.id='reading-pane-'+index;
    current.setAttribute('role','tabpanel');current.setAttribute('aria-labelledby',button.id);current.tabIndex=0;
    buttons.push(button);panels.push(current);
    button.onclick=()=>select(index);
@@ -76,10 +107,13 @@ function render(){
     const next={ArrowLeft:(index+last)%buttons.length,ArrowRight:(index+1)%buttons.length,Home:0,End:last}[e.key];
     if(next!==undefined){e.preventDefault();select(next,true);}
    };
-  }
-  make(current,'h3',title);make(current,'p',text);
+   for(const {title,text} of reading[label]){make(current,'h3',title);make(current,'p',text);}
  }
  select(0);
+ if(!profileRequest.counted){
+  profileRequest.counted=true;
+  host.dispatchEvent(new Event('ai-profile-ready'));
+ }
 }
 host.addEventListener('classic-reading',render);render();
 

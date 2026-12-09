@@ -877,7 +877,7 @@ html[data-preview="D"] {
 <link rel="icon" type="image/png" href="assets/saju-seal-icon.png">
 <style>#home-title {font: 800 clamp(1.3rem,4.6vw,1.8rem)/1.3 var(--body);letter-spacing:-.035em}.home-intro {margin:.35rem 0 1rem;color:var(--home-muted)}#legacy-service a {display:inline-block;padding:.35rem}</style>
 <noscript><style>#ranking-status,.home-actions {display:none}</style></noscript>
-<style>.classic-input{display:grid;grid-template-columns:1fr 1fr;gap:12px}.classic-input label{font-weight:700}.classic-input select{width:100%;margin-top:6px}#classic-report{margin-bottom:16px;color:#222a40;line-height:1.7}#classic-report h2{font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.4;margin:.4em 0}#classic-report h3{font-size:1.05rem;margin:1.3em 0 .3em}#classic-report p{margin:.45em 0}#classic-report details{border-top:1px solid #dce1ec;padding:12px 0}#classic-report summary{color:#293c78;cursor:pointer;font-weight:700}#classic-report small{display:block;color:#535c72}#classic-report blockquote{margin:12px 0;padding:12px 16px;background:#f1f3fc;border-left:3px solid #465fcc}#classic-basis .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#classic-basis .chart-grid div{padding:9px;border-radius:8px;background:#f4f5fa}#classic-basis .chart-grid b{display:block}#classic-timing{line-height:1.65;margin-block:16px}#classic-timing details,#classic-basis details{padding:12px 0;border-top:1px solid #dce1ec}#classic-timing summary,#classic-basis summary{font-weight:700;color:#293c78;cursor:pointer}#classic-timing p{margin:.55em 0}#classic-timing small,#classic-basis small{color:#535c72;display:block}#classic-timing h3{margin:1.25em 0 .3em}</style><link rel="stylesheet" href="assets/almanac/style.css?v=ce6b783a13"><script type="module" src="assets/almanac/classic-ui.js?v=65e8c9b842"></script></head>
+<style>.classic-input{display:grid;grid-template-columns:1fr 1fr;gap:12px}.classic-input label{font-weight:700}.classic-input select{width:100%;margin-top:6px}#classic-report{margin-bottom:16px;color:#222a40;line-height:1.7}#classic-report h2{font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.4;margin:.4em 0}#classic-report h3{font-size:1.05rem;margin:1.3em 0 .3em}#classic-report p{margin:.45em 0}#classic-report details{border-top:1px solid #dce1ec;padding:12px 0}#classic-report summary{color:#293c78;cursor:pointer;font-weight:700}#classic-report small{display:block;color:#535c72}#classic-report blockquote{margin:12px 0;padding:12px 16px;background:#f1f3fc;border-left:3px solid #465fcc}#classic-basis .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#classic-basis .chart-grid div{padding:9px;border-radius:8px;background:#f4f5fa}#classic-basis .chart-grid b{display:block}#classic-timing{line-height:1.65;margin-block:16px}#classic-timing details,#classic-basis details{padding:12px 0;border-top:1px solid #dce1ec}#classic-timing summary,#classic-basis summary{font-weight:700;color:#293c78;cursor:pointer}#classic-timing p{margin:.55em 0}#classic-timing small,#classic-basis small{color:#535c72;display:block}#classic-timing h3{margin:1.25em 0 .3em}</style><link rel="stylesheet" href="assets/almanac/style.css?v=ce6b783a13"><script type="module" src="assets/almanac/classic-ui.js?v=b51b01d34e"></script></head>
 <body>
 <header class="mast">
   <div class="mast-inner">
@@ -992,7 +992,7 @@ html[data-preview="D"] {
       <div class="form-actions">
         <button id="read-submit" class="primary" type="submit">오늘 운세 보기</button>
       </div>
-      <p class="privacy">입력한 정보는 이 기기에서만 계산해요.</p>
+      <p class="privacy">만세력은 이 기기에서 계산해요. 내 사주 풀이를 열면 계산값을 OpenAI로 보냅니다.</p>
     </form>
     </div>
   </section>
@@ -1153,7 +1153,7 @@ html[data-preview="D"] {
     <p>사주 풀이는 재미로 읽는 전통 명리 해석이에요.</p>
     <details>
       <summary>출생 정보 처리 안내</summary>
-      <p>입력한 생년월일과 출생 시각은 이 페이지에서 사주와 운세를 계산할 때 사용하고 서버로 보내지 않아요. ‘이 기기에 출생 정보 기억하기’를 켜면 현재 브라우저에만 저장해요. 공개 생일 순위는 지원 범위에서 만든 날짜를 대상으로 계산해요.</p>
+      <p>입력한 생년월일과 출생 시각은 이 페이지에서 사주와 운세를 계산할 때 사용하고 서버로 보내지 않아요. ‘이 기기에 출생 정보 기억하기’를 켜면 현재 브라우저에만 저장해요. 내 사주 보기를 열면 사주 네 기둥, 올해 도달하는 나이, 기준 연도, 대운·세운과 관심 주제를 Cloudflare Worker를 통해 OpenAI에 보내 풀이를 생성합니다. 공개 생일 순위는 지원 범위에서 만든 날짜를 대상으로 계산해요.</p>
       <p>브라우저별 하루 한 번 방문과 풀이 시작·완료, 순위 펼치기 여부만 집계해요. 집계에는 출생 정보를 보내지 않아요.</p>
     </details>
     <details id="calculation-guide">
@@ -1871,7 +1871,7 @@ function disclosure(title, text, action, basis, expanded) {
 
 const modes = {
   daily: ['오늘의 운세 보기','생년월일로 오늘의 운세를 살펴보세요.','result-heading'],
-  profile: ['내 사주 보기','내가 강점을 쓰는 순간과 스스로 그 힘을 꺾는 순간을 살펴봐요.','profile-heading'],
+  profile: ['내 사주 보기','입력하면 이 기기에서 만세력을 계산하고, 계산한 명식과 운의 흐름을 OpenAI에 보내 나만의 풀이를 받습니다.','profile-heading'],
   'new-year': ['2027 신년운세 보기','생년월일을 입력하면 2027년의 재물·직장·가족운과 월별 풀이를 무료로 볼 수 있어요.','new-year-heading'],
 };
 
@@ -1885,6 +1885,7 @@ function selectMode(next, focus = false) {
   get('entry-title').textContent=title;
   get('entry-description').textContent=description;
   get('read-submit').textContent=title;
+  if (mode==='profile' && reading && get('classic-report')?.dispatchEvent) get('classic-report').dispatchEvent(new Event('classic-reading'));
   if (mode==='new-year' && reading) renderNewYear();
   if (reading && focus) {
     if (updateDate()) renderDaily();
@@ -2968,15 +2969,13 @@ function showReading(input) {
   selectedDay=0;
   selectedAge=null;
   reading=input;
-  const reportHost=get("classic-report");if (!reportHost?.dispatchEvent) renderProfile(pair[0]); else {reportHost.readingData={result:pair[0],terms:REFERENCE.terms,calendar:publicCalendar,tenGod:getTenGod};reportHost.dispatchEvent(new Event("classic-reading"));}
+  const reportHost=get("classic-report");if (!reportHost?.dispatchEvent) renderProfile(pair[0]); else {reportHost.readingData={result:pair[0],terms:REFERENCE.terms,calendar:publicCalendar,tenGod:getTenGod};}
   renderOutlook(pair[0].outlook);
   renderDaily();
   get('entry').hidden=true;
   get('result').hidden=false;
   selectMode(mode,true);
-    if (mode !== 'new-year' && (mode === 'daily' ? pair[0].daily : pair[0].profile.known > 0)) {
-      trackUsage(mode + '_completed');
-    }
+    if (mode === 'daily' && pair[0].daily) trackUsage('daily_completed');
   }
 
 function submit() {
@@ -3042,6 +3041,7 @@ get('mode-new-year').addEventListener('click',()=>openMode('new-year'));
 get('see-stem').addEventListener('click',()=>selectMode('profile',true));
 get('profile-to-year').addEventListener('click',()=>selectMode('new-year',true));
 get('daily-to-profile').addEventListener('click',()=>selectMode('profile',true));
+get('classic-report').addEventListener('ai-profile-ready',()=>trackUsage('profile_completed'));
 get('profile-to-daily').addEventListener('click',()=>{chooseDay(0);selectMode('daily',true);});
 document.addEventListener('visibilitychange',()=>{
   if (document.hidden) return;
@@ -3311,7 +3311,8 @@ if (privateQA) {
     if (!status.ok) return;
     const {months}=await status.json();
     localReportMonths=months;
-    if (mode==='new-year' && reading) renderNewYear();
+    if (mode==='profile' && reading && get('classic-report')?.dispatchEvent) get('classic-report').dispatchEvent(new Event('classic-reading'));
+  if (mode==='new-year' && reading) renderNewYear();
     get('local-order-state').textContent='검증 리포트를 열었어요.';
   };
 }
@@ -3336,7 +3337,8 @@ if (loopbackPreview) {
     const report=await reportRequest('read');
     localReportMonths=report.months;
     reportButton.hidden=true;
-    if (mode==='new-year' && reading) renderNewYear();
+    if (mode==='profile' && reading && get('classic-report')?.dispatchEvent) get('classic-report').dispatchEvent(new Event('classic-reading'));
+  if (mode==='new-year' && reading) renderNewYear();
     get('local-order-state').textContent='테스트 리포트가 열렸어요. 실제 결제는 발생하지 않았어요.';
   };
   document.defaultView?.addEventListener('pageshow',()=>{
