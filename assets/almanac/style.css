@@ -45,7 +45,7 @@ body::before,body::after{
 }
 body::before{left:0;background-position:left top}
 body::after{right:0;background-position:right top}
-.shell{position:relative}.year-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.year-tools a{color:#781f00;font-weight:700;padding:10px}.year-tools h1{font:700 1.45rem Gowun,serif;margin:0}
+.shell{position:relative}.year-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.year-tools h1{font:700 1.45rem Gowun,serif;margin:0}
 @media(max-width:700px){body::before,body::after{width:16px;background-size:auto min(100%,460px);opacity:.45}}
 
 @font-face{font-family:PlexMono;src:url(PlexMono.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -57,10 +57,6 @@ body::after{right:0;background-position:right top}
 #home-content:not([hidden]){gap:24px}
 .home-date,.ranking-header time,.result-input time{font-family:PlexMono,PlexKR,sans-serif;font-variant-numeric:tabular-nums}
 #profile-view>:not([hidden])+#classic-report,.reading-pane>p+h3{margin-block-start:20px}
-#daily-edition>label,#edition-file,.year-tools a{display:inline-flex;gap:8px;align-items:center;min-height:44px}
-#edition-file,.year-tools a{padding-inline:14px;color:#781f00;border:1px solid #d7cebc;border-radius:999px;background:#fffdf8}
-#daily-edition input{font:inherit;padding:6px;border:1px solid #c5b9a8;border-radius:8px}
-#daily-edition>label{margin-inline-end:8px}
 .pocket-nav{display:none}
 @media(max-width:700px){
  .shell,.mast-inner{width:calc(100% - 40px)}

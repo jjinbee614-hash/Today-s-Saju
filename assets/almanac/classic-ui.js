@@ -85,40 +85,26 @@ host.addEventListener('classic-reading',render);render();
 
 import {report} from './daily-editorial.js';
 const edition=document.getElementById('daily-edition');
-const dateField=document.getElementById('edition-date');
 const output=document.getElementById('edition-content').attachShadow({mode:'open'});
-let downloadUrl, lastDefault;
 function showEdition(){
  const data=edition.readingData;
  if(!data)return;
- if(lastDefault!==data.result.episodeDate){
-  dateField.value=data.result.episodeDate;
-  lastDefault=data.result.episodeDate;
- }
- const date=dateField.value||lastDefault;
- const file=document.getElementById('edition-file');
- if(downloadUrl)URL.revokeObjectURL(downloadUrl);
- file.removeAttribute('href');
+ const date=data.result.episodeDate;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<'1940-01-01'||date>'2030-12-31'){
-  output.textContent='조회 날짜는 1940~2030년 안에서 선택해 주세요.';return;
+  output.textContent='오늘의 운세는 1940~2030년 날짜를 지원합니다.';return;
  }
  const html=report({...data,sex:document.getElementById('classic-sex').value},date);
  const doc=new DOMParser().parseFromString(html,'text/html');
  const style=document.createElement('style');style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
  output.replaceChildren(style,...doc.body.children);
- downloadUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
- file.href=downloadUrl;file.download='오늘의 운세 '+date+'.html';
 }
-dateField.min='1940-01-01';dateField.max='2030-12-31';
 edition.addEventListener('edition',showEdition);
-dateField.addEventListener('change',showEdition);
 showEdition();
 
 const annualHost=document.getElementById('annual-edition');
 if(annualHost){
  const {annualReport}=await import('./annual-editorial.js?v=49e19b07ff');
  const root=annualHost.attachShadow({mode:'open'});
- let link;
  function renderAnnual(){
   if(!annualHost.readingData)return;
   const html=annualReport({...annualHost.readingData,sex:document.getElementById('classic-sex').value});
@@ -126,9 +112,6 @@ if(annualHost){
   const style=document.createElement('style');
   style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
   root.replaceChildren(style,...doc.body.children);
-  if(link)URL.revokeObjectURL(link);
-  link=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
-  document.getElementById('annual-download').href=link;
  }
  annualHost.addEventListener('annual',renderAnnual);
  renderAnnual();
