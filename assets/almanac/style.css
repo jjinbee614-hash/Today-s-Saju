@@ -36,10 +36,17 @@ body{background:#faf6ee;color:#24201b;font-family:var(--body)}
 .quick-profile{grid-column:1/-1;display:flex;align-items:center;gap:16px;background:#f4efe3;border:1px solid #d7cebc;border-radius:12px;padding:14px 20px}
 .quick-profile label{font:700 19px Gowun,serif}.quick-profile input{flex:1;min-width:0;max-width:20rem;background:#fffdf8}.quick-profile button{margin-left:auto;min-height:44px;border-radius:999px;border:0;background:#781f00;color:#fff;padding:8px 20px;font-weight:700}
 @media(max-width:700px){.quick-profile{display:grid;grid-template-columns:1fr auto;padding:14px;gap:8px}.quick-profile label{grid-column:1/-1}.quick-profile input{width:100%}.quick-profile button{padding-inline:12px;font-size:.86rem}}
-body::before,body::after{content:"";position:fixed;pointer-events:none;top:62px;bottom:0;width:clamp(10px,calc((100vw - 1160px)/2 - 8px),48px);background:url('four-plants.svg') center top/100% 760px repeat-y;opacity:.46;z-index:0}
-body::before{left:2px}body::after{right:2px;transform:scaleX(-1);background-position:center -345px}
+/* Each gutter reveals its own side of the same brush painting. */
+body::before,body::after{
+ content:"";position:fixed;pointer-events:none;top:62px;bottom:0;z-index:0;
+ width:clamp(20px,calc((100% - 1200px)/2 - 4px),230px);
+ background-image:url('sagunja-margins.webp');background-repeat:no-repeat;
+ background-size:auto min(100%,980px);mix-blend-mode:multiply;opacity:.59;
+}
+body::before{left:0;background-position:left top}
+body::after{right:0;background-position:right top}
 .shell{position:relative}.year-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.year-tools a{color:#781f00;font-weight:700;padding:10px}.year-tools h1{font:700 1.45rem Gowun,serif;margin:0}
-@media(max-width:700px){body::before,body::after{width:11px;background-size:25px 430px;opacity:.38}}
+@media(max-width:700px){body::before,body::after{width:16px;background-size:auto min(100%,460px);opacity:.45}}
 
 @font-face{font-family:PlexMono;src:url(PlexMono.woff2) format("woff2");font-weight:500;font-display:swap}
 .shell,.mast-inner{box-sizing:border-box;width:min(calc(100% - 64px),1200px);max-inline-size:1200px;margin-inline:auto}
