@@ -86,10 +86,13 @@ function monthExplorer(data,rows,curve){
  return '<fieldset class="month-picker"><legend>그래프에서 달을 선택하면 풀이가 바뀝니다</legend><div class="month-scroll"><div class="month-plot">'+curve+'<div class="month-targets">'+switches+'</div></div></div></fieldset>'+panels;
 }
 
-export function annualReport(data){
+export function annualReport(data,onFacts){
  const b=data.result.birth;
  if(!b.day || data.result.solarBirthDate>='2028-01-01')return '<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><p>2027년 연운을 읽으려면 해당 기간에 태어나 있고 일주가 확정되어야 합니다.</p></html>';
  const m=annualModel(data,2027),last=annualModel(data,2026),r=m.rows[1],y=r.y;
+ onFacts?.({scores:m.scores,months:m.rows.map(row=>[
+  ...row.parts.flatMap(part=>[part.y.hangul,part.p.hangul,part.decade.pillar?.hangul??null]),row.score,...row.scores.map(Math.round)
+ ])});
  const sign=data.tenGod(b.day.hs,y.hs).name, high=period(m.rows,Math.max),low=period(m.rows,Math.min);
  const natal=[b.year,b.month,b.day,b.hour].map(p=>p?.hangul||'미확정').join(' · ');
  const heading=['동료 사이에서 내 길을 정하는 해','쌓은 솜씨를 밖에 내놓는 해','누가 내 일을 다시 찾는지 보는 해','어려운 일을 고르는 눈이 필요한 해','배운 것을 내 판단으로 바꾸는 해'][r.annual];

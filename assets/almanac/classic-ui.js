@@ -117,39 +117,83 @@ async function render(){
 }
 host.addEventListener('classic-reading',render);render();
 
-import {report} from './daily-editorial.js';
-const edition=document.getElementById('daily-edition');
-const output=document.getElementById('edition-content').attachShadow({mode:'open'});
-function showEdition(){
- const data=edition.readingData;
- if(!data)return;
- const date=data.result.episodeDate;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<'1940-01-01'||date>'2030-12-31'){
-  output.textContent='오늘의 운세는 1940~2030년 날짜를 지원합니다.';return;
- }
- const html=report({...data,sex:document.getElementById('classic-sex').value},date);
- const doc=new DOMParser().parseFromString(html,'text/html');
- const style=document.createElement('style');style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
- output.replaceChildren(style,...doc.body.children);
-}
-edition.addEventListener('edition',showEdition);
-showEdition();
+import {report} from './daily-editorial.js?v=ai1';
+import {annualReport} from './annual-editorial.js?v=ai1';
 
-const annualHost=document.getElementById('annual-edition');
-if(annualHost){
- const {annualReport}=await import('./annual-editorial.js?v=49e19b07ff');
- const root=annualHost.attachShadow({mode:'open'});
- function renderAnnual(){
-  if(!annualHost.readingData)return;
-  const html=annualReport({...annualHost.readingData,sex:document.getElementById('classic-sex').value});
-  const doc=new DOMParser().parseFromString(html,'text/html');
-  const style=document.createElement('style');
-  style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
-  root.replaceChildren(style,...doc.body.children);
+function connectEdition(annual){
+ const host=document.getElementById(annual?'annual-edition':'daily-edition');
+ const view=document.getElementById(annual?'new-year-view':'daily-view');
+ const root=(annual?host:document.getElementById('edition-content')).attachShadow({mode:'open'});
+ let active;
+ async function renderEdition(){
+  if(!host.readingData||view.hidden)return;
+  const data={...host.readingData,sex:document.getElementById('classic-sex').value};
+  const {birth,solarBirthDate,episodeDate}=data.result;
+  if(active?.source===data.result&&active.sex===data.sex)return;
+  const current={source:data.result,sex:data.sex};
+  const previous=active;
+  active=current;
+  try{
+   let facts;
+   const receive=value=>{facts=value;};
+   const html=annual?annualReport(data,receive):report(data,episodeDate,receive);
+   const doc=new DOMParser().parseFromString(html,'text/html');
+   if(facts){
+    const year=annual?2027:Number(episodeDate.slice(0,4));
+    const body=JSON.stringify({age:year-Number(solarBirthDate.slice(0,4)),pillars:['year','month','day','hour'].map(k=>birth[k]?.hangul??null),...facts});
+    current.key=body;
+    const status=document.createElement('p');status.setAttribute('role','status');
+    status.textContent=annual?'원국과 열두 달의 흐름을 함께 읽고 있어요.':'내 사주와 오늘의 일진을 함께 읽고 있어요.';
+    root.replaceChildren(status);
+    current.promise=previous?.key===body?previous.promise:fetch('https://saju-proxy.jjinbee614.workers.dev/'+(annual?'annual':'daily'),{
+     method:'POST',headers:{'Content-Type':'application/json'},body,credentials:'omit',referrerPolicy:'no-referrer'
+    }).then(async response=>{
+     const result=await response.json();
+     if(!response.ok||!result.report)throw Error(result.error||'운세를 불러오지 못했습니다.');
+     return result.report;
+    });
+    const reading=await current.promise;
+    if(active!==current)return;
+    doc.querySelector('.intro h1').textContent=reading['제목'];
+    doc.querySelector('.intro p').textContent=reading['총평'];
+    const fields=annual?['직업','재물','가족','건강']:['재물','연애','직업','건강'];
+    doc.querySelectorAll('.area').forEach((area,i)=>{
+     area.querySelector('p').textContent=reading[fields[i]];
+     area.querySelector('.why')?.remove();
+    });
+    doc.querySelectorAll('.band article').forEach((area,i)=>{
+     const paragraphs=area.querySelectorAll('p');
+     paragraphs[paragraphs.length-1].textContent=reading['구간'+(i+1)];
+     area.querySelector('small')?.remove();
+    });
+    if(annual){
+     doc.querySelectorAll('.month-note').forEach((note,i)=>{
+      const month=(i+1)+'월';
+      note.querySelector('p').textContent=reading[month+'근거'];
+      note.querySelectorAll('dd').forEach((dd,j)=>{dd.textContent=reading[month+['재물','직장','가족'][j]];});
+     });
+     doc.querySelectorAll('.sheet > .panel > p').forEach(p=>{
+      const label=p.querySelector('b');
+      if(label)p.replaceChildren(label,' '+reading[parseInt(label.textContent,10)+'월근거']);
+     });
+    }
+   }
+   const style=document.createElement('style');style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
+   root.replaceChildren(style,...doc.body.children);
+  }catch(error){
+   if(active!==current)return;
+   active=null;
+   const message=document.createElement('p');message.setAttribute('role','alert');
+   message.textContent=error.message==='Failed to fetch'?'연결을 확인한 뒤 다시 시도해 주세요.':error.message;
+   const retry=document.createElement('button');retry.type='button';retry.textContent='운세 다시 받기';retry.onclick=renderEdition;
+   root.replaceChildren(message,retry);
+  }
  }
- annualHost.addEventListener('annual',renderAnnual);
- renderAnnual();
+ host.addEventListener(annual?'annual':'edition',renderEdition);
+ renderEdition();
 }
+connectEdition(false);
+connectEdition(true);
 
 const mobileNav = document.querySelector('.pocket-nav');
 if (mobileNav) {
