@@ -172,10 +172,13 @@ function periodScene(birth,pair,background,age,tenGod){
   if(base===4&&lead===0)opening+=' 예전의 인연이 다시 연결되더라도, 모임을 계속 이끌지 한 사람의 조언자로 참여할지는 내가 선택할 수 있는 흐름이에요.';
  }
  const meanings={비견:'내 판단으로 선택하는 힘',겁재:'동료와 힘을 합치고 성과를 나누는 일',식신:'반복해서 솜씨를 익히고 결과를 내는 힘',상관:'익숙한 방식을 고쳐 새 결과를 만드는 힘',정재:'꾸준히 들어와 남는 몫',편재:'새 거래와 수입원을 만나는 일',정관:'공식적인 기준에 따라 인정받는 일',편관:'부담이 큰 일을 맡아 역량을 드러내는 일',정인:'익힌 지식을 검증받고 전하는 힘',편인:'한 분야의 예외와 복잡한 문제를 깊게 읽는 힘'};
- const reasons=['태어난 날의 '+glyph(day)+' 기준으로 이번 '+glyph(stem)+'의 이름은 '+sign+'입니다. 여기서는 ‘'+meanings[sign]+'’으로 풉니다. 지지 '+pair[1]+'('+('子丑寅卯辰巳午未申酉戌亥'[branch])+')에서는 '+themeWords[base]+'도 함께 살핍니다.'];
+ const reasons=['태어난 날의 '+glyph(day)+' 기준으로 이번 '+glyph(stem)+'의 이름은 '+sign+'입니다. 쉽게 풀면 ‘'+meanings[sign]+'’을 뜻합니다. 지지 '+pair[1]+'('+('子丑寅卯辰巳午未申酉戌亥'[branch])+')에서는 '+themeWords[base]+'도 함께 살핍니다.'];
  if(background){
   const focus=['내 몫을 정하는 일','내가 만들어 보여준 결과','거래와 실제 보상','공식적인 평가','그동안 익힌 지식'][back[0]];
   reasons.push(background+' 대운에서 중심이 되는 것은 '+focus+'입니다.');
+ }
+ if(background && background[1]===pair[1]){
+  reasons.push('대운과 세운에 같은 지지 '+pair[1]+' 글자가 겹쳐, '+themeWords[base]+'의 주제가 평소보다 두드러지는 해로 읽어요.');
  }
  const context=clash||echo||match;
  if(clash)reasons.push('원국의 '+clash[1].hangul+' 자리와 이번 '+pair+'의 지지는 서로 마주 봅니다. '+clash[0]+'에서 익숙한 관계나 방식을 바꿔야 할 때 이 흐름을 체감하기 쉬워요.');
