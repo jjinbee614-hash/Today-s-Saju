@@ -1,4 +1,4 @@
-import {cityClock,interpret} from './classic-reading.js?v=64fc47cd0b';
+import {cityClock,interpret} from './classic-reading.js?v=e9b3b4acc0';
 import {autoChart} from './classic-cycles.js';
 const host=document.getElementById('classic-report');
 const quickForm=document.getElementById('quick-profile');

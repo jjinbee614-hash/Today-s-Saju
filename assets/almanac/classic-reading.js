@@ -103,6 +103,78 @@ function readPattern(birth, pillars, roots, role, intimacy, tenGod) {
  return {personality:character[settingGroup]+' '+partnerEvidence+' '+lens[partner],money:source+' '+partnerEvidence+' '+moneyScenes[partner],work:work[settingGroup]+' '+setting+' '+partnerEvidence+' '+lens[partner]};
 }
 
+const themeWords=['동료와 경쟁','표현과 기술','재물과 거래','선발과 평가','배움과 자격'];
+function periodSigns(day,pair){
+ return [group(day,stems.indexOf(pair[0])),group(day,main({eb:branches.indexOf(pair[1])}))];
+}
+function timingReading(birth,pair,background,age){
+ const day=birth.day.hs;
+ const natal=[['월주',birth.month],['연주',birth.year],['시주',birth.hour],['일주',birth.day]].filter(([,p])=>p);
+ const moving=periodSigns(day,pair);
+ const backdrop=background?periodSigns(day,background):[];
+ // A pathway is strongest when its two different themes meet across layers.
+ // 3 = both in this period, 2 = one in its decade, 1 = one in the natal chart.
+ function pathway(first,second){
+  for(const [level,partners] of [[3,moving],[2,backdrop],[1,natal.flatMap(([,p])=>[group(day,p.hs),group(day,main(p))])]]){
+   for(const [a,b] of [[first,second],[second,first]]){
+    if(!moving.includes(a)||!partners.includes(b))continue;
+    let reason;
+    if(level===3)reason=pair+' 안에 '+themeWords[a]+'의 기운과 '+themeWords[b]+'의 기운이 함께 들어옵니다.';
+    if(level===2)reason=pair+'에서 읽히는 주제는 '+themeWords[a]+'이고, '+background+' 대운이 보태는 쪽은 '+themeWords[b]+'입니다.';
+    if(level===1){
+     const [place,p]=natal.find(([,p])=>group(day,p.hs)===b||group(day,main(p))===b);
+     reason=pair+'에서 읽히는 '+themeWords[a]+'의 기운이 태어날 때의 '+place+' '+p.hangul+'에 있는 '+themeWords[b]+'의 기운과 만납니다.';
+    }
+    return {level,reason};
+   }
+  }
+  return {level:0,reason:''};
+ }
+ const earning=pathway(1,2), career=pathway(4,3), competition=pathway(0,2);
+ const label=['내 판단과 동료 관계','내 솜씨를 보여줄 기회','재물의 기회와 내 몫','직장에서 인정받을 기회','공부와 전문성을 쌓는 시기'][moving[0]];
+ let title=label, prose='';
+ if(age<18){
+  title=['친구 사이에서 내 자리를 찾는 시기','배운 것을 보여주는 재미','내 손으로 끝내며 자신감이 붙는 시기','선발과 시험에 눈길이 가는 시기','좋은 설명을 만나 실력이 자라는 시기'][moving[0]];
+  prose=scene(age,moving[0])+' '+(career.level?'배운 내용이 시험이나 발표에서 어떻게 평가되는지 경험하기 좋은 흐름입니다. '+career.reason:moving[0]===moving[1]?toneForPair():scene(age,moving[1]));
+ }else if(earning.level && earning.level>=career.level){
+  title='익힌 기술이 수입으로 이어지는 시기';
+  prose=earning.reason+' 명리에서는 만드는 힘과 값을 받고 주고받는 힘이 이어질 때 재물 기회가 구체화된다고 읽어요. '+(age<28?'첫 유급 의뢰를 받거나 실습에서 익힌 기술로 일자리를 얻는 장면이 가깝습니다.':'예전에 맡긴 사람이 다시 찾아와 같은 일을 정기적으로 부탁한다면, 일회성 보수가 꾸준한 수입으로 바뀌는 모습이에요.');
+  if(competition.level)prose+=' 함께 맡는 일이라면 주문이 늘어도 여러 사람이 나눌 몫까지 커져 내게 남는 돈은 다를 수 있어요.';
+ }else if(career.level){
+  title=age<28?'배운 것이 선발의 근거가 되는 시기':'전문성이 직책으로 이어지기 쉬운 시기';
+  prose=career.reason+' 배운 것에 공식적인 평가가 따라붙는 조합이에요. '+(age<28?'원하던 과정의 선발이나 첫 채용에서 익힌 기술을 직접 보여줄 자리가 여기에 해당해요.':'어려운 일을 해결한 경험이 다음 책임자를 고르는 근거가 될 때 승진운이 살아납니다. 대신 결원만 메우는 자리라면 업무만 늘고 직함이 따라오는 데 시간이 걸릴 수 있어요.');
+ }else if(competition.level){
+  title='함께 벌 기회와 몫을 나눌 일이 겹치는 시기';
+  prose=competition.reason+' 사람을 통해 일이 들어오는 만큼 보상도 여럿에게 나뉘기 쉽다고 읽어요. 공동 작업이 커지는 것과 내 자산이 늘어나는 것 사이에 차이가 생기는 시기입니다.';
+ }else{
+  prose=scene(age,moving[0])+' '+toneForPair();
+ }
+ function toneForPair(){return pair+'의 첫 글자는 '+themeWords[moving[0]]+', 뒤 글자의 중심 기운은 '+themeWords[moving[1]]+' 쪽으로 읽습니다.';}
+ const branch=branches.indexOf(pair[1]);
+ if(age>=18 && earning.level && career.level){
+  prose+=earning.level>=career.level?' 일터에서도 쌓아 둔 전문성을 평가받을 여지가 있습니다. '+career.reason:' 재물 쪽에서는 직접 해낸 일에 대가가 붙는 흐름도 겹칩니다. '+earning.reason;
+ }
+ const contact=[['가까운 관계',birth.day],['학교나 일터',birth.month],['오래 이어온 인연',birth.year],['내가 마무리하는 일',birth.hour]].find(([,p])=>p&&Math.abs(branch-p.eb)===6);
+ if(contact)prose+=' '+contact[1].hangul+'의 '+contact[1].earthly+' 자리와 이번 '+pair+'의 지지는 서로 마주 보는 글자예요. '+contact[0]+'에서 익숙한 방식이 바뀔 때는 새 기회에 적응하는 부담도 함께 읽습니다.';
+ if(birth.month){
+  const season=birth.month.eb, summer=[5,6,7].includes(season),winter=[11,0,1].includes(season);
+  const incoming=[stems.indexOf(pair[0]),main({eb:branch})].map(i=>Math.floor(i/2));
+  if((summer&&incoming.includes(4))||(winter&&incoming.includes(1))){
+   prose+=' '+seasons[season]+'의 '+birth.month.hangul+'월에 태어난 이 원국에서는 계절도 함께 살펴요. '+(summer?'이번 물 기운은 여름의 열기를 식히는 글자여서, 서둘러 마쳐야 했던 일을 다시 다듬고 보여줄 여유로 풀이합니다.':'이번 불 기운은 겨울에 온기를 더하는 글자여서, 조용히 준비해 온 일을 밖으로 꺼낼 계기로 풀이합니다.');
+  }else if(!contact){
+   const echoed=natal.find(([,p])=>p.eb===branch);
+   if(echoed)prose+=' 이번 '+pair+'의 뒷글자는 원국의 '+echoed[0]+' '+echoed[1].hangul+'에도 있어요. 이 자리에서 읽는 '+themeWords[group(day,main(echoed[1]))]+' 문제가 다시 관심의 중심에 서기 쉽습니다.';
+  }
+ }
+ return {title,prose,earning:earning.level,career:career.level,age};
+}
+function strongestWindows(rows,key){
+ const adult=rows.filter(row=>row.age>=18);
+ const strongest=Math.max(0,...adult.map(row=>row[key]));
+ if(!strongest)return '';
+ return adult.filter(row=>row[key]===strongest).map(row=>row.label).join(', ');
+}
+
 export function interpret(birth,cycle,year,birthYear,tenGod){
  const rows=[];
  const put=(h,t)=>rows.push([h,t]);
@@ -119,33 +191,41 @@ export function interpret(birth,cycle,year,birthYear,tenGod){
  put('원국을 한 문장으로','해야 할 일을 알아보고 현실을 꾸리는 힘과, 남의 기대까지 내 일로 받아들이는 습관이 함께 보입니다. 재물의 글자 '+wealth.map(p=>p.heavenly).join('·')+'에서 책임을 뜻하는 기운으로, 거기서 다시 나를 가르치고 돕는 '+visible.map(p=>p.heavenly).join('·')+' 쪽으로 이어지는 흐름을 읽었어요. 같은 부탁도 모든 마무리가 내게 남으면 부담이고, 결정권과 배울 사람이 따라오면 성장할 자리가 됩니다.');
  }
  const pattern=readPattern(birth,ps,roots,role,intimacy,tenGod);
+ const surface=ps.flatMap(p=>[Math.floor(p.hs/2),Math.floor(main(p)/2)]);
+ const distribution=[...elements].map((e,i)=>e+' '+surface.filter(n=>n===i).length).join(' · ');
+ const tucked=[...elements].filter((e,i)=>!surface.includes(i)&&ps.some(p=>[...hidden[p.eb]].some(c=>elements[Math.floor(han.indexOf(c)/2)]===e)));
+ put('원국 · 겉과 속에서 다르게 보이는 힘','확인된 '+ps.length+'개 기둥의 겉글자는 '+distribution+'입니다. '+(tucked.length?'겉에 없는 '+tucked.join('·')+' 기운도 지지 안에는 숨어 있어요. 겉글자 개수만으로 그 성향이 없다고 단정하기 어려운 이유입니다.':'같은 개수라도 태어난 계절과 어느 자리에 놓였느냐에 따라 읽는 방식이 달라져요.'));
  put('성격 · 힘을 쓸 때와 지나칠 때',pattern.personality);
+ if(role!==null){
+  put('성격 · 밖에서 보이는 모습과 가까워진 뒤의 모습','일터나 모임을 읽는 월주 '+birth.month.hangul+'에서는 '+themeWords[role]+', 사적인 관계를 읽는 일주 '+birth.day.hangul+'에서는 '+themeWords[intimacy]+'에 눈길이 갑니다. '+(role===intimacy?'두 자리에서 같은 성향이 반복돼 처음 만났을 때와 가까워진 뒤의 모습이 이어지기 쉬워요. ':'두 자리에서 강조하는 것이 달라 익숙한 사람 앞에서야 다른 면이 드러날 수 있어요. ')+['가까운 사이일수록 스스로 결정할 여지를 주는 사람 곁에서 편안함을 느끼기 쉽습니다.','마음에 걸리는 일을 함께 이야기하고 답을 찾아갈 때 신뢰가 깊어지는 쪽이에요.','밖에서는 아무렇지 않아 보였는데 집에 와서는 누가 내 수고를 알아줬는지가 오래 마음에 남을 수 있어요.','편한 사이일수록 사소한 약속이 어긋날 때 더 크게 실망하기 쉽습니다.','익숙한 사람 앞에서는 바로 답을 정하기보다 충분히 생각할 시간을 원하기 쉬워요.'][intimacy]);
+ }
  put('연애 · 가까워지면 드러나는 모습','가까운 관계를 살피는 일지 '+birth.day.earthly+'의 중심 글자는 '+glyph(main(birth.day))+'입니다. '+love[intimacy]);
  put('돈 · 재산이 쌓이는 방식',pattern.money);
  put('직업 · 어떤 환경에서 인정받나',pattern.work);
  const periods=(cycle.luck||'').split('\n').filter(Boolean).map(line=>{const [range,pair]=line.split(' '),[a,b]=range.split('-').map(Number);return {range,pair,a,b,g:group(day,stems.indexOf(pair[0]))};});
  put('대운 · 삶의 시기에 따라 달라지는 무대',periods.length?cycle.direction+'으로 약 '+cycle.startAge+'세부터 시작합니다. 교체 나이는 반올림한 값이고, 아래 장면은 전통 해석의 예시입니다.':cycle.settings.split(' · ').at(-1));
- for(const p of periods){
- const endScene=scene(p.b,p.g),startScene=scene(p.a,p.g);
- put(p.a+'~'+p.b+'세 · '+p.pair+' · '+names[p.g],tone[tenGod(day,stems.indexOf(p.pair[0])).name]+' '+startScene+(startScene!==endScene?' 이 대운 후반에는 '+endScene:''));
+ const decades=periods.map(p=>({...timingReading(birth,p.pair,null,p.a),label:p.a+'~'+p.b+'세 '+p.pair}));
+ const years=cycle.annual.split('\n').filter(l=>Number(l.slice(0,4))>=year).slice(0,11).map(line=>{
+  const [y,pair]=line.split(' '),age=Number(y)-birthYear;
+  const current=periods.find(p=>p.a<=age&&age<=p.b);
+  const reading=timingReading(birth,pair,current?.pair,age);
+  const sign=tenGod(day,stems.indexOf(pair[0])).name;
+  const context=current?current.pair+' 대운'+(age===current.a?'으로 넘어가는 무렵':' 안에서 읽는 해')+'입니다. ':'세운과 확인된 원국을 기준으로 읽었습니다. ';
+  const officeYear=group(day,stems.indexOf(pair[0]))===3&&age>=28;
+  const title=current?.g===1&&officeYear?'내가 만든 성과가 승진 심사에 오르는 해':
+   current?.g===2&&officeYear?'맡은 사업이나 예산의 성과로 평가받는 해':reading.title;
+  return {...reading,title,label:y+'년 '+pair,prose:context+reading.prose+' '+tone[sign]};
+ });
+ function showWindows(rows){
+  for(const [key,label] of [['earning','재물운이 두드러지는 때'],['career','선발·승진운이 두드러지는 때']]){
+   const windows=strongestWindows(rows,key);
+   if(windows)put(label,windows+'. '+(key==='earning'?'표시된 성인 시기 가운데 솜씨를 결과물로 내놓는 힘과 그 대가를 받는 힘이 가장 가깝게 만나는 구간입니다. 실제 자산 규모와 수익은 일과 생활 여건에 따라 달라져요.':'배운 것이 자격이나 공적인 평가로 이어지는 연결이 가장 뚜렷한 구간입니다. 선발이나 승진 자리가 열릴 때 이 흐름이 드러나기 쉬워요.'));
+  }
+  for(const row of rows)put(row.label+' · '+row.title,row.prose);
  }
- put('세운 · 입춘을 기준으로 읽는 한 해','대운은 그 시기에 오래 이어지는 배경이고 세운은 그 안에서 한 해 동안 두드러지는 주제입니다.');
- for(const line of cycle.annual.split('\n').filter(l=>Number(l.slice(0,4))>=year).slice(0,11)){
- const [y,pair]=line.split(' '),age=Number(y)-birthYear;
- const current=periods.find(p=>p.a<=age&&age<=p.b);
- const g=group(day,stems.indexOf(pair[0])),branch=branches.indexOf(pair[1]);
- const clash=[['일상과 가까운 관계',birth.day],['학교나 일터',birth.month],['오래된 인연',birth.year],['내가 마무리하는 일',birth.hour]].find(([,p])=>p&&Math.abs(branch-p.eb)===6);
- const overlap=ps.find(p=>p.eb===branch);
- const background=current?(age===current.a?'대운 교체 무렵입니다. ':current.pair+' 대운의 주제는 '+names[current.g]+'입니다. '):'';
- const interaction=age>=28&&current?.g===1?[
- '내가 직접 해 본 경험을 바탕으로 남과 다른 선택을 말할 때입니다.',
- '대운과 세운 모두 표현에 힘이 실립니다. 혼자 고치던 것을 실제로 보여줄 상대가 있을 때 흐름이 살아납니다.',
- '이 대운에서 익힌 것을 밖에 내놓았을 때 실제로 필요로 하는 사람을 만나는 조합입니다.',
- '내 의견을 내놓는 힘과 외부의 평가가 만납니다. 개선안을 기다리는 곳에서는 기회가 되고, 정해진 답을 요구하는 곳에서는 마찰로 느껴지기 쉽습니다.',
- '배운 것을 자기 말로 설명하는 과정에서 이해가 깊어집니다. 자료만 늘고 써보는 자리가 없으면 변화는 더딜 수 있습니다.'
- ][g]:'';
- put(y+'년 '+pair+' · '+tenGod(day,stems.indexOf(pair[0])).name,background+tone[tenGod(day,stems.indexOf(pair[0])).name]+(interaction?' '+interaction:'')+(age<28?' '+scene(age,g):'')+(clash?' '+clash[1].hangul+'의 끝 글자와 올해의 끝 글자가 충을 이루므로 '+clash[0]+'에 변화가 생길 가능성도 함께 읽습니다.':overlap?' 원국의 '+overlap.hangul+'에도 같은 지지가 있어 익숙한 상황에서 그 주제를 다시 만나는 해로 읽습니다.':''));
- }
+ showWindows(decades);
+ put('세운 · 입춘부터 읽는 한 해','대운은 약 10년간 이어지는 환경이고 세운은 그 안에서 해당 연도에 들어오는 기운입니다. 아래는 '+year+'년부터 '+(year+10)+'년까지의 비교예요.');
+ showWindows(years);
  if(role!==null){
  const strengths=[names[role],names[intimacy],...ps.map(p=>names[group(day,p.hs)])];
  put('마지막 평가 · 어디서 나를 소모하는가','이 명식에서 함께 살핀 축은 '+[...new Set(strengths)].slice(0,3).join(' · ')+'입니다. '+(role===3&&intimacy===2?'일터에서는 책임감으로, 가까운 사이에서는 다정함으로 남의 짐을 들어 주기 쉽습니다. 둘이 겹치면 하루 종일 남을 도왔는데 정작 내 일을 시작할 시간이 없을 수 있어요.':character[role].split('. ').at(-1)));
