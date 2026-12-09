@@ -1,4 +1,4 @@
-import {cityClock,interpret} from './classic-reading.js';
+import {cityClock,interpret} from './classic-reading.js?v=64fc47cd0b';
 import {autoChart} from './classic-cycles.js';
 const host=document.getElementById('classic-report');
 const quickForm=document.getElementById('quick-profile');
@@ -116,7 +116,7 @@ showEdition();
 
 const annualHost=document.getElementById('annual-edition');
 if(annualHost){
- const {annualReport}=await import('./annual-editorial.js');
+ const {annualReport}=await import('./annual-editorial.js?v=49e19b07ff');
  const root=annualHost.attachShadow({mode:'open'});
  let link;
  function renderAnnual(){

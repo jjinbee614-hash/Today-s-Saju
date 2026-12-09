@@ -41,7 +41,6 @@ const work=[
  '문제가 생겼을 때 기준을 세우고 끝까지 책임지는 자리에서 신뢰를 얻습니다. 일을 맡기는 사람과 결정을 내리는 사람이 늘 따로라면, 유능할수록 뒷수습만 더 많이 맡을 수 있어요.',
  '흩어진 정보를 익혀 다른 사람도 쓸 수 있게 정리하는 일에 힘이 실립니다. 배울 기회가 많아도 내 판단을 시험할 자리가 없다면 준비만 길어질 수 있어요.'
 ];
-const sharp=['상대가 다른 길을 골랐을 뿐인데, 왜 당신은 벌써 승패를 따지고 있나요?','좋은 생각이 그렇게 많다면, 남이 실제로 써 본 것은 어느 것인가요?','당신이 먼저 다 해 놓고, 상대가 한 번도 나서지 않았다고 섭섭해하고 있지는 않나요?','당신에게 맡기면 마음이 놓인다는 그 말, 정작 당신도 마음이 놓인다는 뜻입니까?','틀릴 일이 없는 곳에서만 준비한다면, 언제 당신 판단이 맞는지 알 수 있을까요?'];
 // Each column is a relationship to the day stem; each row is a life stage.
 const stages=[
  ['놀이와 공부에서 친구와 다른 내 취향을 발견하는 때예요.','그림이나 이야기처럼 배운 것을 내 방식으로 보여주는 때예요.','준비물을 챙기거나 모둠에서 맡은 일을 해내며 자신감을 얻는 때예요.','선생님과 집의 기대 사이에서 실수해도 다시 해보는 경험이 중요한 때예요.','혼자 막혔던 것을 차분히 알려주는 어른에게 배우는 때예요.'],
@@ -83,7 +82,6 @@ function readPattern(birth, pillars, roots, role, intimacy, tenGod) {
    personality:'낯선 자리에서는 모르는 걸 잘 물어보면서도, 막상 일이 벅차면 그 말은 늦게 꺼내기 쉽습니다. '+setting+' '+topic(teacher)+' 배우고 도움받는 힘을 뜻합니다. '+rootText+' 누군가 곁에서 같이 생각해 줄 때 비로소 그동안 혼자 얼마나 무리했는지 알아차리는 모습이에요.',
    money:source+' '+(money.length?'정해진 몫이 있어도 부탁을 어디까지 들어주느냐에 따라 손에 남는 돈이 달라지는 모습입니다.':'돈을 모으는 방식은 맡은 일과 배울 기회를 함께 살펴 읽습니다.')+' 예를 들면 단골이 늘어도 매번 추가 작업을 같은 값에 해 주면, 늘어나는 건 재산보다 일하는 시간입니다. 태어난 달에 두드러진 책임감이 돈을 받는 자리에서도 작용한다고 읽은 거예요.',
    work:'누군가의 설명을 듣고 막혔던 일을 스스로 풀어낼 때 실력이 드러나는 쪽입니다. '+topic(teacher)+' 배움과 전수를 뜻하고, 태어난 달은 평가와 책임을 강조합니다. 같은 실수라도 이유를 짚어 주는 선배 밑에서는 다음번에 혼자 판단할 경험이 남지만, 뒷수습만 넘기는 상사 밑에서는 경력이 쌓여도 질문할 기회부터 줄어들 수 있어요.',
-   last:'부탁은 한 번에 들어주면서, 내가 도움이 필요하다는 말은 왜 세 번씩 삼키나요?'
   };
  }
  if (peer.length && money.length && roots.length) {
@@ -91,7 +89,6 @@ function readPattern(birth, pillars, roots, role, intimacy, tenGod) {
    personality:'여럿이 함께할 때도 내 판단을 쉽게 접지 않는 쪽입니다. '+rootText+' '+topic(peer)+' 나와 나란히 서는 동료나 경쟁자를 뜻합니다. 남들이 놓친 점을 먼저 발견하는 데 이 힘을 쓰면 든든하지만, 내 의견이 채택됐는지에 매달리면 일이 잘 끝나도 마음은 개운하지 않을 수 있어요.',
    money:source+' 그 곁에서 '+topic(peer)+' 함께 일하고 몫을 나눌 사람을 뜻합니다. 혼자 마친 일은 얼마를 벌었는지 분명해도, 여럿이 키운 일은 매출이 커지는 것과 내 재산이 느는 것이 별개예요. 같은 팀에서 계속 일감을 따 오는데도 내 몫은 그대로인 장면으로 읽을 수 있습니다.',
    work:setting+' '+topic(peer)+' 동료 사이에서 자기 실력을 겨루는 힘입니다. '+(office.length?topic(office)+' 조직의 공식적인 평가를 뜻해요. 아이디어를 냈을 때 최종 결정까지 맡아 본 경험이 경력에 남는다고 읽습니다. ':'같은 오행의 뿌리도 있어 자기 판단을 밀고 갈 힘이 보입니다. ')+'그래서 여러 안을 놓고 어느 쪽이 나은지 직접 판단하는 자리에서 강점이 보입니다. 다만 함께 만든 성과를 두고 매번 누가 옳았는지부터 가리면, 다음번에는 사람들이 덜 완성된 아이디어를 당신 앞에 꺼내기 어려워져요.',
-   last:'팀이 내 의견대로 움직인 날과 내 실력이 인정받은 날을 같은 날로 세고 있지는 않나요?'
   };
  }
  const settingGroup = role ?? intimacy;
@@ -103,7 +100,7 @@ function readPattern(birth, pillars, roots, role, intimacy, tenGod) {
  const lens = [ '동료와 나란히 설 때 내 선택이 더 또렷해집니다.', '생각을 밖에 내놓고 반응을 볼 때 내 판단이 또렷해집니다.', '누군가에게 실제로 필요한 일을 맡으면 막연하던 생각이 구체적으로 바뀝니다.', '누가 어떤 기준으로 평가하는지 분명할 때 힘을 쓰기 쉽습니다.', '이유를 듣고 내 것으로 익힐 시간이 있을 때 판단이 깊어집니다.' ];
  const partnerEvidence = at(partner).length ? describe(at(partner))+'에서 ‘'+names[partner]+'’의 성격을 함께 읽습니다.' : '확인된 지지 '+pillars.filter(p=>group(day,main(p))===partner).map(p=>p.hangul).join('·')+'에서도 ‘'+names[partner]+'’의 성격을 읽습니다.';
  const moneyScenes = ['함께 벌 때는 일감이 늘어나는 속도와 내 몫이 커지는 속도가 다를 수 있습니다.', '혼자 익힌 솜씨를 누군가 다시 찾을 때, 들인 시간이 다음 일의 밑천이 되는 식입니다.', '한번 맺은 거래가 이어질 때 생활의 여유가 붙는 흐름으로 읽어요.', '일이 커졌을 때 보상도 함께 달라지는지가 손에 남는 몫을 가릅니다.', '배운 것을 반복해서 써먹을 자리가 생길 때 들인 시간과 비용이 되돌아오기 쉽습니다.'];
- return {personality:character[settingGroup]+' '+partnerEvidence+' '+lens[partner],money:source+' '+partnerEvidence+' '+moneyScenes[partner],work:work[settingGroup]+' '+setting+' '+partnerEvidence+' '+lens[partner],last:sharp[partner]};
+ return {personality:character[settingGroup]+' '+partnerEvidence+' '+lens[partner],money:source+' '+partnerEvidence+' '+moneyScenes[partner],work:work[settingGroup]+' '+setting+' '+partnerEvidence+' '+lens[partner]};
 }
 
 export function interpret(birth,cycle,year,birthYear,tenGod){
@@ -153,6 +150,5 @@ export function interpret(birth,cycle,year,birthYear,tenGod){
  const strengths=[names[role],names[intimacy],...ps.map(p=>names[group(day,p.hs)])];
  put('마지막 평가 · 어디서 나를 소모하는가','이 명식에서 함께 살핀 축은 '+[...new Set(strengths)].slice(0,3).join(' · ')+'입니다. '+(role===3&&intimacy===2?'일터에서는 책임감으로, 가까운 사이에서는 다정함으로 남의 짐을 들어 주기 쉽습니다. 둘이 겹치면 하루 종일 남을 도왔는데 정작 내 일을 시작할 시간이 없을 수 있어요.':character[role].split('. ').at(-1)));
  }
- put('뼈 때리는 한마디',pattern.last);
  return rows;
 }
