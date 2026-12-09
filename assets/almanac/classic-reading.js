@@ -107,7 +107,85 @@ const themeWords=['동료와 경쟁','표현과 기술','재물과 거래','선�
 function periodSigns(day,pair){
  return [group(day,stems.indexOf(pair[0])),group(day,main({eb:branches.indexOf(pair[1])}))];
 }
-function timingReading(birth,pair,background,age){
+// Each sign describes a different way the period's leading stem acts on the natal day stem.
+const adultScenes={
+ 비견:['내 이름으로 이어가는 일','함께 일해 온 사람들 사이에서 내가 독자적으로 맡을 몫이 선명해집니다.'],
+ 겁재:['공동 성과를 나누는 갈림길','사람을 모아 이룬 성과가 커질수록 누가 결정하고 누가 보상을 받는지가 민감해지는 흐름입니다.'],
+ 식신:['꾸준히 만든 것이 다시 팔리는 때','한 번 선보인 솜씨를 같은 사람이 다시 찾을 때 일회성 보수가 정기 수입으로 이어지기 쉬워요.'],
+ 상관:['새 방식에 처음 값이 붙는 때','남들이 불편해하던 방식을 고쳐 보여 주면 그 해결책 자체가 제안이나 의뢰의 계기가 되기 쉬워요.'],
+ 정재:['오래 이어갈 수입과 내 몫','거래가 오래갈 조건이 갖춰지는 시기예요. 매출이 늘 때 비용과 수고를 빼고도 내 몫이 커지는지가 관건입니다.'],
+ 편재:['새로운 거래처가 열리는 때','기존 일 밖에서 사람을 만나며 수입원이 넓어질 수 있어요. 여러 제안이 동시에 오면 실제로 소화할 수 있는 양이 변수입니다.'],
+ 정관:['실적이 공식 평가에 오르는 때','그동안 누가 어떤 일을 해냈는지 가리는 자리에서 이름이 오르기 쉬운 흐름입니다.'],
+ 편관:['어려운 자리를 맡아 이름을 알리는 때','다들 선뜻 맡지 않는 일을 수습할 때 실력이 눈에 띄기 쉬워요. 다만 빈자리만 메우고 결정권은 받지 못하면 부담이 더 큽니다.'],
+ 정인:['경험이 공인된 실력이 되는 때','이미 해본 일을 교육·자격·추천으로 인정받을 기회가 두드러집니다.'],
+ 편인:['특정 문제를 깊이 아는 사람을 찾는 때','남들이 풀지 못한 문제를 놓고 내 의견을 따로 구하는 장면에 가깝습니다. 전문성이 알려져야 그 다음 의뢰도 이어져요.']
+};
+const laterScenes={
+ 비견:['내 생활을 내가 정하는 힘','함께해 온 사람과 가까이 지내면서도 하루를 보내는 방식은 스스로 고를 때 편해지기 쉬워요.'],
+ 겁재:['여럿이 나누는 일과 내 몫','모임이나 가족의 일에 힘을 보태면서, 어디까지 함께 부담할지 정하는 일이 중요해질 수 있어요.'],
+ 식신:['익숙한 손길을 전하는 기쁨','오랫동안 즐겨 온 일을 곁의 사람에게 직접 보여주는 데서 보람을 얻기 쉬워요.'],
+ 상관:['내 방식이 다음 사람에게 남는 때','오래 써 온 요령을 말이나 기록으로 풀어 주면 누군가가 자기 방식으로 이어갈 수 있어요.'],
+ 정재:['오래 유지할 생활의 기반','들어오는 몫과 정기적으로 필요한 몫이 맞아떨어질 때 생활에 여유가 붙는 흐름이에요.'],
+ 편재:['자원을 나누면서 선택권을 지키는 때','누구와 무엇을 나눌지 정할 일이 생기면 내 생활에 쓸 몫부터 분명해질 때 마음이 편해져요.'],
+ 정관:['경험 있는 사람으로 예우받는 때','오래 지켜 온 원칙 때문에 주위에서 중요한 결정을 앞두고 의견을 듣고 싶어 할 수 있어요.'],
+ 편관:['남의 짐을 덜어 주는 일에도 한도가 있는 때','집안이나 모임의 어려운 일을 의논하러 오는 사람이 있을 때, 판단을 도와주는 일과 뒷수습까지 맡는 일의 차이가 커져요.'],
+ 정인:['내가 겪은 일을 다음 사람에게 들려주는 때','오래 익힌 것을 차분히 설명해 줄 때 경험이 살아납니다. 누군가 같은 시행착오를 피하는 것이 가장 눈에 보이는 결실이에요.'],
+ 편인:['내 속도에 맞는 관심사를 깊이 누리는 때','여럿과 보조를 맞추는 일보다 오래 마음에 둔 취향을 한 사람과 깊이 나눌 때 만족을 느끼기 쉬워요.']
+};
+function periodScene(birth,pair,background,age,tenGod){
+ const day=birth.day.hs, stem=stems.indexOf(pair[0]), branch=branches.indexOf(pair[1]);
+ const sign=tenGod(day,stem).name;
+ const [lead,base]=periodSigns(day,pair);
+ const back=background?periodSigns(day,background):[];
+ const natal=[['일상과 가까운 사이',birth.day],['학교와 일터',birth.month],['오래된 인연',birth.year],['공들여 마무리하는 일',birth.hour]].filter(([,p])=>p);
+ const echo=natal.find(([,p])=>p.eb===branch);
+ const clash=natal.find(([,p])=>Math.abs(p.eb-branch)===6);
+ const match=natal.find(([,p])=>p.hs===stem);
+ let [title,opening]=(age>=60?laterScenes:adultScenes)[sign];
+ if(age<28){
+  const titles=age<18?['친구 사이에서 내 취향을 찾는 때','배운 것을 직접 보여주는 때','혼자 해낸 일이 자신감이 되는 때','시험과 모둠에서 인정받는 때','좋은 설명을 만나 이해가 깊어지는 때']:['동료와 내 진로가 갈라지는 때','첫 작품과 실습이 기회가 되는 때','내 생활을 스스로 꾸리는 때','첫 선발에서 역량을 보여주는 때','전공과 진로가 구체화되는 때'];
+  title=titles[lead];opening=scene(age,lead);
+ }else if(age<60&&lead===3&&background){
+  if(back[0]===1&&sign==='정관'){title='내가 만든 결과가 승진 심사의 근거가 되는 해';opening='직접 완성한 일이 누구의 실적인지 가려질 때 직책을 얻을 기회로 읽습니다.';}
+  if(back[0]===2){title='맡은 사업의 실적으로 평가받는 해';opening='새 직책을 놓고 경쟁한다면, 맡은 사업에서 실제로 얼마를 남겼는지가 중요한 평가 기준으로 떠오르는 흐름입니다.';}
+ }
+ // Interpret the combination before falling back to the leading stem alone.
+ if(age>=28&&age<60){
+  if(back[0]===1&&sign==='정인'){
+   title='직접 해낸 일이 자격이나 추천으로 남는 해';
+   opening='그동안 만든 결과물을 본 사람이 교육 담당이나 심사 대상자로 추천해 줄 때 경력이 한 단계 넓어지기 쉬워요. 올해 평가받는 대목은 같은 일을 다시 해도 믿을 만큼 실력이 쌓였는지입니다.';
+  }else if(back[0]===1&&sign==='편인'){
+   title='남들이 막힌 문제에서 내 전문성이 드러나는 해';
+   opening='평소 보여준 결과물 가운데 한 가지 특기가 눈에 띄기 쉬워요. 누군가 어려운 사례를 따로 가져와 “이건 어떻게 보세요?”라고 묻는 장면입니다. 그 판단에 실제 수요가 생기면 자문으로 이어질 여지도 있어요.';
+  }else if(back[0]===1&&lead===0){
+   title=sign==='겁재'?'팀 성과가 커질수록 내 몫이 갈리는 해':'내 이름으로 만든 것이 다음 기회를 부르는 해';
+   opening=sign==='겁재'?'여럿이 같은 결과물을 내고 공을 나누는 장면이 두드러져요. 함께하면 혼자 맡기 어려운 규모의 일도 들어오지만, 이름이 빠지면 다음 의뢰는 대표로 나선 사람에게 돌아갈 수 있습니다.':'내가 직접 완성한 일이 알려지면서 나를 지목하는 사람이 생기기 쉬워요. 전에 함께 일한 사람이 다시 찾는다면 독립적으로 맡을 기회가 됩니다.';
+  }else if(back[0]===2&&lead===1){
+   title=sign==='상관'?'새 해결책에 처음으로 대가가 붙는 해':'반복 의뢰가 안정된 수입으로 자리 잡는 해';
+  }else if(!background&&lead===2&&base===1){
+   title='솜씨와 그 값을 받을 기회가 한 시기에 들어오는 때';
+   opening='내가 해줄 수 있는 일과 그것을 필요로 하는 사람이 맞물릴 때 재물운이 가장 잘 드러납니다. 이미 반복해서 해 온 일이라면 같은 시간에 더 많은 가치를 인정받는 식이에요.';
+  }
+ }else if(age>=60){
+  if(clash&&lead===3)opening+=' 특히 '+clash[0]+'의 변화와 겹치므로, 대신 결정해 달라는 부탁을 받아도 내 생활 시간을 지킬 수 있는 관계가 편합니다.';
+  if(base===2&&sign==='편인')opening+=' 취미로 모은 물건이나 자료의 쓰임을 알아보는 사람이 생긴다면 간직할 것과 나눌 것을 내 뜻대로 고르는 즐거움도 있습니다.';
+  if(base===4&&lead===0)opening+=' 예전의 인연이 다시 연결되더라도, 모임을 계속 이끌지 한 사람의 조언자로 참여할지는 내가 선택할 수 있는 흐름이에요.';
+ }
+ const meanings={비견:'내 판단으로 선택하는 힘',겁재:'동료와 힘을 합치고 성과를 나누는 일',식신:'반복해서 솜씨를 익히고 결과를 내는 힘',상관:'익숙한 방식을 고쳐 새 결과를 만드는 힘',정재:'꾸준히 들어와 남는 몫',편재:'새 거래와 수입원을 만나는 일',정관:'공식적인 기준에 따라 인정받는 일',편관:'부담이 큰 일을 맡아 역량을 드러내는 일',정인:'익힌 지식을 검증받고 전하는 힘',편인:'한 분야의 예외와 복잡한 문제를 깊게 읽는 힘'};
+ const reasons=['태어난 날의 '+glyph(day)+' 기준으로 이번 '+glyph(stem)+'의 이름은 '+sign+'입니다. 여기서는 ‘'+meanings[sign]+'’으로 풉니다. 지지 '+pair[1]+'('+('子丑寅卯辰巳午未申酉戌亥'[branch])+')에서는 '+themeWords[base]+'도 함께 살핍니다.'];
+ if(background){
+  const focus=['내 몫을 정하는 일','내가 만들어 보여준 결과','거래와 실제 보상','공식적인 평가','그동안 익힌 지식'][back[0]];
+  reasons.push(background+' 대운에서 중심이 되는 것은 '+focus+'입니다.');
+ }
+ const context=clash||echo||match;
+ if(clash)reasons.push('원국의 '+clash[1].hangul+' 자리와 이번 '+pair+'의 지지는 서로 마주 봅니다. '+clash[0]+'에서 익숙한 관계나 방식을 바꿔야 할 때 이 흐름을 체감하기 쉬워요.');
+ else if(echo)reasons.push('원국의 '+echo[1].hangul+'에도 '+pair[1]+' 자리가 있어 '+echo[0]+'에서 이미 겪어 본 주제가 다시 부각된다고 읽습니다.');
+ else if(match)reasons.push('원국의 '+match[1].hangul+'에도 같은 천간이 있어 '+match[0]+'에서 평소 보이던 성향이 두드러지는 때로 읽습니다.');
+ if(!context&&birth.month)reasons.push('태어난 달 '+birth.month.hangul+'에서 중심이 되는 '+themeWords[group(day,main(birth.month))]+'의 주제 위에 이번 변화가 더해집니다.');
+ return {title,prose:[opening,...reasons].join(' ')};
+}
+
+function timingReading(birth,pair,background,age,tenGod){
  const day=birth.day.hs;
  const natal=[['월주',birth.month],['연주',birth.year],['시주',birth.hour],['일주',birth.day]].filter(([,p])=>p);
  const moving=periodSigns(day,pair);
@@ -118,58 +196,17 @@ function timingReading(birth,pair,background,age){
   for(const [level,partners] of [[3,moving],[2,backdrop],[1,natal.flatMap(([,p])=>[group(day,p.hs),group(day,main(p))])]]){
    for(const [a,b] of [[first,second],[second,first]]){
     if(!moving.includes(a)||!partners.includes(b))continue;
-    let reason;
-    if(level===3)reason=pair+' 안에 '+themeWords[a]+'의 기운과 '+themeWords[b]+'의 기운이 함께 들어옵니다.';
-    if(level===2)reason=pair+'에서 읽히는 주제는 '+themeWords[a]+'이고, '+background+' 대운이 보태는 쪽은 '+themeWords[b]+'입니다.';
-    if(level===1){
-     const [place,p]=natal.find(([,p])=>group(day,p.hs)===b||group(day,main(p))===b);
-     reason=pair+'에서 읽히는 '+themeWords[a]+'의 기운이 태어날 때의 '+place+' '+p.hangul+'에 있는 '+themeWords[b]+'의 기운과 만납니다.';
-    }
-    return {level,reason};
+    return level;
    }
   }
-  return {level:0,reason:''};
+  return 0;
  }
- const earning=pathway(1,2), career=pathway(4,3), competition=pathway(0,2);
- const label=['내 판단과 동료 관계','내 솜씨를 보여줄 기회','재물의 기회와 내 몫','직장에서 인정받을 기회','공부와 전문성을 쌓는 시기'][moving[0]];
- let title=label, prose='';
- if(age<18){
-  title=['친구 사이에서 내 자리를 찾는 시기','배운 것을 보여주는 재미','내 손으로 끝내며 자신감이 붙는 시기','선발과 시험에 눈길이 가는 시기','좋은 설명을 만나 실력이 자라는 시기'][moving[0]];
-  prose=scene(age,moving[0])+' '+(career.level?'배운 내용이 시험이나 발표에서 어떻게 평가되는지 경험하기 좋은 흐름입니다. '+career.reason:moving[0]===moving[1]?toneForPair():scene(age,moving[1]));
- }else if(earning.level && earning.level>=career.level){
-  title='익힌 기술이 수입으로 이어지는 시기';
-  prose=earning.reason+' 명리에서는 만드는 힘과 값을 받고 주고받는 힘이 이어질 때 재물 기회가 구체화된다고 읽어요. '+(age<28?'첫 유급 의뢰를 받거나 실습에서 익힌 기술로 일자리를 얻는 장면이 가깝습니다.':'예전에 맡긴 사람이 다시 찾아와 같은 일을 정기적으로 부탁한다면, 일회성 보수가 꾸준한 수입으로 바뀌는 모습이에요.');
-  if(competition.level)prose+=' 함께 맡는 일이라면 주문이 늘어도 여러 사람이 나눌 몫까지 커져 내게 남는 돈은 다를 수 있어요.';
- }else if(career.level){
-  title=age<28?'배운 것이 선발의 근거가 되는 시기':'전문성이 직책으로 이어지기 쉬운 시기';
-  prose=career.reason+' 배운 것에 공식적인 평가가 따라붙는 조합이에요. '+(age<28?'원하던 과정의 선발이나 첫 채용에서 익힌 기술을 직접 보여줄 자리가 여기에 해당해요.':'어려운 일을 해결한 경험이 다음 책임자를 고르는 근거가 될 때 승진운이 살아납니다. 대신 결원만 메우는 자리라면 업무만 늘고 직함이 따라오는 데 시간이 걸릴 수 있어요.');
- }else if(competition.level){
-  title='함께 벌 기회와 몫을 나눌 일이 겹치는 시기';
-  prose=competition.reason+' 사람을 통해 일이 들어오는 만큼 보상도 여럿에게 나뉘기 쉽다고 읽어요. 공동 작업이 커지는 것과 내 자산이 늘어나는 것 사이에 차이가 생기는 시기입니다.';
- }else{
-  prose=scene(age,moving[0])+' '+toneForPair();
- }
- function toneForPair(){return pair+'의 첫 글자는 '+themeWords[moving[0]]+', 뒤 글자의 중심 기운은 '+themeWords[moving[1]]+' 쪽으로 읽습니다.';}
- const branch=branches.indexOf(pair[1]);
- if(age>=18 && earning.level && career.level){
-  prose+=earning.level>=career.level?' 일터에서도 쌓아 둔 전문성을 평가받을 여지가 있습니다. '+career.reason:' 재물 쪽에서는 직접 해낸 일에 대가가 붙는 흐름도 겹칩니다. '+earning.reason;
- }
- const contact=[['가까운 관계',birth.day],['학교나 일터',birth.month],['오래 이어온 인연',birth.year],['내가 마무리하는 일',birth.hour]].find(([,p])=>p&&Math.abs(branch-p.eb)===6);
- if(contact)prose+=' '+contact[1].hangul+'의 '+contact[1].earthly+' 자리와 이번 '+pair+'의 지지는 서로 마주 보는 글자예요. '+contact[0]+'에서 익숙한 방식이 바뀔 때는 새 기회에 적응하는 부담도 함께 읽습니다.';
- if(birth.month){
-  const season=birth.month.eb, summer=[5,6,7].includes(season),winter=[11,0,1].includes(season);
-  const incoming=[stems.indexOf(pair[0]),main({eb:branch})].map(i=>Math.floor(i/2));
-  if((summer&&incoming.includes(4))||(winter&&incoming.includes(1))){
-   prose+=' '+seasons[season]+'의 '+birth.month.hangul+'월에 태어난 이 원국에서는 계절도 함께 살펴요. '+(summer?'이번 물 기운은 여름의 열기를 식히는 글자여서, 서둘러 마쳐야 했던 일을 다시 다듬고 보여줄 여유로 풀이합니다.':'이번 불 기운은 겨울에 온기를 더하는 글자여서, 조용히 준비해 온 일을 밖으로 꺼낼 계기로 풀이합니다.');
-  }else if(!contact){
-   const echoed=natal.find(([,p])=>p.eb===branch);
-   if(echoed)prose+=' 이번 '+pair+'의 뒷글자는 원국의 '+echoed[0]+' '+echoed[1].hangul+'에도 있어요. 이 자리에서 읽는 '+themeWords[group(day,main(echoed[1]))]+' 문제가 다시 관심의 중심에 서기 쉽습니다.';
-  }
- }
- return {title,prose,earning:earning.level,career:career.level,age};
+ const earning=pathway(1,2), career=pathway(4,3);
+ const story=periodScene(birth,pair,background,age,tenGod);
+ return {...story,earning,career,age};
 }
 function strongestWindows(rows,key){
- const adult=rows.filter(row=>row.age>=18);
+ const adult=rows.filter(row=>row.age>=18&&(key!=='career'||row.age<60));
  const strongest=Math.max(0,...adult.map(row=>row[key]));
  if(!strongest)return '';
  return adult.filter(row=>row[key]===strongest).map(row=>row.label).join(', ');
@@ -204,22 +241,17 @@ export function interpret(birth,cycle,year,birthYear,tenGod){
  put('직업 · 어떤 환경에서 인정받나',pattern.work);
  const periods=(cycle.luck||'').split('\n').filter(Boolean).map(line=>{const [range,pair]=line.split(' '),[a,b]=range.split('-').map(Number);return {range,pair,a,b,g:group(day,stems.indexOf(pair[0]))};});
  put('대운 · 삶의 시기에 따라 달라지는 무대',periods.length?cycle.direction+'으로 약 '+cycle.startAge+'세부터 시작합니다. 교체 나이는 반올림한 값이고, 아래 장면은 전통 해석의 예시입니다.':cycle.settings.split(' · ').at(-1));
- const decades=periods.map(p=>({...timingReading(birth,p.pair,null,p.a),label:p.a+'~'+p.b+'세 '+p.pair}));
+ const decades=periods.map(p=>({...timingReading(birth,p.pair,null,p.a,tenGod),label:p.a+'~'+p.b+'세 '+p.pair}));
  const years=cycle.annual.split('\n').filter(l=>Number(l.slice(0,4))>=year).slice(0,11).map(line=>{
   const [y,pair]=line.split(' '),age=Number(y)-birthYear;
   const current=periods.find(p=>p.a<=age&&age<=p.b);
-  const reading=timingReading(birth,pair,current?.pair,age);
-  const sign=tenGod(day,stems.indexOf(pair[0])).name;
-  const context=current?current.pair+' 대운'+(age===current.a?'으로 넘어가는 무렵':' 안에서 읽는 해')+'입니다. ':'세운과 확인된 원국을 기준으로 읽었습니다. ';
-  const officeYear=group(day,stems.indexOf(pair[0]))===3&&age>=28;
-  const title=current?.g===1&&officeYear?'내가 만든 성과가 승진 심사에 오르는 해':
-   current?.g===2&&officeYear?'맡은 사업이나 예산의 성과로 평가받는 해':reading.title;
-  return {...reading,title,label:y+'년 '+pair,prose:context+reading.prose+' '+tone[sign]};
+  const reading=timingReading(birth,pair,current?.pair,age,tenGod);
+  return {...reading,label:y+'년 '+pair};
  });
  function showWindows(rows){
-  for(const [key,label] of [['earning','재물운이 두드러지는 때'],['career','선발·승진운이 두드러지는 때']]){
+  for(const [key,label] of [['earning','재물운이 두드러지는 때'],['career','학업·직업의 선발과 승진운이 두드러지는 때']]){
    const windows=strongestWindows(rows,key);
-   if(windows)put(label,windows+'. '+(key==='earning'?'표시된 성인 시기 가운데 솜씨를 결과물로 내놓는 힘과 그 대가를 받는 힘이 가장 가깝게 만나는 구간입니다. 실제 자산 규모와 수익은 일과 생활 여건에 따라 달라져요.':'배운 것이 자격이나 공적인 평가로 이어지는 연결이 가장 뚜렷한 구간입니다. 선발이나 승진 자리가 열릴 때 이 흐름이 드러나기 쉬워요.'));
+   if(windows)put(label,windows+'. '+(key==='earning'?'표시된 성인 시기 가운데 솜씨를 결과물로 내놓는 힘과 그 대가를 받는 힘이 가장 가깝게 만나는 구간입니다. 실제 자산 규모와 수익은 일과 생활 여건에 따라 달라져요.':'표시된 18~59세 시작 구간에서 배운 것이 자격이나 공적인 평가로 이어지는 연결이 가장 뚜렷합니다. 선발이나 승진 자리가 열릴 때 이 흐름이 드러나기 쉬워요.'));
   }
   for(const row of rows)put(row.label+' · '+row.title,row.prose);
  }
