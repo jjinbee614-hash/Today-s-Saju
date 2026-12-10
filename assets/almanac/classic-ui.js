@@ -29,6 +29,11 @@ function readingLoader(detail){
 }
 // Render plain model text as DOM nodes, including when an older response has no paragraphs.
 const sentences=Intl.Segmenter && new Intl.Segmenter('ko',{granularity:'sentence'});
+// Older cached reports may carry the rating inside the display text.
+function displayText(text){
+ return text.replace(/[ \t]*[〔(（\[]\s*(?:명리학 체계 내\s*)?근거\s*강도\s*[·:：]?\s*(?:높음|보통|낮음)\s*[〕)）\]]/gu,'')
+  .replace(/[ \t]*[(（](?:높음|보통|낮음)[)）][ \t]*$/gmu,'').trim();
+}
 function formatReading(node,text){
  const doc=node.ownerDocument;
  const lines=text.trim().split(/\n+/).map(line=>line.trim()).filter(Boolean);
@@ -167,7 +172,7 @@ async function render(){
  }
  if(version!==renderVersion)return;
  loader.replaceWith(status);
- status.textContent='전통 명리의 상징으로 읽은 풀이입니다. 근거 강도는 명리 해석의 일관성을 나타내며, 성격이나 미래를 맞힐 확률과는 다릅니다.';
+ status.textContent='전통 명리의 상징으로 읽은 참고용 풀이입니다.';
  const nav=make(host,'div','');
  nav.className='reading-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','내 사주 풀이 주제');
  const buttons=[],panels=[];
@@ -189,10 +194,9 @@ async function render(){
     const next={ArrowLeft:(index+last)%buttons.length,ArrowRight:(index+1)%buttons.length,Home:0,End:last}[e.key];
     if(next!==undefined){e.preventDefault();select(next,true);}
    };
-   for(const {title,text,strength} of reading[label]){
-    make(current,'h3',title);
-    if(strength==='높음'||strength==='보통')make(current,'small','근거 강도 · '+strength);
-    formatReading(make(current,'p',''),text.replace(/\s*[(（]낮음[)）]\s*$/u,''));
+   for(const {title,text} of reading[label]){
+    make(current,'h3',displayText(title));
+    formatReading(make(current,'p',''),displayText(text));
    }
  }
  select(0);
@@ -247,8 +251,9 @@ function connectEdition(annual){
      if(!response.ok||!result.report)throw Error(result.error||'운세를 불러오지 못했습니다.');
      return result.report;
     }));
-    const reading=await current.promise;
+    const raw=await current.promise;
     if(active!==current)return;
+    const reading=Object.fromEntries(Object.entries(raw).map(([key,value])=>[key,typeof value==='string'?displayText(value):value]));
     doc.querySelector('.intro h1').textContent=reading['제목'];
     doc.querySelector('.intro p').textContent=reading['총평'];
     const fields=annual?['직업','재물','가족','건강']:['재물','연애','직업','건강'];
