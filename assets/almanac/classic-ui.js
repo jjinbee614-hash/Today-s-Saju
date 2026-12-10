@@ -78,7 +78,7 @@ async function render(){
   const edit=make(timing,'a','출생 정보 확인하기');edit.href='#my-saju-input';
  }
  const key=JSON.stringify(chart);
- const status=make(host,'p','원국과 대운·세운을 함께 읽고 있습니다. 풀이가 완성되면 일곱 주제로 열립니다.');
+ const status=make(host,'p','원국과 대운·세운을 함께 읽고 있습니다. 풀이가 완성되면 주제별로 읽을 수 있어요.');
  status.setAttribute('role','status');
  if(profileRequest?.key!==key){
   profileRequest?.controller.abort();
@@ -101,7 +101,7 @@ async function render(){
   const retry=make(host,'button','AI 풀이 다시 받기');retry.type='button';retry.onclick=render;return;
  }
  if(version!==renderVersion)return;
- status.textContent='OpenAI가 계산된 명식을 바탕으로 생성한 전통 명리 풀이입니다.';
+ status.textContent='전통 명리의 상징으로 읽은 풀이입니다. 근거 강도는 명리 해석의 일관성을 나타내며, 성격이나 미래를 맞힐 확률과는 다릅니다.';
  const nav=make(host,'div','');
  nav.className='reading-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','내 사주 풀이 주제');
  const buttons=[],panels=[];
@@ -109,7 +109,8 @@ async function render(){
   buttons.forEach((button,i)=>{button.setAttribute('aria-selected',String(i===index));button.tabIndex=i===index?0:-1;panels[i].hidden=i!==index;});
   if(focus)buttons[index].focus();
  }
- for(const label of ['원국','성격','연애','재물·직업','대운','세운','마지막 평가']){
+ for(const label of ['원국','성격','연애','재물·직업','대운','세운','매운 분석','학설 비교','마지막 평가']){
+   if(!reading[label]?.length)continue;
    const index=buttons.length;
    const button=make(nav,'button',label);button.type='button';button.id='reading-tab-'+index;
    button.setAttribute('role','tab');button.setAttribute('aria-controls','reading-pane-'+index);
@@ -122,7 +123,7 @@ async function render(){
     const next={ArrowLeft:(index+last)%buttons.length,ArrowRight:(index+1)%buttons.length,Home:0,End:last}[e.key];
     if(next!==undefined){e.preventDefault();select(next,true);}
    };
-   for(const {title,text} of reading[label]){make(current,'h3',title);for(const paragraph of text.split(/\n+/).filter(Boolean))make(current,'p',paragraph);}
+   for(const {title,text,strength} of reading[label]){make(current,'h3',title);if(strength)make(current,'small','근거 강도 · '+strength);for(const paragraph of text.split(/\n+/).filter(Boolean))make(current,'p',paragraph);}
  }
  select(0);
  if(!profileRequest.counted){
