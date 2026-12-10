@@ -177,6 +177,7 @@ function showCreditModal(serviceName) {
   showNeedTicketModal(serviceName, 0);
 }
 </script>
+<script src="/assets/saju-verification.js"></script>
 </head>
 <body style="padding-bottom:72px;">
 <nav>
@@ -310,7 +311,7 @@ function showToast(msg) {
 const WORKER_URL = 'https://saju-proxy.jjinbee614.workers.dev';
 
 function callAPI(prompt) {
-  return fetch(WORKER_URL, {
+  return sajuVerifiedFetch(WORKER_URL, {
     method:"POST",
     headers:{"Content-Type":"application/json"},
     body: JSON.stringify({
@@ -401,7 +402,7 @@ async function runFaceReading() {
 {"overall":{"grade":"관상 등급(대길/길/평/흉)","score":85,"summary":"전체 관상 한줄 요약"},"personality":{"title":"성격 제목","description":"성격 분석 3문장"},"fortune":{"wealth":{"score":80,"description":"재물운 2문장"},"love":{"score":75,"description":"애정운 2문장"},"career":{"score":85,"description":"직업운 2문장"},"health":{"score":70,"description":"건강운 2문장"}},"features":[{"part":"이마","reading":"이마 관상 해석 2문장"},{"part":"눈","reading":"눈 관상 해석 2문장"},{"part":"코","reading":"코 관상 해석 2문장"},{"part":"입","reading":"입 관상 해석 2문장"},{"part":"귀","reading":"귀 관상 해석 2문장"},{"part":"턱","reading":"턱 관상 해석 2문장"}],"advice":"종합 조언 2문장"}`;
 
   try {
-    const response = await fetch(WORKER_URL, {
+    const response = await sajuVerifiedFetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

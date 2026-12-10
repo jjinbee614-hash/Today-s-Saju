@@ -66,6 +66,7 @@
       .menu-item { display:block; width:100%; padding:10px 16px; background:none; border:none; text-align:left; font-size:14px; font-family:'Noto Sans KR',sans-serif; color:var(--ink); cursor:pointer; border-radius:8px; text-decoration:none; }
     .menu-item:hover { background:var(--card); color:var(--gold); }
   </style>
+<script src="/assets/saju-verification.js"></script>
 </head>
 <body style="padding-bottom:72px;">
 <nav>
@@ -157,7 +158,7 @@ function showToast(msg) {
 const WORKER_URL = 'https://saju-proxy.jjinbee614.workers.dev';
 
 function callAPI(prompt) {
-  return fetch(WORKER_URL, {
+  return sajuVerifiedFetch(WORKER_URL, {
     method:"POST",
     headers:{"Content-Type":"application/json"},
     body: JSON.stringify({

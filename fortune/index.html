@@ -1005,6 +1005,7 @@ function showCreditModal(serviceName) {
   showNeedTicketModal(serviceName, 0);
 }
 </script>
+<script src="/assets/saju-verification.js"></script>
 </head>
 <body style="padding-bottom:72px;">
 <nav>
@@ -1181,7 +1182,7 @@ function showToast(msg) {
 const WORKER_URL = 'https://saju-proxy.jjinbee614.workers.dev';
 
 function callAPI(prompt) {
-  return fetch(WORKER_URL, {
+  return sajuVerifiedFetch(WORKER_URL, {
     method:"POST",
     headers:{"Content-Type":"application/json"},
     body: JSON.stringify({

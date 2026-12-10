@@ -68,7 +68,7 @@ async function render(){
  if(profileRequest?.key!==key){
   profileRequest?.controller.abort();
   const controller=new AbortController();
-  const promise=fetch('https://saju-proxy.jjinbee614.workers.dev/profile',{
+  const promise=window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/profile',{
    method:'POST',headers:{'Content-Type':'application/json'},body:key,
    credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
   }).then(async response=>{
@@ -145,7 +145,7 @@ function connectEdition(annual){
     const status=document.createElement('p');status.setAttribute('role','status');
     status.textContent=annual?'원국과 열두 달의 흐름을 함께 읽고 있어요.':'내 사주와 오늘의 일진을 함께 읽고 있어요.';
     root.replaceChildren(status);
-    current.promise=previous?.key===body?previous.promise:fetch('https://saju-proxy.jjinbee614.workers.dev/'+(annual?'annual':'daily'),{
+    current.promise=previous?.key===body?previous.promise:window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/'+(annual?'annual':'daily'),{
      method:'POST',headers:{'Content-Type':'application/json'},body,credentials:'omit',referrerPolicy:'no-referrer'
     }).then(async response=>{
      const result=await response.json();
