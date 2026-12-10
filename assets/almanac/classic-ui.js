@@ -337,7 +337,11 @@ function connectEdition(annual){
     doc.querySelector('.intro p').textContent=reading['총평'];
     const fields=annual?['직업','재물','가족','건강']:['재물','연애','직업','건강'];
     doc.querySelectorAll('.area').forEach((area,i)=>{
-     area.querySelector('p').textContent=reading[fields[i]];
+     const detail=reading[fields[i]];
+     // A saved AI response may contain an omission notice in a required field.
+     // Keep the calculated interpretation and its explanation together in that case.
+     if(typeof detail!=='string'||!detail.trim()||/(?:생략|누락)(?:합니다|했습니다|됩니다|되었습니다|됐습니다|합니다만|할게요)|(?:풀이|내용|정보|자료|항목)(?:이|가|은|는)?\s*(?:없습니다|미제공|제공되지 않)|^(?:생략|해당\s*없음|N\/A)[.!]?$/iu.test(detail.trim()))return;
+     area.querySelector('p').textContent=detail;
      area.querySelector('.why')?.remove();
     });
     doc.querySelectorAll('.band article').forEach((area,i)=>{
