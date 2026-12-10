@@ -203,7 +203,7 @@ async function render(){
 }
 host.addEventListener('classic-reading',render);render();
 
-import {report} from './daily-editorial.js?v=daily-hard1';
+import {report} from './daily-editorial.js?v=light-paper1';
 import {annualReport} from './annual-editorial.js?v=annual-hard1';
 
 function connectEdition(annual){
@@ -225,14 +225,14 @@ function connectEdition(annual){
    const receive=value=>{facts=value;};
    const html=annual?annualReport(data,receive):report(data,episodeDate,receive);
    const doc=new DOMParser().parseFromString(html,'text/html');
-   doc.querySelector('style').append(' .reading-line{display:block}.reading-line+.reading-line{margin-top:.65em}.sheet .area h3,.sheet .panel h2{margin-bottom:.7em;padding-bottom:.4em;border-bottom:1px solid #dfd5c6}.sheet .area h3{font-size:1.15rem}.sheet p{line-height:1.8}');
+   doc.querySelector('style').append(' .reading-line{display:block}.reading-line+.reading-line{margin-top:.65em}.sheet .area h3,.sheet .panel h2{margin-bottom:.7em;padding-bottom:.4em;border-bottom:1px solid #dfd5c6}.sheet .area h3{font-size:1.15rem}.sheet p{line-height:1.8}:host{color-scheme:only light}@media(max-width:700px){.sheet .intro p,.sheet .area p,.sheet .band p,.sheet .month-note dd{font-size:1rem;line-height:1.8}.sheet .band article{background:#fffdf8}}');
    if(facts){
     const year=annual?2027:Number(episodeDate.slice(0,4));
     const body=JSON.stringify({age:year-Number(solarBirthDate.slice(0,4)),pillars:['year','month','day','hour'].map(k=>birth[k]?.hangul??null),...facts});
     current.key=body;
-    const status=readingLoader(annual?'내 사주와 2027년 열두 달의 흐름을 함께 살펴보고 있어요.':'오늘의 기본 운세를 먼저 읽어보세요. 상세 풀이가 완성되면 바로 표시돼요.');
+    const status=readingLoader(annual?'2027년 기본 운세를 먼저 읽어보세요. 상세 풀이가 완성되면 바로 표시돼요.':'오늘의 기본 운세를 먼저 읽어보세요. 상세 풀이가 완성되면 바로 표시돼요.');
     root.replaceChildren(status);
-    if(!annual){
+    {
      const style=document.createElement('style');
      style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
      root.append(style,...Array.from(doc.body.children,node=>node.cloneNode(true)));
@@ -304,8 +304,8 @@ function connectEdition(annual){
    const message=document.createElement('p');message.setAttribute('role','alert');
    message.textContent=error.message==='Failed to fetch'?'연결을 확인한 뒤 다시 시도해 주세요.':error.message;
    const retry=document.createElement('button');retry.type='button';retry.textContent='운세 다시 받기';retry.onclick=renderEdition;
-   if(!annual && root.querySelector('.sheet')){
-    message.textContent='오늘의 기본 풀이를 표시합니다. '+message.textContent;
+   if(root.querySelector('.sheet') && root.querySelector('.reading-loader')){
+    message.textContent=(annual?'2027년':'오늘의')+' 기본 풀이를 표시합니다. '+message.textContent;
     root.querySelector('[role=status]')?.replaceWith(message,retry);
    }else root.replaceChildren(message,retry);
   }

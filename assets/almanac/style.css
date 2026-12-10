@@ -133,3 +133,11 @@ h1[tabindex="-1"]:focus{outline:none}
 .element-chart small{font-variant-numeric:tabular-nums}
 #classic-report .reading-pane h3{font-size:1.17rem;line-height:1.5;margin:1.3em 0 .65em;padding-bottom:.45em;border-bottom:1px solid #dfd5c6}
 .reading-line{display:block}.reading-line+.reading-line{margin-top:.7em}
+
+html[data-preview="D"]{color-scheme:only light;background:var(--page-paper)}
+@media(max-width:700px){
+ .quick-profile{background:var(--paper)}
+ #home-content .home-actions button:first-child{color:var(--home-primary);background:#fff8ed;border-color:#c5ab90}
+ #classic-report .reading-tabs button[aria-selected=true]{background:#fff4e5;color:#702600;border-color:#a86643}
+ #classic-report .reading-pane p{font-size:1rem;line-height:1.85}
+}

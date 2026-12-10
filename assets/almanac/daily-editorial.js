@@ -71,7 +71,8 @@ function editorial(b,m){
  const day=m.day.day, base=readings[m.g];
  const positions=[b.year,b.month,b.day,b.hour].filter(Boolean);
  const relation=stem=>motifs[group(b.day.hs,stem)];
- const dayReason='태어난 날 '+b.day.hangul+'의 첫 글자 '+b.day.heavenly+'에서 출발해 오늘의 '+day.hangul+' 일진을 살피면 두 글자의 관계는 '+m.sign+'입니다. 오늘은 '+motifs[m.g]+'에 초점을 둡니다.';
+ const dailyMeaning=['다른 사람과 속도를 맞추되, 내 몫까지 넘겨주기 쉬운 날로 읽어요.','머릿속에 있던 생각을 말이나 결과물로 보여주기 좋은 날로 읽어요.','무엇을 얻는지와 그만큼 무엇을 쓰는지를 함께 따져 보는 날로 읽어요.','주변의 기대가 커질 때 어디까지 맡을지 정하는 날로 읽어요.','먼저 해 본 사람의 설명을 듣고 내 판단을 다듬기 좋은 날로 읽어요.'];
+ const dayReason='내 일간('+b.day.heavenly+')과 오늘('+day.hangul+')의 천간 '+day.heavenly+' 사이의 관계를 명리에서는 ‘'+m.sign+'’이라고 해요. '+dailyMeaning[m.g];
  const money=positions.find(q=>group(b.day.hs,q.hs)===2);
  const context=b.month?'태어난 달 '+b.month.hangul+'의 첫 글자가 가리키는 주제는 ‘'+relation(b.month.hs)+'’입니다.':'태어난 달은 경계가 불확실해 확인된 일주를 기준으로 읽습니다.';
  const proof=[
@@ -93,7 +94,7 @@ function editorial(b,m){
    body[2]='전에 도와준 사람이 같은 일을 부탁해 온다면, 배워 둔 솜씨가 제값을 받을 기회예요. 반갑다는 이유로 새로 붙은 부탁까지 예전 값에 받아 주면, 의뢰가 늘어도 내게 남는 돈은 그대로일 수 있어요.';
   }
  }
- return {head,intro:context+' '+dayReason,body,why:proof.map((v,i)=>v+reasonEnd[i])};
+ return {head,intro:dayReason,body,why:proof.map((v,i)=>v+reasonEnd[i])};
 }
 // Editorial scores express symbolic fit, not empirical outcome probabilities.
 const domainWeights=[[2,1,-2,0],[3,4,1,-1],[1,1,5,-2],[-2,4,0,-3],[2,3,-1,3]];
