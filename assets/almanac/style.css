@@ -1,9 +1,9 @@
 @font-face{font-family:Gowun;src:url(Gowun.woff2);font-display:swap;font-weight:700}
 @font-face{font-family:PlexKR;src:url(PlexKR.woff2);font-display:swap}
 html[data-preview="D"]{
- --plum:#faf6ee;--plum-panel:#fffdf8;--plum-line:#d7cebc;--ink:#24201b;--ink-muted:#5a5044;--paper:#fffdf8;--paper-raised:#f4efe3;--home-primary:#781f00;--home-card:#f4efe3;--home-hairline:#d7cebc;--home-ink:#24201b;--home-muted:#5a5044;--gold:#781f00;--gold-hover:#622000;--body:PlexKR,"Apple SD Gothic Neo",sans-serif
+ --page-paper:#faf6ee;--plum:var(--page-paper);--plum-panel:#fffdf8;--plum-line:#d7cebc;--ink:#24201b;--ink-muted:#5a5044;--paper:#fffdf8;--paper-raised:#f4efe3;--home-primary:#781f00;--home-card:#f4efe3;--home-hairline:#d7cebc;--home-ink:#24201b;--home-muted:#5a5044;--gold:#781f00;--gold-hover:#622000;--body:PlexKR,"Apple SD Gothic Neo",sans-serif
 }
-body{background:#faf6ee;color:#24201b;font-family:var(--body)}
+body{background:var(--page-paper);color:#24201b;font-family:var(--body)}
 .mast{background:#fffdf8;border-color:#d7cebc}.mast .mode-switch button[aria-pressed=true],#read-submit,.cross-link{background:#781f00;color:white;border-color:#781f00}.mast .mode-switch button,.segments span{border-radius:999px}.segments input:checked+span{background:#781f00;color:white}
 .shell{max-width:1160px;width:calc(100% - 40px)}#entry.preview-home,#home-content{max-inline-size:none;width:100%}
 #home-content:not([hidden]){display:grid;grid-template-columns:3fr 2fr;gap:20px;align-items:start}
@@ -41,12 +41,14 @@ body{background:#faf6ee;color:#24201b;font-family:var(--body)}
 body::before,body::after{
  content:"";position:fixed;pointer-events:none;top:72px;bottom:12px;z-index:0;
  width:min(220px,calc(max(var(--art-gutter),(100% - 1200px)/2) - 6px));
- background-repeat:no-repeat;background-size:contain;mix-blend-mode:multiply;opacity:.65;
+ /* Keep the brushwork at a readable scale. The gutter crops the drawing on smaller screens. */
+ background-color:var(--page-paper);background-blend-mode:multiply;
+ background-repeat:no-repeat;background-size:auto 660px;opacity:.65;
 }
-body::before{left:0;background-image:url('plum-orchid.webp');background-position:left center}
-body::after{right:0;background-image:url('bamboo-chrysanthemum.webp');background-position:right center}
+body::before{left:0;background-image:url('plum-orchid.webp');background-position:center center}
+body::after{right:0;background-image:url('bamboo-chrysanthemum.webp');background-position:center center}
 .shell{position:relative}.year-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.year-tools h1{font:700 1.45rem Gowun,serif;margin:0}
-@media(max-width:700px){:root{--art-gutter:22px}body::before,body::after{width:18px;bottom:72px;background-repeat:space no-repeat;background-position:center 25%;opacity:.55}}
+@media(max-width:700px){:root{--art-gutter:22px}body::before,body::after{width:18px;bottom:72px;opacity:.55}}
 
 @font-face{font-family:PlexMono;src:url(PlexMono.woff2) format("woff2");font-weight:500;font-display:swap}
 .shell,.mast-inner{box-sizing:border-box;width:min(calc(100% - 2 * var(--art-gutter)),1200px);max-inline-size:1200px;margin-inline:auto}

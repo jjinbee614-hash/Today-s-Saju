@@ -1,5 +1,23 @@
 import {cityClock} from './classic-reading.js?v=da8cebcb64';
 import {autoChart} from './classic-cycles.js';
+function readingLoader(detail){
+ const box=document.createElement('div');
+ box.className='reading-loader';
+ box.setAttribute('role','status');
+ const style=document.createElement('style');
+ style.textContent=`
+ .reading-loader{display:grid;grid-template-columns:1.6rem minmax(0,1fr);gap:.25rem .85rem;align-items:center;padding:1rem 1.15rem;margin:.75rem 0;border:1px solid #ddcfbb;border-radius:14px;background:#faf6ed;color:#362b25;line-height:1.5;word-break:keep-all}
+ .reading-loader::before{content:"";grid-row:span 2;box-sizing:border-box;width:1.5rem;height:1.5rem;border:2px solid #d9cdbd;border-top-color:#843815;border-radius:50%;animation:reading-spin 1.2s linear infinite}
+ .reading-loader strong{font-size:1rem}.reading-loader small{color:#605448;font-size:.88rem}
+ @keyframes reading-spin{to{transform:rotate(360deg)}}
+ @media(prefers-reduced-motion:reduce){.reading-loader::before{animation:none}}`;
+ const title=document.createElement('strong');
+ title.textContent='AI가 풀이를 작성하고 있어요';
+ const note=document.createElement('small');
+ note.textContent=detail;
+ box.append(style,title,note);
+ return box;
+}
 const host=document.getElementById('classic-report');
 const quickForm=document.getElementById('quick-profile');
 quickForm?.addEventListener('submit',event=>{
@@ -78,7 +96,9 @@ async function render(){
   const edit=make(timing,'a','출생 정보 확인하기');edit.href='#my-saju-input';
  }
  const key=JSON.stringify(chart);
- const status=make(host,'p','원국과 대운·세운을 함께 읽고 있습니다. 풀이가 완성되면 주제별로 읽을 수 있어요.');
+ const loader=readingLoader('태어난 사주와 대운·세운을 함께 살펴보고 있어요.');
+ host.append(loader);
+ const status=document.createElement('p');
  status.setAttribute('role','status');
  if(profileRequest?.key!==key){
   profileRequest?.controller.abort();
@@ -97,10 +117,11 @@ async function render(){
  try{reading=await profileRequest.promise;}
  catch(error){
   if(version!==renderVersion)return;
-  profileRequest=null;status.textContent=error.message==='Failed to fetch'?'네트워크 연결을 확인해 주세요.':error.message;
+  profileRequest=null;loader.replaceWith(status);status.textContent=error.message==='Failed to fetch'?'네트워크 연결을 확인해 주세요.':error.message;
   const retry=make(host,'button','AI 풀이 다시 받기');retry.type='button';retry.onclick=render;return;
  }
  if(version!==renderVersion)return;
+ loader.replaceWith(status);
  status.textContent='전통 명리의 상징으로 읽은 풀이입니다. 근거 강도는 명리 해석의 일관성을 나타내며, 성격이나 미래를 맞힐 확률과는 다릅니다.';
  const nav=make(host,'div','');
  nav.className='reading-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','내 사주 풀이 주제');
@@ -165,13 +186,11 @@ function connectEdition(annual){
     const year=annual?2027:Number(episodeDate.slice(0,4));
     const body=JSON.stringify({age:year-Number(solarBirthDate.slice(0,4)),pillars:['year','month','day','hour'].map(k=>birth[k]?.hangul??null),...facts});
     current.key=body;
-    const status=document.createElement('p');status.setAttribute('role','status');
-    status.textContent=annual?'원국과 열두 달의 흐름을 함께 읽고 있어요.':'내 사주와 오늘의 일진을 함께 읽고 있어요.';
+    const status=readingLoader(annual?'내 사주와 2027년 열두 달의 흐름을 함께 살펴보고 있어요.':'오늘의 기본 운세를 먼저 읽어보세요. 상세 풀이가 완성되면 바로 표시돼요.');
     root.replaceChildren(status);
     if(!annual){
      const style=document.createElement('style');
      style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
-     status.textContent='만세력으로 계산한 오늘의 기본 풀이입니다. AI 상세 풀이를 불러오고 있어요.';
      root.append(style,...Array.from(doc.body.children,node=>node.cloneNode(true)));
     }
     current.promise=previous?.key===body?previous.promise:window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/'+(annual?'annual':'daily'),{
