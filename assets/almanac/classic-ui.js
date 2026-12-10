@@ -107,7 +107,7 @@ async function render(){
     const next={ArrowLeft:(index+last)%buttons.length,ArrowRight:(index+1)%buttons.length,Home:0,End:last}[e.key];
     if(next!==undefined){e.preventDefault();select(next,true);}
    };
-   for(const {title,text} of reading[label]){make(current,'h3',title);make(current,'p',text);}
+   for(const {title,text} of reading[label]){make(current,'h3',title);for(const paragraph of text.split(/\n+/).filter(Boolean))make(current,'p',paragraph);}
  }
  select(0);
  if(!profileRequest.counted){
@@ -145,6 +145,12 @@ function connectEdition(annual){
     const status=document.createElement('p');status.setAttribute('role','status');
     status.textContent=annual?'원국과 열두 달의 흐름을 함께 읽고 있어요.':'내 사주와 오늘의 일진을 함께 읽고 있어요.';
     root.replaceChildren(status);
+    if(!annual){
+     const style=document.createElement('style');
+     style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
+     status.textContent='만세력으로 계산한 오늘의 기본 풀이입니다. AI 상세 풀이를 불러오고 있어요.';
+     root.append(style,...Array.from(doc.body.children,node=>node.cloneNode(true)));
+    }
     current.promise=previous?.key===body?previous.promise:window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/'+(annual?'annual':'daily'),{
      method:'POST',headers:{'Content-Type':'application/json'},body,credentials:'omit',referrerPolicy:'no-referrer'
     }).then(async response=>{
@@ -186,7 +192,10 @@ function connectEdition(annual){
    const message=document.createElement('p');message.setAttribute('role','alert');
    message.textContent=error.message==='Failed to fetch'?'연결을 확인한 뒤 다시 시도해 주세요.':error.message;
    const retry=document.createElement('button');retry.type='button';retry.textContent='운세 다시 받기';retry.onclick=renderEdition;
-   root.replaceChildren(message,retry);
+   if(!annual && root.querySelector('.sheet')){
+    message.textContent='오늘의 기본 풀이를 표시합니다. '+message.textContent;
+    root.querySelector('[role=status]')?.replaceWith(message,retry);
+   }else root.replaceChildren(message,retry);
   }
  }
  host.addEventListener(annual?'annual':'edition',renderEdition);
