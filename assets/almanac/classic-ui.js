@@ -123,7 +123,13 @@ async function render(){
     const next={ArrowLeft:(index+last)%buttons.length,ArrowRight:(index+1)%buttons.length,Home:0,End:last}[e.key];
     if(next!==undefined){e.preventDefault();select(next,true);}
    };
-   for(const {title,text,strength} of reading[label]){make(current,'h3',title);if(strength)make(current,'small','근거 강도 · '+strength);for(const paragraph of text.split(/\n+/).filter(Boolean))make(current,'p',paragraph);}
+   for(const {title,text,strength} of reading[label]){
+    make(current,'h3',title);
+    if(strength==='높음'||strength==='보통')make(current,'small','근거 강도 · '+strength);
+    for(const paragraph of text.split(/\n+/).filter(Boolean)){
+     make(current,'p',paragraph.replace(/\s*[(（]낮음[)）]\s*$/u,''));
+    }
+   }
  }
  select(0);
  if(!profileRequest.counted){
