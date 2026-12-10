@@ -34,21 +34,40 @@ function displayText(text){
  return text.replace(/[ \t]*[〔(（\[]\s*(?:명리학 체계 내\s*)?근거\s*강도\s*[·:：]?\s*(?:높음|보통|낮음)\s*[〕)）\]]/gu,'')
   .replace(/[ \t]*[(（](?:높음|보통|낮음)[)）][ \t]*$/gmu,'').trim();
 }
+// Match explicit editorial labels, without breaking times or other uses of a colon.
+const labelNames='생활 장면|실제 장면|예상되는 실제 행동|명리학적 근거|판단 근거|현실 조언|실전 조언|대응 전략|주의할 점|매운 한마디|한 줄 ROAST|ROAST 한마디|한마디';
+const sectionLabel=new RegExp(String.raw`(^|[\s.!?。])(?:\*\*)?(${labelNames})(?:\*\*)?[ \t]*[:：](?:\*\*)?[ \t]*`,'giu');
+const leadingLabel=new RegExp('^('+labelNames+'):[ \\t]*','iu');
 function formatReading(node,text){
  const doc=node.ownerDocument;
- const lines=text.trim().split(/\n+/).map(line=>line.trim()).filter(Boolean);
+ const lines=text.trim().replace(sectionLabel,'$1\n$2: ').split(/\n+/);
  node.replaceChildren();
- lines.forEach((line,index)=>{
-  const block=doc.createElement('span');
-  block.className='reading-line';
-  if(index===0){
-   const parts=sentences?Array.from(sentences.segment(line),part=>part.segment):[line];
-   const lead=doc.createElement('strong');
-   lead.textContent=parts.shift()||line;
-   block.append(lead,parts.join(''));
-  }else block.textContent=line;
-  node.append(block);
- });
+ for(const raw of lines){
+  let line=raw.trim();
+  if(!line)continue;
+  const label=line.match(leadingLabel);
+  if(label)line=line.slice(label[0].length);
+  const parts=sentences?Array.from(sentences.segment(line),part=>part.segment):line.replace(/([.!?。]+\s+)/gu,'$1\n').split('\n');
+  let block;
+  for(let i=0;i<Math.max(parts.length,1);i++){
+   if(i===0 || (line.length>120 && i%2===0)){
+    block=doc.createElement('span');
+    block.className='reading-line';
+    node.append(block);
+   }
+   if(label && i===0){
+    const heading=doc.createElement('strong');
+    heading.style.display='block';
+    heading.textContent=label[1];
+    block.append(heading);
+   }
+   if(!label && node.childElementCount===1 && i===0){
+    const lead=doc.createElement('strong');
+    lead.textContent=parts[i]||'';
+    block.append(lead);
+   }else block.append(parts[i]||'');
+  }
+ }
 }
 const host=document.getElementById('classic-report');
 const quickForm=document.getElementById('quick-profile');
@@ -301,7 +320,7 @@ function connectEdition(annual){
      sectionBefore(foot,'올해의 한 줄 ROAST',[reading['최종ROAST']]);
     }
    }
-   for(const el of doc.querySelectorAll('.intro p,.area p,.band article p:last-of-type,.sheet > .panel > p,.month-note dd,.daily-caution p')){
+   for(const el of doc.querySelectorAll('.intro p,.area p,.band article p:last-of-type,.sheet > .panel > p,.month-note dd,.month-note p,.daily-caution p,.daily-caution li,.sheet > .panel > ol > li')){
     if(!el.childElementCount && el.textContent.trim())formatReading(el,el.textContent);
    }
    const style=document.createElement('style');style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
