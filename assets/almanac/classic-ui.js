@@ -62,6 +62,21 @@ async function render(){
   years:cycle.annual.split('\n').filter(line=>Number(line.slice(0,4))>=year).slice(0,11).map(line=>line.split(' ')[1]),
   focus:document.getElementById('roast-focus').selectedOptions[0].textContent
  };
+ const timing=make(host,'details','');
+ make(timing,'summary','내 대운 흐름 · '+(chart.start ? chart.start+'세부터 '+chart.direction : '입력 확인'));
+ if(chart.start){
+  const list=make(timing,'ol','');
+  chart.decades.forEach((name,i)=>{
+   const first=chart.start+10*i;
+   const active=chart.age>=first&&chart.age<first+10;
+   make(list,'li',first+'~'+(first+9)+'세 · '+name+(active?' · 현재 대운':''));
+  });
+  make(timing,'small','시작 나이는 절입까지의 시간으로 계산한 근삿값입니다. 교체되는 해에는 두 흐름이 걸칠 수 있어요.');
+ }else{
+  timing.open=true;
+  make(timing,'p',cycle.settings.split(' · ').at(-1));
+  const edit=make(timing,'a','출생 정보 확인하기');edit.href='#my-saju-input';
+ }
  const key=JSON.stringify(chart);
  const status=make(host,'p','원국과 대운·세운을 함께 읽고 있습니다. 풀이가 완성되면 일곱 주제로 열립니다.');
  status.setAttribute('role','status');
