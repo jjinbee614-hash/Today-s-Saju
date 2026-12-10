@@ -140,7 +140,7 @@ async function render(){
 host.addEventListener('classic-reading',render);render();
 
 import {report} from './daily-editorial.js?v=daily-hard1';
-import {annualReport} from './annual-editorial.js?v=ai1';
+import {annualReport} from './annual-editorial.js?v=annual-hard1';
 
 function connectEdition(annual){
  const host=document.getElementById(annual?'annual-edition':'daily-edition');
@@ -151,8 +151,9 @@ function connectEdition(annual){
   if(!host.readingData||view.hidden)return;
   const data={...host.readingData,sex:document.getElementById('classic-sex').value};
   const {birth,solarBirthDate,episodeDate}=data.result;
-  if(active?.source===data.result&&active.sex===data.sex)return;
-  const current={source:data.result,sex:data.sex};
+  if(annual)data.focus=document.getElementById('roast-focus').selectedOptions[0].textContent;
+  if(active?.source===data.result&&active.sex===data.sex&&active.focus===data.focus)return;
+  const current={source:data.result,sex:data.sex,focus:data.focus};
   const previous=active;
   active=current;
   try{
@@ -202,13 +203,31 @@ function connectEdition(annual){
     if(annual){
      doc.querySelectorAll('.month-note').forEach((note,i)=>{
       const month=(i+1)+'월';
-      note.querySelector('p').textContent=reading[month+'근거'];
+      const interpretation=doc.createElement('p');
+      interpretation.textContent=reading[month+'근거'];
+      note.querySelector('p').after(interpretation);
       note.querySelectorAll('dd').forEach((dd,j)=>{dd.textContent=reading[month+['재물','직장','가족'][j]];});
      });
      doc.querySelectorAll('.sheet > .panel > p').forEach(p=>{
       const label=p.querySelector('b');
       if(label)p.replaceChildren(label,' '+reading[parseInt(label.textContent,10)+'월근거']);
      });
+     function sectionBefore(anchor,title,lines,list=false){
+      const panel=doc.createElement('section');panel.className='panel';
+      const heading=doc.createElement('h2');heading.textContent=title;panel.append(heading);
+      const parent=list?doc.createElement('ol'):panel;
+      if(list)panel.append(parent);
+      for(const line of lines){
+       const el=doc.createElement(list?'li':'p');el.textContent=line;parent.append(el);
+      }
+      anchor.before(panel);
+     }
+     const first=doc.querySelector('.sheet > .two'),foot=doc.querySelector('.sheet > footer');
+     sectionBefore(first,'올해의 구조',[reading['연간구조']]);
+     sectionBefore(first,'1월 · 병오년을 마무리하는 달',[reading['1월마무리']]);
+     sectionBefore(foot,'올해 경계할 자기파괴적 습관 3가지',[1,2,3].map(i=>reading['습관'+i]),true);
+     sectionBefore(foot,'올해의 현실 행동 전략 5가지',[1,2,3,4,5].map(i=>reading['전략'+i]),true);
+     sectionBefore(foot,'올해의 한 줄 ROAST',[reading['최종ROAST']]);
     }
    }
    const style=document.createElement('style');style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
