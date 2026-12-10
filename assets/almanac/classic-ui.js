@@ -55,6 +55,23 @@ const relationshipExamples=[
  '예를 들어 가족 모임을 준비할 때, 누가 무엇을 맡을지 이야기하는 순간 내 반응을 떠올려 보세요.',
  '예를 들어 대화가 짧아졌을 때, 혼자 결론을 내리기 전에 상대의 기분을 한 번 물어보세요.'
 ];
+function relationshipAdvice(body,index){
+ const cues=[
+  [/감정 신호|기분을.{0,12}(묻|물어)|해결책을 제시|감정이 맞는지/u,'표정만 보고 짐작하기 전에 “지금 어떤 기분이야?” 하고 물어보세요.'],
+  [/역할|분담|부담을 떠안/u,'혼자 떠맡기 전에 내가 맡을 일과 부탁할 일을 나눠 말해보세요.'],
+  [/거리[를가] (두|둘|생)|회피|침묵|냉정히 정리/u,'혼자 있고 싶다면 다시 이야기할 시간도 함께 알려주세요.'],
+  [/애정 표현|정서적 소통|감정 표현/u,'마음에 든 점이 있다면 오늘 하나만 골라 말로 전해보세요.'],
+  [/약속|시간 엄수|계획/u,'다음 약속을 정할 때는 상대가 편한 방식도 물어보세요.'],
+  [/비교|경쟁|자존심/u,'누가 맞는지 따지기 전에 내가 서운했던 순간을 말해보세요.'],
+  [/간섭|통제|경계/u,'도와주고 싶을 때는 어디까지 도와주면 좋을지 먼저 물어보세요.']
+ ];
+ const advice=cues.find(([pattern])=>pattern.test(body));
+ if(advice)return advice[1];
+ return ['함께 있을 때 편했던 순간을 떠올려 상대에게 말해보세요.',
+  '갈등이 생기면 가장 마음에 걸린 말 하나부터 꺼내보세요.',
+  '서로 기대하는 점을 한 가지씩 이야기해 보세요.',
+  '다음 대화에서 바꾸고 싶은 습관 하나만 골라보세요.'][index]||'상대에게 바라는 점 하나를 구체적으로 말해보세요.';
+}
 function relationshipText(text,title,index){
  const sections={해석:[], '생활 장면':[],한마디:[]};
  let key='해석';
@@ -67,6 +84,7 @@ function relationshipText(text,title,index){
    sections[key].push(value.slice(match[0].length));
   }else sections[key].push(value);
  }
+ const body=[...sections.해석,...sections['생활 장면']].join(' ');
  if(!sections['생활 장면'].length){
   const source=sections.해석.join(' ');
   const example=/(?:^|(?<=[.!?。])\s+)(예컨대|예를 들어|가령)\s/u.exec(source);
@@ -75,7 +93,8 @@ function relationshipText(text,title,index){
    sections['생활 장면']=[source.slice(example.index).trim()];
   }else sections['생활 장면']=[relationshipExamples[index]||relationshipExamples[1]];
  }
- if(!sections.한마디.length)sections.한마디=[title];
+ const takeaway=sections.한마디.join(' ').trim();
+ if(!takeaway || takeaway===title.trim())sections.한마디=[relationshipAdvice(body,index)];
  return Object.entries(sections).map(([label,values])=>label+': '+(values.join(' ')||title)).join('\n');
 }
 function formatReading(node,text){
