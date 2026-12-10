@@ -35,9 +35,49 @@ function displayText(text){
   .replace(/[ \t]*[(（](?:높음|보통|낮음)[)）][ \t]*$/gmu,'').trim();
 }
 // Match explicit editorial labels, without breaking times or other uses of a colon.
-const labelNames='생활 장면|실제 장면|예상되는 실제 행동|명리학적 근거|판단 근거|현실 조언|실전 조언|대응 전략|주의할 점|매운 한마디|한 줄 ROAST|ROAST 한마디|한마디';
+const labelNames='해석|생활 장면|실제 장면|예상되는 실제 행동|명리학적 근거|판단 근거|현실 조언|실전 조언|대응 전략|주의할 점|매운 한마디|한 줄 ROAST|ROAST 한마디|한마디';
 const sectionLabel=new RegExp(String.raw`(^|[\s.!?。])(?:\*\*)?(${labelNames})(?:\*\*)?[ \t]*[:：](?:\*\*)?[ \t]*`,'giu');
 const leadingLabel=new RegExp('^('+labelNames+'):[ \\t]*','iu');
+function readingSentences(line){
+ const chunks=sentences?Array.from(sentences.segment(line),part=>part.segment):line.split(/(?<=[.!?。])(?=\s)/u);
+ const parts=[];
+ for(const chunk of chunks){
+  // Sentence segmenters may break between a closing quote and its Korean particle.
+  if(parts.length && /^[\s’”"']*(?:라고|이라고|하고|라며|이라며|라는|이라는|라니|랍니다)/u.test(chunk)){
+   parts[parts.length-1]+=chunk;
+  }else parts.push(chunk);
+ }
+ return parts;
+}
+const relationshipExamples=[
+ '예를 들어 첫 만남 뒤 다음 약속을 잡을 때, 어떤 제안에 마음이 편해지는지 떠올려 보세요.',
+ '예를 들어 답장이 늦어 서운할 때, 먼저 이유를 따지는지 내 기분부터 이야기하는지 살펴보세요.',
+ '예를 들어 가족 모임을 준비할 때, 누가 무엇을 맡을지 이야기하는 순간 내 반응을 떠올려 보세요.',
+ '예를 들어 대화가 짧아졌을 때, 혼자 결론을 내리기 전에 상대의 기분을 한 번 물어보세요.'
+];
+function relationshipText(text,title,index){
+ const sections={해석:[], '생활 장면':[],한마디:[]};
+ let key='해석';
+ for(const line of text.replace(sectionLabel,'$1\n$2: ').split(/\n+/)){
+  const value=line.trim();
+  if(!value)continue;
+  const match=value.match(leadingLabel);
+  if(match){
+   key=/장면|실제 행동/u.test(match[1])?'생활 장면':/한마디|ROAST/u.test(match[1])?'한마디':'해석';
+   sections[key].push(value.slice(match[0].length));
+  }else sections[key].push(value);
+ }
+ if(!sections['생활 장면'].length){
+  const source=sections.해석.join(' ');
+  const example=/(?:^|(?<=[.!?。])\s+)(예컨대|예를 들어|가령)\s/u.exec(source);
+  if(example){
+   sections.해석=[source.slice(0,example.index).trim()||title];
+   sections['생활 장면']=[source.slice(example.index).trim()];
+  }else sections['생활 장면']=[relationshipExamples[index]||relationshipExamples[1]];
+ }
+ if(!sections.한마디.length)sections.한마디=[title];
+ return Object.entries(sections).map(([label,values])=>label+': '+(values.join(' ')||title)).join('\n');
+}
 function formatReading(node,text){
  const doc=node.ownerDocument;
  const lines=text.trim().replace(sectionLabel,'$1\n$2: ').split(/\n+/);
@@ -47,7 +87,7 @@ function formatReading(node,text){
   if(!line)continue;
   const label=line.match(leadingLabel);
   if(label)line=line.slice(label[0].length);
-  const parts=sentences?Array.from(sentences.segment(line),part=>part.segment):line.replace(/([.!?。]+\s+)/gu,'$1\n').split('\n');
+  const parts=label?[line]:readingSentences(line);
   let block;
   for(let i=0;i<Math.max(parts.length,1);i++){
    if(i===0 || (line.length>120 && i%2===0)){
@@ -213,9 +253,10 @@ async function render(){
     const next={ArrowLeft:(index+last)%buttons.length,ArrowRight:(index+1)%buttons.length,Home:0,End:last}[e.key];
     if(next!==undefined){e.preventDefault();select(next,true);}
    };
-   for(const {title,text} of reading[label]){
+   for(const [rowIndex,{title,text}] of reading[label].entries()){
     make(current,'h3',displayText(title));
-    formatReading(make(current,'p',''),displayText(text));
+    const body=displayText(text);
+    formatReading(make(current,'p',''),label==='연애'?relationshipText(body,displayText(title),rowIndex):body);
    }
  }
  select(0);
