@@ -139,7 +139,7 @@ async function render(){
 }
 host.addEventListener('classic-reading',render);render();
 
-import {report} from './daily-editorial.js?v=ai1';
+import {report} from './daily-editorial.js?v=daily-hard1';
 import {annualReport} from './annual-editorial.js?v=ai1';
 
 function connectEdition(annual){
@@ -194,6 +194,11 @@ function connectEdition(annual){
      paragraphs[paragraphs.length-1].textContent=reading['구간'+(i+1)];
      area.querySelector('small')?.remove();
     });
+    if(!annual){
+     const caution=doc.querySelector('.daily-caution');
+     caution.querySelectorAll('li').forEach((li,i)=>{li.textContent=reading['피할행동'+(i+1)];});
+     caution.querySelector('p').textContent=reading['한줄ROAST'];
+    }
     if(annual){
      doc.querySelectorAll('.month-note').forEach((note,i)=>{
       const month=(i+1)+'월';
