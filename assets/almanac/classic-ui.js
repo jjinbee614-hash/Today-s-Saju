@@ -218,6 +218,7 @@ function connectEdition(annual){
   if(annual)data.focus=document.getElementById('roast-focus').selectedOptions[0].textContent;
   if(active?.source===data.result&&active.sex===data.sex&&active.focus===data.focus)return;
   const current={source:data.result,sex:data.sex,focus:data.focus};
+  let basicReport;
   const previous=active;
   active=current;
   try{
@@ -230,12 +231,14 @@ function connectEdition(annual){
     const year=annual?2027:Number(episodeDate.slice(0,4));
     const body=JSON.stringify({age:year-Number(solarBirthDate.slice(0,4)),pillars:['year','month','day','hour'].map(k=>birth[k]?.hangul??null),...facts});
     current.key=body;
-    const status=readingLoader(annual?'2027년 기본 운세를 먼저 읽어보세요. 상세 풀이가 완성되면 바로 표시돼요.':'오늘의 기본 운세를 먼저 읽어보세요. 상세 풀이가 완성되면 바로 표시돼요.');
+    const status=readingLoader(annual?'원국과 대운을 바탕으로 2027년 월별 흐름을 살펴보고 있어요.':'오늘의 기본 운세를 먼저 읽어보세요. 상세 풀이가 완성되면 바로 표시돼요.');
     root.replaceChildren(status);
     {
      const style=document.createElement('style');
      style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
-     root.append(style,...Array.from(doc.body.children,node=>node.cloneNode(true)));
+     basicReport=document.createDocumentFragment();
+     basicReport.append(style,...Array.from(doc.body.children,node=>node.cloneNode(true)));
+     if(!annual)root.append(basicReport);
     }
     current.promise=previous?.key===body?previous.promise:cachedReading(annual?'annual':'daily',body,()=>window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/'+(annual?'annual':'daily'),{
      method:'POST',headers:{'Content-Type':'application/json'},body,credentials:'omit',referrerPolicy:'no-referrer'
@@ -304,9 +307,10 @@ function connectEdition(annual){
    const message=document.createElement('p');message.setAttribute('role','alert');
    message.textContent=error.message==='Failed to fetch'?'연결을 확인한 뒤 다시 시도해 주세요.':error.message;
    const retry=document.createElement('button');retry.type='button';retry.textContent='운세 다시 받기';retry.onclick=renderEdition;
-   if(root.querySelector('.sheet') && root.querySelector('.reading-loader')){
+   if(basicReport){
     message.textContent=(annual?'2027년':'오늘의')+' 기본 풀이를 표시합니다. '+message.textContent;
-    root.querySelector('[role=status]')?.replaceWith(message,retry);
+    if(annual)root.replaceChildren(message,retry,basicReport);
+    else root.querySelector('.reading-loader').replaceWith(message,retry);
    }else root.replaceChildren(message,retry);
   }
  }
