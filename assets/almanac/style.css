@@ -123,3 +123,13 @@ h1[tabindex="-1"]:focus{outline:none}
 #support-note p{margin:0 0 12px;line-height:1.65;word-break:keep-all}
 #support-note a{display:inline-flex;gap:.35em;align-items:center;padding:0 12px;background:#781f00;color:#fffdf8;border-radius:8px;text-decoration:none}
 #support-note button{float:right;padding:0 10px;border:0;background:transparent;color:#605448;cursor:pointer}
+
+#classic-report .element-chart{margin:1.5rem 0;padding:1rem 0;border-block:1px solid #dfd5c6}
+.element-chart figcaption{font-size:1.15rem;font-weight:700;margin-bottom:.8rem}
+.element-chart>div{display:grid;grid-template-columns:1.5rem minmax(2rem,22rem) 6rem;align-items:center;gap:.65rem;margin:.35rem 0}
+.element-chart>div>span{height:.65rem;border-radius:1rem;background:#eae3d8;overflow:hidden}
+.element-chart i{display:block;height:100%;background:#446849}
+.element-chart [data-element="화"]{background:#a64933}.element-chart [data-element="토"]{background:#957031}.element-chart [data-element="금"]{background:#747775}.element-chart [data-element="수"]{background:#486788}
+.element-chart small{font-variant-numeric:tabular-nums}
+#classic-report .reading-pane h3{font-size:1.17rem;line-height:1.5;margin:1.3em 0 .65em;padding-bottom:.45em;border-bottom:1px solid #dfd5c6}
+.reading-line{display:block}.reading-line+.reading-line{margin-top:.7em}

@@ -1,3 +1,12 @@
+import {cachedReading,clearReadings} from './reading-cache.js?v=1';
+document.getElementById('clear-readings').onclick=()=>{
+ try{
+  clearReadings();
+  document.getElementById('reading-storage-status').textContent='이 브라우저에 저장된 풀이를 지웠어요.';
+ }catch{
+  document.getElementById('reading-storage-status').textContent='브라우저의 사이트 데이터 설정을 확인해 주세요.';
+ }
+};
 import {cityClock} from './classic-reading.js?v=da8cebcb64';
 import {autoChart} from './classic-cycles.js';
 function readingLoader(detail){
@@ -17,6 +26,24 @@ function readingLoader(detail){
  note.textContent=detail;
  box.append(style,title,note);
  return box;
+}
+// Render plain model text as DOM nodes, including when an older response has no paragraphs.
+const sentences=Intl.Segmenter && new Intl.Segmenter('ko',{granularity:'sentence'});
+function formatReading(node,text){
+ const doc=node.ownerDocument;
+ const lines=text.trim().split(/\n+/).map(line=>line.trim()).filter(Boolean);
+ node.replaceChildren();
+ lines.forEach((line,index)=>{
+  const block=doc.createElement('span');
+  block.className='reading-line';
+  if(index===0){
+   const parts=sentences?Array.from(sentences.segment(line),part=>part.segment):[line];
+   const lead=doc.createElement('strong');
+   lead.textContent=parts.shift()||line;
+   block.append(lead,parts.join(''));
+  }else block.textContent=line;
+  node.append(block);
+ });
 }
 const host=document.getElementById('classic-report');
 const quickForm=document.getElementById('quick-profile');
@@ -62,6 +89,20 @@ async function render(){
   make(column,'dd',p ? p.heavenly+p.earthly : '미확정');
   if(p)make(column,'small',p.hangul);
  }
+ const {elements,known}=host.readingData.profile;
+ const figure=make(host,'figure','');
+ figure.className='element-chart';
+ make(figure,'figcaption','내 사주의 오행 분포');
+ for(const {name,count} of elements){
+  const percent=known?100*count/known:0;
+  const row=make(figure,'div','');
+  make(row,'b',name);
+  const track=make(row,'span','');
+  track.setAttribute('aria-hidden','true');
+  const bar=make(track,'i','');bar.dataset.element=name;bar.style.width=percent+'%';
+  make(row,'small',count+'개 · '+Number(percent.toFixed(1))+'%');
+ }
+ make(figure,'p','확정된 '+known+'글자에서 천간과 지지의 대표 오행을 한 번씩 셌어요. '+(birth.hour?'':'시주가 미확정이라 그 두 글자는 제외했어요. ')+'지지 안에 숨어 있는 오행과 태어난 계절의 영향은 아래 풀이에서 따로 살펴요.');
  const basis=make(host,'details','');
  make(basis,'summary','입력과 만세력 계산 기준');
  const solar=cityClock(birth,city);
@@ -87,7 +128,11 @@ async function render(){
   chart.decades.forEach((name,i)=>{
    const first=chart.start+10*i;
    const active=chart.age>=first&&chart.age<first+10;
-   make(list,'li',first+'~'+(first+9)+'세 · '+name+(active?' · 현재 대운':''));
+   const row=make(list,'li',first+'~'+(first+9)+'세 · '+name+(active?' · 현재 대운':''));
+   const [top,bottom]=host.readingData.periodElements(name);
+   const count=elements.find(el=>el.name===top).count;
+   make(row,'small','천간 '+name[0]+'('+top+') · 지지 '+name[1]+'('+bottom+'). '+(top===bottom?'두 글자가 같은 오행을 보태요. ':'이 시기에는 두 오행이 함께 들어와요. ')+(count?'내 원국에 이미 있는 '+top+' 기운('+count+'글자)이 다시 드러나요.':'원국 겉글자에 없던 '+top+' 기운이 드러나요.'));
+
   });
   make(timing,'small','시작 나이는 절입까지의 시간으로 계산한 근삿값입니다. 교체되는 해에는 두 흐름이 걸칠 수 있어요.');
  }else{
@@ -103,14 +148,14 @@ async function render(){
  if(profileRequest?.key!==key){
   profileRequest?.controller.abort();
   const controller=new AbortController();
-  const promise=window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/profile',{
+  const promise=cachedReading('profile',key,()=>window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/profile',{
    method:'POST',headers:{'Content-Type':'application/json'},body:key,
    credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
   }).then(async response=>{
    const data=await response.json();
    if(!response.ok||!data.report)throw new Error(data.error||'AI 풀이를 불러오지 못했습니다.');
    return data.report;
-  });
+  }),controller.signal);
   profileRequest={key,controller,promise};
  }
  let reading;
@@ -147,9 +192,7 @@ async function render(){
    for(const {title,text,strength} of reading[label]){
     make(current,'h3',title);
     if(strength==='높음'||strength==='보통')make(current,'small','근거 강도 · '+strength);
-    for(const paragraph of text.split(/\n+/).filter(Boolean)){
-     make(current,'p',paragraph.replace(/\s*[(（]낮음[)）]\s*$/u,''));
-    }
+    formatReading(make(current,'p',''),text.replace(/\s*[(（]낮음[)）]\s*$/u,''));
    }
  }
  select(0);
@@ -182,6 +225,7 @@ function connectEdition(annual){
    const receive=value=>{facts=value;};
    const html=annual?annualReport(data,receive):report(data,episodeDate,receive);
    const doc=new DOMParser().parseFromString(html,'text/html');
+   doc.querySelector('style').append(' .reading-line{display:block}.reading-line+.reading-line{margin-top:.65em}.sheet .area h3,.sheet .panel h2{margin-bottom:.7em;padding-bottom:.4em;border-bottom:1px solid #dfd5c6}.sheet .area h3{font-size:1.15rem}.sheet p{line-height:1.8}');
    if(facts){
     const year=annual?2027:Number(episodeDate.slice(0,4));
     const body=JSON.stringify({age:year-Number(solarBirthDate.slice(0,4)),pillars:['year','month','day','hour'].map(k=>birth[k]?.hangul??null),...facts});
@@ -193,13 +237,13 @@ function connectEdition(annual){
      style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
      root.append(style,...Array.from(doc.body.children,node=>node.cloneNode(true)));
     }
-    current.promise=previous?.key===body?previous.promise:window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/'+(annual?'annual':'daily'),{
+    current.promise=previous?.key===body?previous.promise:cachedReading(annual?'annual':'daily',body,()=>window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/'+(annual?'annual':'daily'),{
      method:'POST',headers:{'Content-Type':'application/json'},body,credentials:'omit',referrerPolicy:'no-referrer'
     }).then(async response=>{
      const result=await response.json();
      if(!response.ok||!result.report)throw Error(result.error||'운세를 불러오지 못했습니다.');
      return result.report;
-    });
+    }));
     const reading=await current.promise;
     if(active!==current)return;
     doc.querySelector('.intro h1').textContent=reading['제목'];
@@ -248,6 +292,9 @@ function connectEdition(annual){
      sectionBefore(foot,'올해의 현실 행동 전략 5가지',[1,2,3,4,5].map(i=>reading['전략'+i]),true);
      sectionBefore(foot,'올해의 한 줄 ROAST',[reading['최종ROAST']]);
     }
+   }
+   for(const el of doc.querySelectorAll('.intro p,.area p,.band article p:last-of-type,.sheet > .panel > p,.month-note dd,.daily-caution p')){
+    if(!el.childElementCount && el.textContent.trim())formatReading(el,el.textContent);
    }
    const style=document.createElement('style');style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
    root.replaceChildren(style,...doc.body.children);
