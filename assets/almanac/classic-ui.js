@@ -274,7 +274,7 @@ if (mobileNav) {
  mobileNav.addEventListener('click', event => {
   const link = event.target.closest('a');
   if (!link || document.getElementById('result').hidden || event.metaKey || event.ctrlKey) return;
-  const mode = {'#today-input':'mode-daily','#my-saju-input':'mode-profile'}[link.hash];
+  const mode = {'#today-input':'mode-daily','#my-saju-input':'mode-profile','#2027-input':'mode-new-year'}[link.hash];
   if (mode) {
    event.preventDefault();
    document.getElementById(mode).click();
@@ -283,7 +283,7 @@ if (mobileNav) {
  const updateNav = () => {
   const active = document.querySelector('.mode-switch [aria-pressed="true"]')?.id;
   const service = !document.getElementById('home-content').hidden ? '#home'
-   : { 'mode-daily':'#today-input', 'mode-profile':'#my-saju-input' }[active];
+   : { 'mode-daily':'#today-input', 'mode-profile':'#my-saju-input', 'mode-new-year':'#2027-input' }[active];
   for (const link of mobileNav.querySelectorAll('a')) {
    if (link.hash === service) link.setAttribute('aria-current','page');
    else link.removeAttribute('aria-current');
