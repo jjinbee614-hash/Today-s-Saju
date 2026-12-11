@@ -46,8 +46,8 @@
     const page = {page_title: stage === 'home' ? '오늘의 사주 홈' : names[service] + (stage === 'result' ? ' 결과' : ' 입력'),
       page_location: base + path, page_referrer: referrer};
     tag('set', page);
-    if (initial) tag('config', id, {...config, ...page, send_page_view:true});
-    else tag('event', 'page_view', {...page, send_to:id});
+    if (initial) tag('config', id, {...config, ...page, send_page_view:false});
+    tag('event', 'page_view', {...page, send_to:id});
     referrer = page.page_location;
     if (stage !== 'result') return;
     tag('event', 'reading_viewed', {send_to:id, content_type:service});
