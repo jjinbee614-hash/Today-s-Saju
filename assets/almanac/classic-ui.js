@@ -1,4 +1,4 @@
-import {cachedReading,clearReadings} from './reading-cache.js?v=1';
+import {cachedReading,clearReadings} from './reading-cache.js?v=2';
 document.getElementById('clear-readings').onclick=()=>{
  try{
   clearReadings();
@@ -241,8 +241,8 @@ async function render(){
   }),controller.signal);
   profileRequest={key,controller,promise};
  }
- let reading;
- try{reading=await profileRequest.promise;}
+ let delivery;
+ try{delivery=await profileRequest.promise;}
  catch(error){
   if(version!==renderVersion)return;
   profileRequest=null;loader.replaceWith(status);status.textContent=error.message==='Failed to fetch'?'네트워크 연결을 확인해 주세요.':error.message;
@@ -251,6 +251,7 @@ async function render(){
  if(version!==renderVersion)return;
  loader.replaceWith(status);
  status.textContent='전통 명리의 상징으로 읽은 참고용 풀이입니다.';
+ const reading=delivery.report;
  const nav=make(host,'div','');
  nav.className='reading-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','내 사주 풀이 주제');
  const buttons=[],panels=[];
@@ -279,6 +280,7 @@ async function render(){
    }
  }
  select(0);
+ window.sajuAiPresented?.('profile',delivery);
  if(!profileRequest.counted){
   profileRequest.counted=true;
   host.dispatchEvent(new Event('ai-profile-ready'));
@@ -299,9 +301,13 @@ function connectEdition(annual){
   const data={...host.readingData,sex:document.getElementById('classic-sex').value};
   const {birth,solarBirthDate,episodeDate}=data.result;
   if(annual)data.focus=document.getElementById('roast-focus').selectedOptions[0].textContent;
-  if(active?.source===data.result&&active.sex===data.sex&&active.focus===data.focus)return;
+  const kind=annual?'annual':'daily';
+  if(active?.source===data.result&&active.sex===data.sex&&active.focus===data.focus){
+   window.sajuAiPresented?.(kind,active.delivery);
+   return;
+  }
   const current={source:data.result,sex:data.sex,focus:data.focus};
-  let basicReport;
+  let basicReport, delivery;
   const previous=active;
   active=current;
   try{
@@ -330,7 +336,8 @@ function connectEdition(annual){
      if(!response.ok||!result.report)throw Error(result.error||'운세를 불러오지 못했습니다.');
      return result.report;
     }));
-    const raw=await current.promise;
+    delivery=await current.promise;
+    const raw=delivery.report;
     if(active!==current)return;
     const reading=Object.fromEntries(Object.entries(raw).map(([key,value])=>[key,typeof value==='string'?displayText(value):value]));
     doc.querySelector('.intro h1').textContent=reading['제목'];
@@ -389,6 +396,10 @@ function connectEdition(annual){
    }
    const style=document.createElement('style');style.textContent=(doc.querySelector('style')?.textContent||'').replace(/(^|[}])body\{/g,'$1:host{');
    root.replaceChildren(style,...doc.body.children);
+   if(delivery){
+    current.delivery=delivery;
+    if(active===current)window.sajuAiPresented?.(kind,current.delivery);
+   }
   }catch(error){
    if(active!==current)return;
    active=null;

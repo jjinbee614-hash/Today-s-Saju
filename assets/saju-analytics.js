@@ -35,6 +35,7 @@
   const names = {daily:'오늘의 운세', profile:'내 사주 보기', 'new-year':'2027 신년운세'};
   let screen;
   let endObserver;
+  let displayedDelivery;
   window.sajuAnalyticsView = (service, stage) => {
     if (!(service === 'home' && stage === 'home') &&
         !(Object.hasOwn(names, service) && ['input','result'].includes(stage))) return;
@@ -42,6 +43,7 @@
     if (screen === path) return;
     const initial = screen === undefined;
     screen = path;
+    displayedDelivery = undefined;
     endObserver?.disconnect();
     const page = {page_title: stage === 'home' ? '오늘의 사주 홈' : names[service] + (stage === 'result' ? ' 결과' : ' 입력'),
       page_location: base + path, page_referrer: referrer};
@@ -63,6 +65,21 @@
     };
     addEventListener('scroll', observeEnd, {passive:true});
     endObserver = {disconnect: () => removeEventListener('scroll', observeEnd)};
+  };
+  const serviceNames = {profile:'profile', daily:'daily', annual:'new-year'};
+  const presented = new WeakSet();
+  window.sajuAiCompleted = kind => {
+    const service = serviceNames[kind];
+    if (service) tag('event', 'ai_reading_completed', {send_to:id, content_type:service, reading_source:'generated'});
+  };
+  window.sajuAiPresented = (kind, delivery) => {
+    const service = serviceNames[kind];
+    if (!delivery || screen !== service + '/result' || displayedDelivery === delivery) return;
+    displayedDelivery = delivery;
+    if (!delivery.generated || presented.has(delivery)) {
+      tag('event', 'ai_reading_reopened', {send_to:id, content_type:service, reading_source:'saved'});
+    }
+    presented.add(delivery);
   };
   const topics = {'원국':'chart','성격':'personality','연애':'relationships','재물·직업':'career_money',
     '대운':'decades','세운':'years','매운 분석':'roast','학설 비교':'theories','마지막 평가':'summary'};
