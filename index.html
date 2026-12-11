@@ -875,11 +875,12 @@ html[data-preview="D"] {
 
 </style>
 <link rel="stylesheet" href="assets/relaunch.css?v=ba1758e793">
+<script src="./assets/saju-analytics.js"></script>
 <script defer src="./assets/site-ads.js"></script>
 <link rel="icon" type="image/png" href="assets/saju-seal-icon.png">
 <style>#home-title {font: 800 clamp(1.3rem,4.6vw,1.8rem)/1.3 var(--body);letter-spacing:-.035em}.home-intro {margin:.35rem 0 1rem;color:var(--home-muted)}</style>
 <noscript><style>#ranking-status,.home-actions {display:none}</style></noscript>
-<style>.classic-input{display:grid;grid-template-columns:1fr 1fr;gap:12px}.classic-input label{font-weight:700}.classic-input select{width:100%;margin-top:6px}#classic-report{margin-bottom:16px;color:#222a40;line-height:1.7}#classic-report h2{font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.4;margin:.4em 0}#classic-report h3{font-size:1.05rem;margin:1.3em 0 .3em}#classic-report p{margin:.45em 0}#classic-report details{border-top:1px solid #dce1ec;padding:12px 0}#classic-report summary{color:#293c78;cursor:pointer;font-weight:700}#classic-report small{display:block;color:#535c72}#classic-report blockquote{margin:12px 0;padding:12px 16px;background:#f1f3fc;border-left:3px solid #465fcc}#classic-basis .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#classic-basis .chart-grid div{padding:9px;border-radius:8px;background:#f4f5fa}#classic-basis .chart-grid b{display:block}#classic-timing{line-height:1.65;margin-block:16px}#classic-timing details,#classic-basis details{padding:12px 0;border-top:1px solid #dce1ec}#classic-timing summary,#classic-basis summary{font-weight:700;color:#293c78;cursor:pointer}#classic-timing p{margin:.55em 0}#classic-timing small,#classic-basis small{color:#535c72;display:block}#classic-timing h3{margin:1.25em 0 .3em}</style><link rel="stylesheet" href="assets/almanac/style.css?v=light-paper1"><script type="module" src="assets/almanac/classic-ui.js?v=area-fallback1"></script><script src="/assets/saju-verification.js"></script>
+<style>.classic-input{display:grid;grid-template-columns:1fr 1fr;gap:12px}.classic-input label{font-weight:700}.classic-input select{width:100%;margin-top:6px}#classic-report{margin-bottom:16px;color:#222a40;line-height:1.7}#classic-report h2{font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.4;margin:.4em 0}#classic-report h3{font-size:1.05rem;margin:1.3em 0 .3em}#classic-report p{margin:.45em 0}#classic-report details{border-top:1px solid #dce1ec;padding:12px 0}#classic-report summary{color:#293c78;cursor:pointer;font-weight:700}#classic-report small{display:block;color:#535c72}#classic-report blockquote{margin:12px 0;padding:12px 16px;background:#f1f3fc;border-left:3px solid #465fcc}#classic-basis .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#classic-basis .chart-grid div{padding:9px;border-radius:8px;background:#f4f5fa}#classic-basis .chart-grid b{display:block}#classic-timing{line-height:1.65;margin-block:16px}#classic-timing details,#classic-basis details{padding:12px 0;border-top:1px solid #dce1ec}#classic-timing summary,#classic-basis summary{font-weight:700;color:#293c78;cursor:pointer}#classic-timing p{margin:.55em 0}#classic-timing small,#classic-basis small{color:#535c72;display:block}#classic-timing h3{margin:1.25em 0 .3em}</style><link rel="stylesheet" href="assets/almanac/style.css?v=light-paper1"><script type="module" src="assets/almanac/classic-ui.js?v=analytics1"></script><script src="/assets/saju-verification.js"></script>
 </head>
 <body>
 <header class="mast">
@@ -1165,7 +1166,7 @@ html[data-preview="D"] {
       <p>완성된 AI 풀이는 이 브라우저에 저장해요. 같은 조건으로 다시 열면 저장된 풀이를 보여줘요. 오늘의 운세는 조회 날짜마다 따로 저장해요.</p>
       <button type="button" id="clear-readings">저장된 AI 풀이 지우기</button>
       <span id="reading-storage-status" role="status"></span>
-      <p>브라우저별 하루 한 번 방문과 풀이 시작·완료, 순위 펼치기 여부만 집계해요. 집계에는 출생 정보를 보내지 않아요.</p>
+      <p>브라우저별 하루 한 번 방문과 풀이 시작·완료, 순위 펼치기 여부만 집계해요. Google 애널리틱스로 방문 경로, 조회한 메뉴와 주제, 결과 하단 도달 여부도 집계해요. 이 통계에는 출생 정보와 풀이 본문을 보내지 않아요.</p>
     </details>
     <details id="calculation-guide">
       <summary>계산 기준과 자료 출처</summary>
@@ -1888,6 +1889,7 @@ const modes = {
 
 function selectMode(next, focus = false) {
   mode=next;
+  window.sajuAnalyticsView?.(mode,reading?'result':'input');
   const [title,description,heading]=modes[mode];get('classics-input').hidden=false;
   for (const option of Object.keys(modes)) {
     get('mode-'+option).setAttribute('aria-pressed',String(mode===option));
@@ -3175,6 +3177,7 @@ function showRoute(focus = false) {
   get('home-back').hidden = !service;
   get('home-guide').hidden = Boolean(service);
   get('entry').setAttribute('aria-labelledby', service ? 'entry-title' : 'home-title');
+  if (!service) window.sajuAnalyticsView?.('home','home');
   if (!service && !get('ranking-list').hidden) trackUsage('ranking_available');
 
   if (service) {

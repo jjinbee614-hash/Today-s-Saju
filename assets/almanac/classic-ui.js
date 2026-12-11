@@ -266,11 +266,11 @@ async function render(){
    const current=make(host,'section','');current.dataset.label=label;current.className='reading-pane';current.id='reading-pane-'+index;
    current.setAttribute('role','tabpanel');current.setAttribute('aria-labelledby',button.id);current.tabIndex=0;
    buttons.push(button);panels.push(current);
-   button.onclick=()=>select(index);
+   button.onclick=()=>{select(index);window.sajuAnalyticsTopic?.(label);};
    button.onkeydown=e=>{
     const last=buttons.length-1;
     const next={ArrowLeft:(index+last)%buttons.length,ArrowRight:(index+1)%buttons.length,Home:0,End:last}[e.key];
-    if(next!==undefined){e.preventDefault();select(next,true);}
+    if(next!==undefined){e.preventDefault();select(next,true);window.sajuAnalyticsTopic?.(buttons[next].textContent);}
    };
    for(const [rowIndex,{title,text}] of reading[label].entries()){
     make(current,'h3',displayText(title));
