@@ -141,3 +141,25 @@ html[data-preview="D"]{color-scheme:only light;background:var(--page-paper)}
  #classic-report .reading-tabs button[aria-selected=true]{background:#fff4e5;color:#702600;border-color:#a86643}
  #classic-report .reading-pane p{font-size:1rem;line-height:1.85}
 }
+
+/* Give native mobile time pickers the same edges as the other fields. */
+@media (max-width: 768px) {
+  .quick-profile .quick-field, .time-options:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #quick-time, #clock {
+    box-sizing: border-box;
+    width: auto;
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    justify-self: stretch;
+    margin-inline: 0;
+  }
+  @supports (-webkit-touch-callout: none) {
+    #quick-time, #clock { -webkit-appearance: none; appearance: none; }
+    input[type="time"]::-webkit-date-and-time-value { text-align: start; }
+  }
+  .birth-time + .classic-input { margin-block-start: 1rem; }
+}
