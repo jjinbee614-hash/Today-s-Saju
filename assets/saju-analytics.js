@@ -67,6 +67,12 @@
     endObserver = {disconnect: () => removeEventListener('scroll', observeEnd)};
   };
   const serviceNames = {profile:'profile', daily:'daily', annual:'new-year'};
+  window.sajuAiFailed = (kind, status, fallbackShown) => {
+    const service = serviceNames[kind];
+    if (!service) return;
+    const event = status === 429 ? 'ai_reading_limit_reached' : 'ai_reading_request_failed';
+    tag('event', event, {send_to:id, content_type:service, fallback_shown:fallbackShown ? 'yes' : 'no'});
+  };
   const presented = new WeakSet();
   window.sajuAiCompleted = kind => {
     const service = serviceNames[kind];

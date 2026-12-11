@@ -144,6 +144,15 @@ quickForm?.addEventListener('submit',event=>{
  document.getElementById('classic-sex').value = document.getElementById('quick-sex').value;
  document.getElementById('preview-open-profile').click();
 });
+async function readAiReport(response){
+ const data=await response.json().catch(()=>null);
+ if(!response.ok || !data?.report || typeof data.report!=='object' || Array.isArray(data.report)){
+  const error=new Error(data?.error || 'AI 풀이를 불러오지 못했습니다.');
+  error.status=response.status;
+  throw error;
+ }
+ return data.report;
+}
 let profileRequest;
 let renderVersion=0;
 async function render(){
@@ -234,11 +243,7 @@ async function render(){
   const promise=cachedReading('profile',key,()=>window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/profile',{
    method:'POST',headers:{'Content-Type':'application/json'},body:key,
    credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
-  }).then(async response=>{
-   const data=await response.json();
-   if(!response.ok||!data.report)throw new Error(data.error||'AI 풀이를 불러오지 못했습니다.');
-   return data.report;
-  }),controller.signal);
+  }).then(readAiReport),controller.signal);
   profileRequest={key,controller,promise};
  }
  let delivery;
@@ -246,6 +251,7 @@ async function render(){
  catch(error){
   if(version!==renderVersion)return;
   profileRequest=null;loader.replaceWith(status);status.textContent=error.message==='Failed to fetch'?'네트워크 연결을 확인해 주세요.':error.message;
+  if(error.name!=='AbortError')window.sajuAiFailed?.('profile',error.status,false);
   const retry=make(host,'button','AI 풀이 다시 받기');retry.type='button';retry.onclick=render;return;
  }
  if(version!==renderVersion)return;
@@ -331,11 +337,7 @@ function connectEdition(annual){
     }
     current.promise=previous?.key===body?previous.promise:cachedReading(annual?'annual':'daily',body,()=>window.sajuVerifiedFetch('https://saju-proxy.jjinbee614.workers.dev/'+(annual?'annual':'daily'),{
      method:'POST',headers:{'Content-Type':'application/json'},body,credentials:'omit',referrerPolicy:'no-referrer'
-    }).then(async response=>{
-     const result=await response.json();
-     if(!response.ok||!result.report)throw Error(result.error||'운세를 불러오지 못했습니다.');
-     return result.report;
-    }));
+    }).then(readAiReport));
     delivery=await current.promise;
     const raw=delivery.report;
     if(active!==current)return;
@@ -411,6 +413,10 @@ function connectEdition(annual){
     if(annual)root.replaceChildren(message,retry,basicReport);
     else root.querySelector('.reading-loader').replaceWith(message,retry);
    }else root.replaceChildren(message,retry);
+   if(current.promise && !delivery && error.name!=='AbortError'){
+    const shown=Boolean(root.querySelector('.sheet')) && !view.hidden && !document.getElementById('result').hidden;
+    window.sajuAiFailed?.(kind,error.status,shown);
+   }
   }
  }
  host.addEventListener(annual?'annual':'edition',renderEdition);
