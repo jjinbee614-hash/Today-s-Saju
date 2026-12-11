@@ -4,6 +4,13 @@
       || query.get('analytics') === 'off' || navigator.globalPrivacyControl === true
       || document.querySelector('meta[name="saju-private-qa"]')) return;
 
+  // The Google loader can send an initial hit using the unmodified document URL.
+  // Only load it on known public routes and campaign values.
+  const campaignValues={utm_source:['youtube','tiktok','littly'],utm_medium:['social','referral','bio'],
+    utm_campaign:['profile','newyear','daily','bio']};
+  if ([...query].some(([key,value])=>!Object.hasOwn(campaignValues,key)||!campaignValues[key].includes(value.toLowerCase()))) return;
+  if (location.hash && !['#home','#today-input','#my-saju-input','#2027-input','#home-ranking',
+    '#calculation-guide','#annual-view','#profile-year','#age-view'].includes(location.hash)) return;
   const id = 'G-ENR3NFEQ73';
   window.dataLayer = window.dataLayer || [];
   function tag() { window.dataLayer.push(arguments); }
@@ -17,6 +24,7 @@
     config.campaign_source = social;
     config.campaign_medium = 'referral';
   }
+  tag('set', {...config, send_page_view:false});
   tag('js', new Date());
   tag('config', id, config);
   const loader = document.createElement('script');
@@ -33,12 +41,13 @@
         !(Object.hasOwn(names, service) && ['input','result'].includes(stage))) return;
     const path = stage === 'home' ? '' : service + '/' + stage;
     if (screen === path) return;
+    const initial = screen === undefined;
     screen = path;
     endObserver?.disconnect();
     const page = {page_title: stage === 'home' ? '오늘의 사주 홈' : names[service] + (stage === 'result' ? ' 결과' : ' 입력'),
       page_location: base + path, page_referrer: referrer};
     tag('set', page);
-    tag('event', 'page_view', {...page, send_to:id});
+    if (!initial) tag('event', 'page_view', {...page, send_to:id});
     referrer = page.page_location;
     if (stage !== 'result') return;
     tag('event', 'reading_viewed', {send_to:id, content_type:service});
