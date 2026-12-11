@@ -1889,7 +1889,7 @@ const modes = {
 
 function selectMode(next, focus = false) {
   mode=next;
-  window.sajuAnalyticsView?.(mode,reading?'result':'input');
+  if (reading) window.sajuAnalyticsView?.(mode,'result');
   const [title,description,heading]=modes[mode];get('classics-input').hidden=false;
   for (const option of Object.keys(modes)) {
     get('mode-'+option).setAttribute('aria-pressed',String(mode===option));
@@ -3182,6 +3182,7 @@ function showRoute(focus = false) {
 
   if (service) {
     if (service !== 'new-year') trackUsage(service + '_started');
+    window.sajuAnalyticsView?.(service,'input');
     previousService = service;
     selectMode(service);
     if (focus) get('entry-title').focus({ preventScroll: true });
