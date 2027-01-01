@@ -1,10 +1,31 @@
+/**
+ * saju-today.com Cloudflare Worker 완전 병합본 (worker-merged.js = worker.js)
+ * - worker.js 원본의 기존 Stripe 결제 엔드포인트 4종 100% 보존
+ *   (/stripe/create-payment-intent, /stripe/verify-payment, /stripe/create-subscription, /stripe/create-checkout)
+ * - CORS 허용 도메인 제한 (saju-today.com / 로컬 개발)
+ * - 신규 /scenario/generate 엔드포인트: 90년 인생 시나리오북 챕터별 생성 (모델/토큰 상한 강제)
+ */
+const ALLOWED_ORIGINS = [
+  'https://saju-today.com',
+  'https://www.saju-today.com',
+  'http://localhost:8080',
+  'http://127.0.0.1:8080',
+];
+
+function getCorsHeaders(request) {
+  const origin = request.headers.get('Origin') || '';
+  const allowOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : 'https://saju-today.com';
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Vary': 'Origin',
+  };
+}
+
 export default {
   async fetch(request, env) {
-    const corsHeaders = {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    };
+    const corsHeaders = getCorsHeaders(request);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { headers: corsHeaders });
@@ -13,10 +34,19 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // ─── Anthropic API 프록시 ───
-    if (path === '/' || path === '') {
+    // ─── 신규: 90년 인생 시나리오북 챕터별 생성 ───
+    if (path === '/scenario/generate') {
       try {
-        const body = await request.json();
+        const { prompt, chapterId } = await request.json();
+        if (!prompt || typeof prompt !== 'string' || prompt.length > 12000) {
+          return new Response(JSON.stringify({ error: '잘못된 요청입니다.' }), {
+            status: 400,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+        const isPrologue = Number(chapterId) === 0;
+        const maxTokens = isPrologue ? 1400 : 4096;
+
         const response = await fetch('https://api.anthropic.com/v1/messages', {
           method: 'POST',
           headers: {
@@ -24,7 +54,45 @@ export default {
             'x-api-key': env.ANTHROPIC_API_KEY,
             'anthropic-version': '2023-06-01',
           },
-          body: JSON.stringify(body),
+          body: JSON.stringify({
+            model: env.SCENARIO_MODEL || 'claude-sonnet-4-5',
+            max_tokens: maxTokens,
+            messages: [{ role: 'user', content: prompt }],
+          }),
+        });
+        const data = await response.json();
+        const text = (data.content || []).map((c) => c.text || '').join('');
+        return new Response(JSON.stringify({ ok: response.ok, chapterId, text, usage: data.usage || null }), {
+          status: response.ok ? 200 : 502,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      } catch (e) {
+        return new Response(JSON.stringify({ error: e.message }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
+    // ─── 기존 호환: Anthropic API 프록시 (토큰 상한 방어 추가) ───
+    if (path === '/' || path === '') {
+      try {
+        const body = await request.json();
+        const safeBody = {
+          model: body.model || env.SCENARIO_MODEL || 'claude-sonnet-4-5',
+          max_tokens: Math.min(Number(body.max_tokens) || 2048, 4096),
+          messages: body.messages,
+        };
+        if (body.system) safeBody.system = body.system;
+
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': env.ANTHROPIC_API_KEY,
+            'anthropic-version': '2023-06-01',
+          },
+          body: JSON.stringify(safeBody),
         });
         const data = await response.json();
         return new Response(JSON.stringify(data), {
@@ -191,5 +259,5 @@ export default {
     }
 
     return new Response('Not found', { status: 404, headers: corsHeaders });
-  }
+  },
 };
