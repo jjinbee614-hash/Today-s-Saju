@@ -252,11 +252,26 @@
     </section>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./saju-engine.js"></script>
   <script src="./scenario-prompts.js"></script>
   <script>
     const WORKER_URL = 'https://saju-proxy.jjinbee614.workers.dev';
+    const authClient = window.supabase?.createClient('https://kuupemfzqkzinrauhpnd.supabase.co', 'sb_publishable_4KkeyDEpIaQywyNfD1Eksw_FHJ6zIIx');
     let currentData = null;
+
+    function showScenarioStatus(body, message, includeLogin = false) {
+      const data = currentData;
+      body.textContent = message + (data ? '\n\n[계산 기반 요약]\n원국: ' +
+        ['year', 'month', 'day', 'hour'].map(k => data.pillars[k].label).join(' · ') +
+        '\n기후: ' + data.climate.label : '');
+      if (includeLogin) {
+        const link = document.createElement('a');
+        link.href = 'https://saju-today.com/login?redirect=%2Fscenario%2F';
+        link.textContent = '로그인하고 무료로 생성하기';
+        body.append(document.createElement('br'), link);
+      }
+    }
 
     function badgeForPillar(p) {
       const heat = ['巳','午','未','戌'].includes(p.hanja[1]) || p.stemElement === '화';
@@ -353,24 +368,41 @@
       body.textContent = '다섯 도사가 당신의 90년 시나리오를 펼쳐 읽고 있어요...';
       card.scrollIntoView({ behavior: 'smooth' });
 
-      const prompt = ScenarioPrompts.buildScenarioPrompt(currentData, chapterId, { easyMode, userContext });
       try {
+        if (!authClient) {
+          showScenarioStatus(body, '로그인 연결을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+          return;
+        }
+        const { data, error } = await authClient.auth.getSession();
+        if (error) throw error;
+        if (!data?.session?.access_token || data.session.user?.is_anonymous) {
+          showScenarioStatus(body, 'AI 프롤로그를 무료로 만들려면 로그인해 주세요.', true);
+          return;
+        }
+        const prompt = ScenarioPrompts.buildScenarioPrompt(currentData, chapterId, { easyMode, userContext });
         const res = await fetch(`${WORKER_URL}/scenario/generate`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + data.session.access_token },
           body: JSON.stringify({ chapterId, prompt }),
         });
-        const json = await res.json();
-        if (json.ok && json.text) {
-          localStorage.setItem(cacheKey, json.text);
-          body.textContent = json.text;
-        } else {
-          body.textContent = '아직 Worker의 /scenario/generate 엔드포인트가 배포 전입니다.\n아래 계산 기반 요약으로 확인해 보세요:\n\n' +
-            `원국: ${currentData.pillars.year.label} · ${currentData.pillars.month.label} · ${currentData.pillars.day.label} · ${currentData.pillars.hour.label}\n` +
-            `기후: ${currentData.climate.label}\n관계: ${currentData.relations.map(r => r.label).join(', ')}`;
+        if (res.status === 401) {
+          showScenarioStatus(body, '로그인이 만료됐어요. 다시 로그인해 주세요.', true);
+          return;
         }
-      } catch (e) {
-        body.textContent = 'Worker 연결 대기 중이에요. (배포 후 자동 생성됩니다.)\n\n' + prompt.slice(0, 700) + '...';
+        if (res.status === 429) {
+          showScenarioStatus(body, '요청이 많아요. 약 1분 뒤에 다시 시도해 주세요.');
+          return;
+        }
+        if (!res.ok) {
+          showScenarioStatus(body, '지금은 AI 프롤로그를 만들 수 없어요. 잠시 후 다시 시도해 주세요.');
+          return;
+        }
+        const json = await res.json();
+        if (!json.ok || typeof json.text !== 'string' || !json.text.trim()) throw new Error('Empty result');
+        body.textContent = json.text;
+        try { localStorage.setItem(cacheKey, json.text); } catch { /* optional cache */ }
+      } catch {
+        showScenarioStatus(body, 'AI 프롤로그에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
       }
     }
 
