@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>90년 인생 시나리오북 | 오늘의 사주</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --ink: #1e1610;
+      --muted: #766656;
+      --gold: #c9913a;
+      --gold-soft: #f5ebd8;
+      --line: rgba(30, 22, 16, 0.1);
+      --green: #1f8a5b;
+      --amber: #c97a1f;
+      --red: #c24136;
+      --blue: #275d8c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      padding-bottom: 84px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .hero {
+      background: linear-gradient(135deg, #2b1d12 0%, #4b331d 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 26px 22px;
+      margin-bottom: 16px;
+    }
+    .hero .eyebrow { font-size: 12px; color: #f0d7a8; font-weight: 700; letter-spacing: 0.04em; }
+    .hero h1 { margin: 8px 0 6px; font-size: 24px; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 14px; color: rgba(255,255,255,0.85); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fffdfb;
+      color: var(--ink);
+    }
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--gold);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .pillar {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      background: #fcfaf6;
+    }
+    .pillar .pos { font-size: 11px; color: var(--muted); }
+    .pillar .god { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+    .pillar .hz { font-size: 20px; font-weight: 800; margin: 4px 0; }
+    .pillar .kr { font-size: 12px; color: var(--muted); }
+    .pillar .hid { font-size: 10px; color: #8c7a66; margin-top: 4px; }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--gold-soft);
+      color: #6d4c17;
+      margin: 4px 4px 0 0;
+    }
+    .timeline { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .dw-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .dw-row.current { border-color: var(--gold); background: var(--gold-soft); }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: #fff; }
+    .b-cool { background: var(--blue); }
+    .b-warm { background: var(--amber); }
+    .b-hot { background: var(--red); }
+    .b-bal { background: var(--green); }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .chapter-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .chapter-item:hover { border-color: var(--gold); }
+    .chapter-meta .part { font-size: 11px; color: var(--gold); font-weight: 700; }
+    .chapter-meta .title { font-size: 14px; font-weight: 700; }
+    .ch-btn {
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #f0e8dc;
+      color: var(--ink);
+    }
+    .ch-btn.free { background: #e3f3ec; color: var(--green); }
+    .reading {
+      white-space: pre-wrap;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: #2b2119;
+      background: #fcfaf6;
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+    }
+    .pricing { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .price-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+    .price-box.best { border: 2px solid var(--gold); background: var(--gold-soft); }
+    .price-box .name { font-size: 13px; font-weight: 700; }
+    .price-box .amt { font-size: 19px; font-weight: 800; margin: 4px 0; }
+    .price-box .desc { font-size: 11px; color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">SAJU-TODAY · 90년 인생 시나리오북</div>
+      <h1>당신의 90년,<br/>지금 몇 막 몇 장을 걷고 있나요?</h1>
+      <p>억부(抑扶)·조후(調候)·통관(通關)·병약(病藥)·격국(格局) 다섯 도사가 지장간과 10대운까지 계산해 한 편의 인생 각본으로 풀어 드립니다.</p>
+    </section>
+
+    <section class="card" id="input-card">
+      <h2>생년월일시 입력 (이 기기에서 직접 계산)</h2>
+      <div class="grid">
+        <div class="field">
+          <label>생년월일 (양력)</label>
+          <input id="birthDate" type="date" value="" />
+        </div>
+        <div class="field">
+          <label>태어난 시각</label>
+          <input id="birthTime" type="time" value="" />
+        </div>
+        <div class="field">
+          <label>성별</label>
+          <select id="gender">
+            <option value="M" selected>남자</option>
+            <option value="F">여자</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>출생지 (진태양시 보정)</label>
+          <select id="city">
+            <option selected>서울</option><option>수원</option><option>인천</option>
+            <option>대전</option><option>대구</option><option>부산</option>
+            <option>광주</option><option>제주</option><option>미적용</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>현재 상황 메모 (선택 · 7장 반영용)</label>
+        <input id="userContext" type="text" placeholder="예: 30대 직장인 겸 부업 운영, 이직 고민 중" />
+      </div>
+      <button class="btn" id="calcBtn">내 90년 시나리오 지도 열기</button>
+    </section>
+
+    <section id="result-area" class="hidden">
+      <div class="card">
+        <h2>내 사주 원국(四柱原局) & 기후 진단</h2>
+        <div class="pillars" id="pillarsBox"></div>
+        <div style="margin-top:10px;" id="metaPills"></div>
+        <p id="climateTip" style="font-size:13px; color:var(--muted); margin:10px 0 0;"></p>
+        <button class="btn btn-outline" id="shareBtn">내 인생 기후 카드 문구 복사하기</button>
+      </div>
+
+      <div class="card">
+        <h2>90년 대운(大運) 기후 타임라인</h2>
+        <p style="font-size:12px; color:var(--muted); margin:0;">대운의 열기·냉기 흐름으로 오아시스와 언덕을 한눈에 보여 드려요.</p>
+        <div class="timeline" id="timelineBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="toggle-row">
+          <h2 style="margin:0;">5부작 · 15챕터 목차</h2>
+          <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:5px;">
+            <input type="checkbox" id="easyMode" /> 쉽게 읽기 모드
+          </label>
+        </div>
+        <div id="chapterList"></div>
+      </div>
+
+      <div class="card hidden" id="viewerCard">
+        <h2 id="viewerTitle">챕터 보기</h2>
+        <div class="reading" id="viewerBody"></div>
+      </div>
+
+      <div class="card">
+        <h2>시나리오북 해금 플랜</h2>
+        <div class="pricing">
+          <div class="price-box">
+            <div class="name">중편 · 새 대운 10년</div>
+            <div class="amt">4,900원</div>
+            <div class="desc">8장 해별 신호등 + 13장 타파법</div>
+          </div>
+          <div class="price-box best">
+            <div class="name">완전판 · 15챕터 전체</div>
+            <div class="amt">9,900원</div>
+            <div class="desc">영구 웹 책장 + 전체 저장</div>
+          </div>
+        </div>
+        <button class="btn" id="checkoutBtn">완전판(9,900원) 열기 — Stripe 연동 준비</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="./saju-engine.js"></script>
+  <script src="./scenario-prompts.js"></script>
+  <script>
+    const WORKER_URL = 'https://saju-proxy.jjinbee614.workers.dev';
+    let currentData = null;
+
+    function badgeForPillar(p) {
+      const heat = ['巳','午','未','戌'].includes(p.hanja[1]) || p.stemElement === '화';
+      const water = ['亥','子','丑','辰'].includes(p.hanja[1]) || p.stemElement === '수';
+      if (water && !heat) return { cls: 'b-cool', text: '🌊 오아시스' };
+      if (heat && !water) return { cls: 'b-hot', text: '🔥 언덕·과열' };
+      if (heat && water) return { cls: 'b-warm', text: '⚡ 변동·교차' };
+      return { cls: 'b-bal', text: '✨ 정비·기반' };
+    }
+
+    function renderAll(data) {
+      currentData = data;
+      document.getElementById('result-area').classList.remove('hidden');
+
+      const order = [
+        ['시주(時)', data.pillars.hour],
+        ['일주(日)', data.pillars.day],
+        ['월주(月)', data.pillars.month],
+        ['연주(年)', data.pillars.year],
+      ];
+      document.getElementById('pillarsBox').innerHTML = order.map(([lbl, p]) => `
+        <div class="pillar">
+          <div class="pos">${lbl}</div>
+          <div class="god">${p.stemTenGod.split('(')[0]}</div>
+          <div class="hz">${p.hanja}</div>
+          <div class="kr">${p.kr}</div>
+          <div class="hid">${p.hidden.map(h => h.hanja).join('·')}</div>
+        </div>
+      `).join('');
+
+      const ec = data.elementCount;
+      document.getElementById('metaPills').innerHTML = [
+        `오행: 목${ec['목']} 화${ec['화']} 토${ec['토']} 금${ec['금']} 수${ec['수']}`,
+        `기후: ${data.climate.label}`,
+        `${data.daewunDirection} · ${data.daewunNum}대운`,
+        `진태양시 ${data.input.trueSolar}`,
+      ].map(t => `<span class="pill">${t}</span>`).join('');
+      document.getElementById('climateTip').textContent = data.climate.tip;
+
+      const curYear = new Date().getFullYear();
+      document.getElementById('timelineBox').innerHTML = data.daewun.slice(0, 8).map(d => {
+        const b = badgeForPillar(d);
+        const isCur = curYear >= d.startYear && curYear <= d.startYear + 9;
+        return `
+          <div class="dw-row ${isCur ? 'current' : ''}">
+            <div><strong>${d.startAge}~${d.endAge}세</strong> (${d.startYear}~) · ${d.label}${isCur ? ' · <b>현재 막</b>' : ''}</div>
+            <span class="badge ${b.cls}">${b.text}</span>
+          </div>
+        `;
+      }).join('');
+
+      const listEl = document.getElementById('chapterList');
+      listEl.innerHTML = ScenarioPrompts.CHAPTERS.map(ch => `
+        <div class="chapter-item" data-id="${ch.id}">
+          <div class="chapter-meta">
+            <div class="part">${ch.part}</div>
+            <div class="title">${ch.id === 0 ? '프롤로그' : ch.id + '장'}. ${ch.title}</div>
+          </div>
+          <span class="ch-btn ${ch.free ? 'free' : ''}">${ch.free ? '무료 열기' : '미리보기'}</span>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.chapter-item').forEach(el => {
+        el.addEventListener('click', () => openChapter(Number(el.dataset.id)));
+      });
+    }
+
+    async function openChapter(chapterId) {
+      if (!currentData) return;
+      const ch = ScenarioPrompts.CHAPTERS.find(c => c.id === chapterId);
+      const easyMode = document.getElementById('easyMode').checked;
+      const userContext = document.getElementById('userContext').value.trim();
+      const cacheKey = `saju_scenario_${currentData.input.year}${currentData.input.month}${currentData.input.day}_${currentData.input.hour}${currentData.input.minute}_${currentData.input.gender}_ch${chapterId}_${easyMode ? 'e' : 'h'}`;
+
+      const card = document.getElementById('viewerCard');
+      const title = document.getElementById('viewerTitle');
+      const body = document.getElementById('viewerBody');
+      card.classList.remove('hidden');
+      title.textContent = `${ch.id === 0 ? '프롤로그' : ch.id + '장'}. ${ch.title}`;
+
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        body.textContent = cached;
+        card.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      if (!ch.free) {
+        body.textContent = `이 챕터는 유료 시나리오북(완전판 9,900원 / 중편 4,900원) 결제 후 바로 열립니다.\n\n[생성될 프롬프트 핵심]\n${ch.promptFocus}`;
+        card.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      body.textContent = '다섯 도사가 당신의 90년 시나리오를 펼쳐 읽고 있어요...';
+      card.scrollIntoView({ behavior: 'smooth' });
+
+      const prompt = ScenarioPrompts.buildScenarioPrompt(currentData, chapterId, { easyMode, userContext });
+      try {
+        const res = await fetch(`${WORKER_URL}/scenario/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chapterId, prompt }),
+        });
+        const json = await res.json();
+        if (json.ok && json.text) {
+          localStorage.setItem(cacheKey, json.text);
+          body.textContent = json.text;
+        } else {
+          body.textContent = '아직 Worker의 /scenario/generate 엔드포인트가 배포 전입니다.\n아래 계산 기반 요약으로 확인해 보세요:\n\n' +
+            `원국: ${currentData.pillars.year.label} · ${currentData.pillars.month.label} · ${currentData.pillars.day.label} · ${currentData.pillars.hour.label}\n` +
+            `기후: ${currentData.climate.label}\n관계: ${currentData.relations.map(r => r.label).join(', ')}`;
+        }
+      } catch (e) {
+        body.textContent = 'Worker 연결 대기 중이에요. (배포 후 자동 생성됩니다.)\n\n' + prompt.slice(0, 700) + '...';
+      }
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', () => {
+      const [y, m, d] = document.getElementById('birthDate').value.split('-').map(Number);
+      const [hh, mm] = document.getElementById('birthTime').value.split(':').map(Number);
+      const gender = document.getElementById('gender').value;
+      const city = document.getElementById('city').value;
+      const data = SajuEngine.calcPillars({ year: y, month: m, day: d, hour: hh, minute: mm, gender, city });
+      renderAll(data);
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      if (!currentData) return;
+      const txt = `[오늘의 사주 · 90년 인생 시나리오북]\n원국: ${currentData.pillars.year.label} ${currentData.pillars.month.label} ${currentData.pillars.day.label} ${currentData.pillars.hour.label}\n기후 진단: ${currentData.climate.label}\nhttps://saju-today.com/scenario/`;
+      try { await navigator.clipboard.writeText(txt); alert('공유 문구를 복사했어요!'); }
+      catch { alert(txt); }
+    });
+
+    document.getElementById('checkoutBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${WORKER_URL}/stripe/create-checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: 9900,
+            currency: 'krw',
+            productName: '90년 인생 시나리오북 완전판 (15챕터)',
+            credits: 15,
+            isSubscription: false,
+            successUrl: 'https://saju-today.com/scenario/?stripe=success',
+            cancelUrl: 'https://saju-today.com/scenario/?stripe=cancel',
+          }),
+        });
+        const session = await res.json();
+        if (session.url) window.location.href = session.url;
+        else alert('결제 세션 생성을 위해 Worker에 STRIPE_SECRET_KEY 설정을 확인해 주세요.');
+      } catch (e) {
+        alert('결제 연결 준비 중이에요: ' + e.message);
+      }
+    });
+  </script>
+</body>
+</html>
