@@ -23,6 +23,30 @@ function getCorsHeaders(request) {
   };
 }
 
+// This is the public project key already used on /my; it grants no service-role access.
+const SCENARIO_AUTH_URL = 'https://kuupemfzqkzinrauhpnd.supabase.co';
+const SCENARIO_PUBLIC_KEY = 'sb_publishable_4KkeyDEpIaQywyNfD1Eksw_FHJ6zIIx';
+
+function scenarioJson(status, body, corsHeaders, extra = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra },
+  });
+}
+
+async function scenarioUser(request) {
+  const auth = request.headers.get('Authorization') || '';
+  if (auth.length > 4096 || !/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/i.test(auth)) return null;
+  const response = await fetch(SCENARIO_AUTH_URL + '/auth/v1/user', {
+    headers: { apikey: SCENARIO_PUBLIC_KEY, Authorization: auth },
+    signal: AbortSignal.timeout(5000),
+  });
+  if ([400, 401, 403].includes(response.status)) return null;
+  if (!response.ok) throw new Error('Authentication service unavailable');
+  const user = await response.json();
+  return typeof user.id === 'string' && user.id && user.is_anonymous !== true ? user : null;
+}
+
 export default {
   async fetch(request, env) {
     const corsHeaders = getCorsHeaders(request);
@@ -34,18 +58,55 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // ─── 신규: 90년 인생 시나리오북 챕터별 생성 ───
+    // Scenario generation is available only for the free preview until
+    // paid-chapter entitlements are verified on the server.
     if (path === '/scenario/generate') {
+      const reply = (status, body, extra) => scenarioJson(status, body, corsHeaders, extra);
+      if (!ALLOWED_ORIGINS.includes(request.headers.get('Origin'))) {
+        return reply(403, { ok: false, error: 'origin_not_allowed' });
+      }
+      if (request.method !== 'POST') return reply(405, { ok: false, error: 'method_not_allowed' }, { Allow: 'POST, OPTIONS' });
+
       try {
-        const { prompt, chapterId } = await request.json();
-        if (!prompt || typeof prompt !== 'string' || prompt.length > 12000) {
-          return new Response(JSON.stringify({ error: '잘못된 요청입니다.' }), {
-            status: 400,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
+        // Bound accepted body bytes before parsing; clients cannot rely on Content-Length.
+        const reader = request.body?.getReader();
+        if (!reader) return reply(400, { ok: false, error: 'invalid_request' });
+        const decoder = new TextDecoder('utf-8', { fatal: true });
+        let raw = '';
+        let bytes = 0;
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            bytes += value.byteLength;
+            if (bytes > 80000) {
+              await reader.cancel();
+              return reply(413, { ok: false, error: 'request_too_large' });
+            }
+            raw += decoder.decode(value, { stream: true });
+          }
+          raw += decoder.decode();
+        } catch {
+          return reply(400, { ok: false, error: 'invalid_request' });
+        } finally {
+          reader.releaseLock();
         }
-        const isPrologue = Number(chapterId) === 0;
-        const maxTokens = isPrologue ? 1400 : 4096;
+        let input;
+        try { input = JSON.parse(raw); } catch { return reply(400, { ok: false, error: 'invalid_request' }); }
+        const { prompt, chapterId } = input || {};
+        if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 12000 ||
+            !Number.isInteger(chapterId) || chapterId < 0 || chapterId > 15) {
+          return reply(400, { ok: false, error: 'invalid_request' });
+        }
+        if (chapterId !== 0) return reply(403, { ok: false, error: 'chapter_not_available' });
+
+        const user = await scenarioUser(request);
+        if (!user) return reply(401, { ok: false, error: 'login_required' });
+        if (typeof env.SCENARIO_RATE_LIMITER?.limit !== 'function' || !env.ANTHROPIC_API_KEY) {
+          return reply(503, { ok: false, error: 'generation_unavailable' });
+        }
+        const { success } = await env.SCENARIO_RATE_LIMITER.limit({ key: 'scenario-user:' + user.id });
+        if (success !== true) return reply(429, { ok: false, error: 'rate_limited' }, { 'Retry-After': '60' });
 
         const response = await fetch('https://api.anthropic.com/v1/messages', {
           method: 'POST',
@@ -56,21 +117,17 @@ export default {
           },
           body: JSON.stringify({
             model: env.SCENARIO_MODEL || 'claude-sonnet-4-5',
-            max_tokens: maxTokens,
+            max_tokens: 1400,
             messages: [{ role: 'user', content: prompt }],
           }),
         });
+        if (!response.ok) return reply(502, { ok: false, error: 'generation_failed' });
         const data = await response.json();
         const text = (data.content || []).map((c) => c.text || '').join('');
-        return new Response(JSON.stringify({ ok: response.ok, chapterId, text, usage: data.usage || null }), {
-          status: response.ok ? 200 : 502,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      } catch (e) {
-        return new Response(JSON.stringify({ error: e.message }), {
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+        if (!text.trim()) return reply(502, { ok: false, error: 'generation_failed' });
+        return reply(200, { ok: true, chapterId, text, usage: data.usage || null });
+      } catch {
+        return reply(503, { ok: false, error: 'generation_unavailable' });
       }
     }
 
