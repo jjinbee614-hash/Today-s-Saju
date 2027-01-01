@@ -120,6 +120,9 @@
     'sb_publishable_4KkeyDEpIaQywyNfD1Eksw_FHJ6zIIx'
   );
 
+  var scenarioReturn = new URLSearchParams(window.location.search).get('redirect') === '/scenario/';
+  if (scenarioReturn) sessionStorage.setItem('login_redirect', '/scenario/');
+
   function showToast(msg) {
     var t = document.getElementById('toast');
     t.textContent = msg;
@@ -256,7 +259,8 @@
   // 이미 로그인된 경우
   sb.auth.getSession().then(function(res) {
     if (res.data && res.data.session) {
-      window.location.href = 'https://saju-today.com';
+      if (scenarioReturn) goNext(res.data.session.user);
+      else window.location.href = 'https://saju-today.com';
     }
   });
 })();
