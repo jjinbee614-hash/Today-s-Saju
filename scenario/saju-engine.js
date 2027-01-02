@@ -264,7 +264,13 @@
     return { year, ...formatPillar(idx % 10, idx % 12) };
   }
 
-  const api = { calcPillars, getYearPillar, analyzeRelations, STEMS, BRANCHES, HIDDEN_STEMS };
+  // Conservative preview guard only. This is not a year-specific solar-term calculation.
+  function nearApproximateTerm(month, day) {
+    const term = JIEQI_APPROX[month];
+    return !!term && Math.abs(day - term.day) <= 3;
+  }
+
+  const api = { nearApproximateTerm, calcPillars, getYearPillar, analyzeRelations, STEMS, BRANCHES, HIDDEN_STEMS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SajuEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
