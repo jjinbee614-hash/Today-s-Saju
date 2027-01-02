@@ -196,10 +196,6 @@
           </select>
         </div>
       </div>
-      <div class="field" style="margin-top:10px;">
-        <label>현재 상황 메모 (선택 · 7장 반영용)</label>
-        <input id="userContext" type="text" placeholder="예: 30대 직장인 겸 부업 운영, 이직 고민 중" />
-      </div>
       <button class="btn" id="calcBtn">내 90년 시나리오 지도 열기</button>
     </section>
 
@@ -225,6 +221,7 @@
             <input type="checkbox" id="easyMode" /> 쉽게 읽기 모드
           </label>
         </div>
+        <p style="font-size:12px; color:var(--muted);">명식은 이 기기에서 계산해요. AI 프롤로그를 요청하면 계산된 명식과 대운 정보가 Anthropic의 Claude API로 전달돼요. 입력한 생년월일시, 출생지, 성별은 직접 보내지 않아요.</p>
         <div id="chapterList"></div>
       </div>
 
@@ -247,6 +244,23 @@
     const WORKER_URL = 'https://saju-proxy.jjinbee614.workers.dev';
     const authClient = window.supabase?.createClient('https://kuupemfzqkzinrauhpnd.supabase.co', 'sb_publishable_4KkeyDEpIaQywyNfD1Eksw_FHJ6zIIx');
     let currentData = null;
+    let generationId = 0;
+    let knownUserId;
+    let activeRequest;
+
+    function clearScenarioResult() {
+      generationId++;
+      activeRequest?.abort();
+      activeRequest = undefined;
+      document.getElementById('viewerBody').textContent = '';
+      document.getElementById('viewerCard').classList.add('hidden');
+    }
+
+    authClient?.auth.onAuthStateChange((event, session) => {
+      const id = session?.user?.id ?? null;
+      if (event === 'SIGNED_OUT' || (knownUserId !== undefined && id !== knownUserId)) clearScenarioResult();
+      knownUserId = id;
+    });
 
     function showScenarioStatus(body, message, includeLogin = false) {
       const data = currentData;
@@ -271,6 +285,7 @@
     }
 
     function renderAll(data) {
+      clearScenarioResult();
       currentData = data;
       document.getElementById('result-area').classList.remove('hidden');
 
@@ -329,23 +344,17 @@
 
     async function openChapter(chapterId) {
       if (!currentData) return;
+      clearScenarioResult();
+      const id = generationId;
+      const chart = currentData;
       const ch = ScenarioPrompts.CHAPTERS.find(c => c.id === chapterId);
       const easyMode = document.getElementById('easyMode').checked;
-      const userContext = document.getElementById('userContext').value.trim();
-      const cacheKey = `saju_scenario_${currentData.input.year}${currentData.input.month}${currentData.input.day}_${currentData.input.hour}${currentData.input.minute}_${currentData.input.gender}_ch${chapterId}_${easyMode ? 'e' : 'h'}`;
 
       const card = document.getElementById('viewerCard');
       const title = document.getElementById('viewerTitle');
       const body = document.getElementById('viewerBody');
       card.classList.remove('hidden');
       title.textContent = `${ch.id === 0 ? '프롤로그' : ch.id + '장'}. ${ch.title}`;
-
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        body.textContent = cached;
-        card.scrollIntoView({ behavior: 'smooth' });
-        return;
-      }
 
       if (!ch.free) {
         body.textContent = `이 챕터는 준비 중이에요. 아래에서 어떤 내용을 다룰지 미리 볼 수 있어요.\n\n[생성될 프롬프트 핵심]\n${ch.promptFocus}`;
@@ -362,17 +371,22 @@
           return;
         }
         const { data, error } = await authClient.auth.getSession();
+        if (id !== generationId) return;
         if (error) throw error;
         if (!data?.session?.access_token || data.session.user?.is_anonymous) {
           showScenarioStatus(body, 'AI 프롤로그를 무료로 만들려면 로그인해 주세요.', true);
           return;
         }
-        const prompt = ScenarioPrompts.buildScenarioPrompt(currentData, chapterId, { easyMode, userContext });
+        knownUserId = data.session.user?.id ?? null;
+        const prompt = ScenarioPrompts.buildScenarioPrompt(chart, chapterId, { easyMode });
+        activeRequest = new AbortController();
         const res = await fetch(`${WORKER_URL}/scenario/generate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + data.session.access_token },
           body: JSON.stringify({ chapterId, prompt }),
+          signal: activeRequest.signal,
         });
+        if (id !== generationId) return;
         if (res.status === 401) {
           showScenarioStatus(body, '로그인이 만료됐어요. 다시 로그인해 주세요.', true);
           return;
@@ -386,13 +400,25 @@
           return;
         }
         const json = await res.json();
+        if (id !== generationId) return;
         if (!json.ok || typeof json.text !== 'string' || !json.text.trim()) throw new Error('Empty result');
         body.textContent = json.text;
-        try { localStorage.setItem(cacheKey, json.text); } catch { /* optional cache */ }
       } catch {
-        showScenarioStatus(body, 'AI 프롤로그에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        if (id === generationId) showScenarioStatus(body, 'AI 프롤로그에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        if (id === generationId) activeRequest = undefined;
       }
     }
+
+    ['birthDate', 'birthTime', 'city', 'gender'].forEach((field) => {
+      document.getElementById(field).addEventListener('input', () => {
+        currentData = null;
+        clearScenarioResult();
+        document.getElementById('result-area').classList.add('hidden');
+      });
+    });
+    document.getElementById('easyMode').addEventListener('change', clearScenarioResult);
+    window.addEventListener('pagehide', clearScenarioResult);
 
     document.getElementById('calcBtn').addEventListener('click', () => {
       const [y, m, d] = document.getElementById('birthDate').value.split('-').map(Number);
