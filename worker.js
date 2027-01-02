@@ -123,9 +123,15 @@ export default {
         });
         if (!response.ok) return reply(502, { ok: false, error: 'generation_failed' });
         const data = await response.json();
-        const text = (data.content || []).map((c) => c.text || '').join('');
+        if (data.stop_reason === 'max_tokens') return reply(502, { ok: false, error: 'generation_incomplete' });
+        if (data.stop_reason === 'refusal') return reply(502, { ok: false, error: 'generation_refused' });
+        if (data.stop_reason !== 'end_turn' || !Array.isArray(data.content)) {
+          return reply(502, { ok: false, error: 'generation_failed' });
+        }
+        const text = data.content.filter((c) => c?.type === 'text' && typeof c.text === 'string')
+          .map((c) => c.text).join('');
         if (!text.trim()) return reply(502, { ok: false, error: 'generation_failed' });
-        return reply(200, { ok: true, chapterId, text, usage: data.usage || null });
+        return reply(200, { ok: true, chapterId, text, completion: 'end_turn', usage: data.usage || null });
       } catch {
         return reply(503, { ok: false, error: 'generation_unavailable' });
       }
