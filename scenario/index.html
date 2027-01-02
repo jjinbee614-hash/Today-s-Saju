@@ -196,7 +196,9 @@
           </select>
         </div>
       </div>
+      <p>이 미리보기는 절기를 날짜 단위로 근사 계산합니다. 절기 전환일 근처의 결과는 제공하지 않아요.</p>
       <button class="btn" id="calcBtn">내 90년 시나리오 지도 열기</button>
+      <p id="calcStatus" role="status"></p>
     </section>
 
     <section id="result-area" class="hidden">
@@ -395,13 +397,18 @@
           showScenarioStatus(body, '요청이 많아요. 약 1분 뒤에 다시 시도해 주세요.');
           return;
         }
-        if (!res.ok) {
-          showScenarioStatus(body, '지금은 AI 프롤로그를 만들 수 없어요. 잠시 후 다시 시도해 주세요.');
+        const json = await res.json().catch(() => null);
+        if (id !== generationId) return;
+        if (!res.ok || json?.completion !== 'end_turn' || json?.ok !== true ||
+            typeof json.text !== 'string' || !json.text.trim()) {
+          const message = json?.error === 'generation_incomplete'
+            ? '프롤로그가 중간에 끊겼어요. 잠시 후 다시 시도해 주세요.'
+            : json?.error === 'generation_refused'
+              ? '이번 요청으로는 프롤로그를 만들 수 없었어요. 계산한 원국 요약은 그대로 볼 수 있어요.'
+              : '지금은 AI 프롤로그를 만들 수 없어요. 잠시 후 다시 시도해 주세요.';
+          showScenarioStatus(body, message);
           return;
         }
-        const json = await res.json();
-        if (id !== generationId) return;
-        if (!json.ok || typeof json.text !== 'string' || !json.text.trim()) throw new Error('Empty result');
         body.textContent = json.text;
       } catch {
         if (id === generationId) showScenarioStatus(body, 'AI 프롤로그에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
@@ -412,21 +419,46 @@
 
     ['birthDate', 'birthTime', 'city', 'gender'].forEach((field) => {
       document.getElementById(field).addEventListener('input', () => {
-        currentData = null;
-        clearScenarioResult();
-        document.getElementById('result-area').classList.add('hidden');
+        resetChart('');
       });
     });
     document.getElementById('easyMode').addEventListener('change', clearScenarioResult);
     window.addEventListener('pagehide', clearScenarioResult);
 
+    function resetChart(message) {
+      currentData = null;
+      clearScenarioResult();
+      document.getElementById('result-area').classList.add('hidden');
+      document.getElementById('calcStatus').textContent = message;
+    }
+
     document.getElementById('calcBtn').addEventListener('click', () => {
-      const [y, m, d] = document.getElementById('birthDate').value.split('-').map(Number);
-      const [hh, mm] = document.getElementById('birthTime').value.split(':').map(Number);
+      resetChart('');
+      const date = document.getElementById('birthDate').value;
+      const time = document.getElementById('birthTime').value;
+      const [y, m, d] = date.split('-').map(Number);
+      const check = new Date(Date.UTC(y, m - 1, d));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+          check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) {
+        resetChart('양력 생년월일을 정확히 입력해 주세요.');
+        return;
+      }
+      if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+        resetChart('태어난 시각을 입력해 주세요. 시간을 모르는 경우 이 미리보기에서는 계산하지 않아요.');
+        return;
+      }
+      const [hh, mm] = time.split(':').map(Number);
       const gender = document.getElementById('gender').value;
       const city = document.getElementById('city').value;
-      const data = SajuEngine.calcPillars({ year: y, month: m, day: d, hour: hh, minute: mm, gender, city });
-      renderAll(data);
+      try {
+        if (SajuEngine.nearApproximateTerm(m, d)) {
+          resetChart('절기 전환일에 가까워요. 지금 미리보기로는 원국을 정확히 확인할 수 없어 결과를 표시하지 않아요.');
+          return;
+        }
+        renderAll(SajuEngine.calcPillars({ year: y, month: m, day: d, hour: hh, minute: mm, gender, city }));
+      } catch {
+        resetChart('원국을 계산하지 못했어요. 입력한 날짜와 시각을 확인해 주세요.');
+      }
     });
 
     document.getElementById('shareBtn').addEventListener('click', async () => {
