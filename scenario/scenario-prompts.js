@@ -1,6 +1,6 @@
 /**
  * saju-today.com 「90년 인생 시나리오북」 15챕터 × 5대 관점 프롬프트 빌더
- * - 프롤로그(무료) + 1~15챕터(개별 1콜 생성 & 캐싱)
+ * - 프롤로그(무료) + 1~15챕터(미리보기 전용)
  * - 한국어(한자) 병기 기본 + '쉽게 읽기' 모드 지원
  */
 (function (global) {
@@ -28,7 +28,6 @@
   function buildScenarioPrompt(sajuData, chapterId, options = {}) {
     const ch = CHAPTERS.find((c) => c.id === Number(chapterId)) || CHAPTERS[0];
     const easyMode = !!options.easyMode;
-    const userContext = options.userContext ? `\n[사용자 현재 상황]\n${options.userContext}` : '';
     const p = sajuData.pillars;
 
     const systemRule = easyMode
@@ -39,7 +38,6 @@
 아래 계산된 사주 데이터를 절대 임의로 바꾸지 말고 그대로 근거 삼아, 「90년 인생 시나리오북」의 ${ch.id === 0 ? '프롤로그' : `${ch.id}장`}을 작성하라.
 
 [사주 원국 데이터]
-- 생년월일시: ${sajuData.input.year}-${sajuData.input.month}-${sajuData.input.day} ${sajuData.input.hour}:${String(sajuData.input.minute).padStart(2, '0')} (${sajuData.input.city}, 진태양시 ${sajuData.input.trueSolar}) / 성별: ${sajuData.input.gender === 'M' ? '남자' : '여자'}
 - 연주: ${p.year.label} | 천간 ${p.year.stemTenGod} | 지장간: ${p.year.hidden.map((h) => h.kr + '(' + h.hanja + ')').join(', ')}
 - 월주: ${p.month.label} | 천간 ${p.month.stemTenGod} | 지장간: ${p.month.hidden.map((h) => h.kr + '(' + h.hanja + ')').join(', ')}
 - 일주: ${p.day.label} | 일간(日干) | 지장간: ${p.day.hidden.map((h) => h.kr + '(' + h.hanja + ')').join(', ')}
@@ -47,8 +45,7 @@
 - 겉 오행 분포: 목${sajuData.elementCount['목']} 화${sajuData.elementCount['화']} 토${sajuData.elementCount['토']} 금${sajuData.elementCount['금']} 수${sajuData.elementCount['수']}
 - 기후 진단: ${sajuData.climate.label} (열기:${sajuData.climate.heatScore} / 냉기:${sajuData.climate.coldScore})
 - 원국 내 합·충·형·해: ${sajuData.relations.map((r) => r.label).join(', ') || '특이 없음'}
-- 대운(${sajuData.daewunDirection}, ${sajuData.daewunNum}대운): ${sajuData.daewun.slice(0, 8).map((d) => `${d.startAge}~${d.endAge}세(${d.startYear}~) ${d.label}`).join(' → ')}
-${userContext}
+- 대운(${sajuData.daewunDirection}, ${sajuData.daewunNum}대운): ${sajuData.daewun.slice(0, 8).map((d) => `${d.startAge}~${d.endAge}세 ${d.label}`).join(' → ')}
 
 [이번 챕터]
 - 제목: ${ch.title}
